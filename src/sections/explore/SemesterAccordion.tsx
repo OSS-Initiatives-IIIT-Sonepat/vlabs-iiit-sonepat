@@ -34,11 +34,14 @@ function Chevron() {
 // ── Single semester block ─────────────────────────────────────────────────
 function SemesterItem({
   semester,
+  number,
   open,
   onToggle,
   onSubjectClick,
 }: {
   semester: ExploreSemester;
+  /** 1-based position, used to number the card figures. */
+  number: number;
   open: boolean;
   onToggle: () => void;
   onSubjectClick: (subject: ExploreSubject) => void;
@@ -102,10 +105,11 @@ function SemesterItem({
               "min-[921px]:[grid-template-columns:repeat(auto-fill,420px)]",
             ].join(" ")}
           >
-            {semester.subjects.map((subject) => (
+            {semester.subjects.map((subject, index) => (
               <SubjectCard
                 key={subject.id}
                 subject={subject}
+                fig={`Fig ${number}.${index + 1}`}
                 showPreview={open}
                 onClick={onSubjectClick}
               />
@@ -144,6 +148,7 @@ export function SemesterAccordion({ semesters }: Props) {
               <SemesterItem
                 key={semester.id}
                 semester={semester}
+                number={index + 1}
                 open={openSemester === semester.id}
                 onToggle={() => {
                   setOpenSemester((current) =>

@@ -1,0 +1,42 @@
+/* Explore-card figures: the Anatomy kit's light theme, fitted to the white
+   subject cards. Everything is scoped under .iso so nothing leaks. */
+
+.iso.anatomy-card {
+  --anatomy-card: #fbfbfa;
+  --anatomy-paper: #fbfbfa;
+  --anatomy-weight: 0.7px;
+  --anatomy-on: #26262a;
+  --anatomy-mono:
+    var(--font-mono, ui-monospace), ui-monospace, "SF Mono", Menlo, Consolas,
+    monospace;
+}
+
+/* The plate sits inside the card: a hairline frame, corners in mono. */
+.anatomy-card .iso-plate {
+  padding: 26px 6px 24px;
+  box-shadow: 0 0 0 1px var(--anatomy-faint);
+  border-radius: 2px;
+}
+.anatomy-card .iso-plate-corners {
+  inset: 9px 10px;
+}
+.anatomy-card .iso-plate-corner {
+  font-size: 9.5px;
+}
+.anatomy-card .iso-svg {
+  overflow: hidden;
+}
+
+/* A part that is "on": lamp lit, pin probed, drawer picked. */
+.iso [data-on] .iso-solid > .iso-top,
+.iso .iso-solid[data-on] > .iso-top {
+  fill: var(--anatomy-on);
+}
+.iso [data-on] .iso-solid > .iso-edge,
+.iso .iso-solid[data-on] > .iso-edge,
+.iso .iso-line[data-on] {
+  stroke: var(--anatomy-lit);
+}
+.iso [data-on] .iso-face-text {
+  fill: var(--anatomy-paper);
+}
