@@ -6,3 +6,6 @@ build
 dist
 *.tsbuildinfo
 package-lock.json
+
+# Vendored from the Anatomy skill; kept byte-identical to upstream.
+src/sections/explore/anatomy/kit
