@@ -58,6 +58,10 @@ const LabSceneCanvas = dynamic(
   () => import("@/labs/LabScene").then((m) => m.LabSceneCanvas),
   { ssr: false },
 );
+const BenchScene = dynamic(
+  () => import("@/labs/bench/BenchScene").then((m) => m.BenchScene),
+  { ssr: false },
+);
 const TheoryScene = dynamic(
   () => import("@/labs/TheoryScene").then((m) => m.TheoryScene),
   { ssr: false },
@@ -557,6 +561,9 @@ const SceneRenderer = React.memo(function SceneRenderer({
     return null;
   }
   // Procedure / observation / conclusion / theory without schematic: show breadboard
+  if (circuit.bench) {
+    return <BenchScene circuit={circuit} activeStepIndex={sceneStepIndex} />;
+  }
   return (
     <LabSceneCanvas
       circuit={circuit}
@@ -846,7 +853,12 @@ function LabPageStandard({ content }: Props) {
   );
   const linkSchematicElement = useCallback(
     (el: SchematicElement) => {
-      const id = resolveSchematicRef(el, circuit.components, sceneVisibleIds);
+      const id = resolveSchematicRef(
+        el,
+        circuit.components,
+        sceneVisibleIds,
+        circuit.bench?.symbols,
+      );
       if (!id) return null;
       const inst = circuit.components.find((c) => c.id === id);
       return inst ? { id, name: componentDisplayName(inst) } : null;

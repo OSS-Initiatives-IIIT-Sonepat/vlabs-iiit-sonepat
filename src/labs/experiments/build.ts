@@ -45,6 +45,7 @@ export function buildCircuit(experiment: ExperimentDefinition): Circuit {
     components: experiment.components,
     steps: experiment.procedureSteps.map(toCircuitStep),
     truthTable: experiment.truthTable,
+    bench: experiment.bench,
   };
 }
 

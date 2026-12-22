@@ -219,16 +219,21 @@ const SCHEMATIC_TO_3D: Partial<Record<SchematicElement["type"], string[]>> = {
 };
 
 /**
- * Finds the 3D component a schematic symbol stands for. An explicit `ref`
- * wins; otherwise a type-compatible component with the same id
+ * Finds the 3D component a schematic symbol stands for. An explicit `ref`,
+ * then the lab's own `symbols` table, wins; otherwise a type-compatible component with the same id
  * (case-insensitive), preferring components visible in the current step.
  */
 export function resolveSchematicRef(
   el: SchematicElement,
   components: ComponentInstance[],
   visibleIds?: ReadonlySet<string>,
+  symbols: Record<string, string | string[] | null> = {},
 ): string | null {
   if (el.ref) return el.ref;
+  if (el.id in symbols) {
+    const named = [symbols[el.id] ?? []].flat();
+    return named.find((id) => visibleIds?.has(id)) ?? named[0] ?? null;
+  }
   const types = SCHEMATIC_TO_3D[el.type];
   if (!types) return null;
 

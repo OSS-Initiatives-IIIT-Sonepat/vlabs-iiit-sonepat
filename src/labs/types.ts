@@ -1,3 +1,5 @@
+import { type BenchConfig } from "./bench/types";
+
 // ── Rows / columns ────────────────────────────────────────────────────────
 export type Row = "a" | "b" | "c" | "d" | "e" | "f" | "g" | "h" | "i" | "j";
 
@@ -99,6 +101,8 @@ export type ComponentInstance =
       type: "diode";
       model?: "1N4148" | "1N4007";
       mountedAt: MountPoint;
+      /** Cathode at `mountedAt`, anode three columns to the right. Bench labs only. */
+      flip?: boolean;
     } // signal diode (default) or rectifier
   | { id: string; type: "zener"; vz: number; mountedAt: MountPoint } // Zener diode
 
@@ -470,4 +474,6 @@ export type Circuit = {
   components: ComponentInstance[];
   steps: Step[];
   truthTable?: TruthTable;
+  /** Set when the circuit engine drives this lab (see labs/bench). */
+  bench?: BenchConfig;
 };
