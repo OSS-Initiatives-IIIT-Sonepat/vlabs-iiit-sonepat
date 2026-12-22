@@ -11,7 +11,7 @@ import {
   offboardTerminalPosition,
   parseHole,
 } from "@/simulator/model/breadboard";
-import { getEntry } from "@/simulator/model/catalog";
+import { getEntry, terminalCount } from "@/simulator/model/catalog";
 import {
   BOARD_SIZES,
   type BoardSizeId,
@@ -26,6 +26,7 @@ import {
   type PinRef,
 } from "@/labs/types";
 
+import { CHIPS } from "./chips";
 import { type BenchParams } from "./types";
 
 const RAILS = {
@@ -103,7 +104,22 @@ function toPart(inst: ComponentInstance): Omit<BenchPart, "id"> | null {
   /** Three leads on neighbouring columns, listed in the simulator's pin order. */
   const to92 = (...cols: number[]) =>
     cols.map((d) => strip(m!.col + d, m!.row));
+  if (inst.type in CHIPS)
+    return {
+      type: CHIPS[inst.type].type,
+      at: strip(m!.col, "f"),
+      rotation: 180,
+      params:
+        inst.type === "rom" && inst.words
+          ? { data: inst.words.map((w) => w.toString(16)).join(" ") }
+          : {},
+    };
   switch (inst.type) {
+    case "logic-switches":
+      return {
+        type: "logic_switches",
+        params: { labels: inst.labels.join(" "), on: "" },
+      };
     case "resistor":
       return {
         type: "resistor",
@@ -182,7 +198,8 @@ function toPart(inst: ComponentInstance): Omit<BenchPart, "id"> | null {
   }
 }
 
-function leadsOf(inst: ComponentInstance): [PinRef, PinRef] | undefined {
+function leadsOf(inst: ComponentInstance): PinRef[] | undefined {
+  if (inst.type === "logic-switches") return inst.leads;
   if ("probes" in inst && inst.probes) return inst.probes;
   if ("terminals" in inst && inst.terminals) return inst.terminals;
   return undefined;
@@ -196,8 +213,12 @@ const LEAD_COLOURS: Record<string, [string, string]> = {
 function place(circuit: Circuit): Placed {
   const problems: string[] = [];
   const all = circuit.components;
-  // the 830-point board, as on the simulator site
-  const board: BoardSizeId = "standard";
+  // the 830-point board, as on the simulator site, unless the lab needs more
+  const lastCol = Math.max(
+    ...all.map((c) => ("mountedAt" in c && c.mountedAt?.col) || 0),
+  );
+  const board: BoardSizeId =
+    lastCol + 8 > BOARD_SIZES.standard.cols ? "labxl" : "standard";
   const config = circuit.bench!;
 
   // Two things may use one hole as long as no step shows both.
@@ -255,12 +276,14 @@ function place(circuit: Circuit): Placed {
         entry.pins[i],
         String(i + 1),
         `p${i + 1}`,
-        entry.pins[i][0].toUpperCase(),
+        ...(inst.type in CHIPS ? [] : [entry.pins[i][0].toUpperCase()]),
       ]) {
         if (!pins.has(`${inst.id}.${name}`))
           pins.set(`${inst.id}.${name}`, ref);
       }
     });
+    for (const [name, pin] of Object.entries(CHIPS[inst.type]?.pins ?? {}))
+      pins.set(`${inst.id}.${name}`, pins.get(`${inst.id}.${pin}`)!);
     if (inst.type === "op-amp") {
       for (const [name, n] of Object.entries(OPAMP_PINS))
         pins.set(`${inst.id}.${name}`, pins.get(`${inst.id}.${n}`)!);
@@ -306,7 +329,10 @@ function place(circuit: Circuit): Placed {
     const entry = part && getEntry(part.type);
     const leads = leadsOf(inst);
     if (!part || entry?.placement !== "offboard" || !leads) continue;
-    const colours = LEAD_COLOURS[part.type] ?? ["red", "black"];
+    const colours =
+      inst.type === "logic-switches"
+        ? inst.colors
+        : (LEAD_COLOURS[part.type] ?? ["red", "black"]);
     leads.forEach((pin, i) => {
       const to: End = { owner: inst.id, what: `${inst.id} lead ${i + 1}`, pin };
       ends.push(to);
@@ -441,7 +467,7 @@ function placeInstruments(
           : [],
       );
       const rails = own.flatMap((e) => ("rail" in e.pin ? [e.pin.col] : []));
-      const pins = getEntry(part.type)!.pins.length;
+      const pins = terminalCount(part);
       const middle = mean(
         Array.from(
           { length: pins },
@@ -449,7 +475,8 @@ function placeInstruments(
         ),
       );
       const col = mean(strips.length ? strips : rails.length ? rails : [0]);
-      return { part, want: col - middle, col, width: pins > 2 ? 9 : 7 };
+      const width = pins > 3 ? 2.5 * pins + 2 : pins > 2 ? 9 : 7;
+      return { part, want: col - middle, col, width };
     })
     .sort((a, b) => a.col - b.col);
 

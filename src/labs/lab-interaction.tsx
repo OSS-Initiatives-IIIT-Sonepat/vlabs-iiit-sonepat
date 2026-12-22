@@ -155,6 +155,8 @@ export function componentDisplayName(inst: ComponentInstance): string {
       return "7-Segment Display";
     case "dip-switch":
       return "DIP Switch";
+    case "logic-switches":
+      return "Input Switches";
     case "push-button":
       return "Push Button";
     case "switch":

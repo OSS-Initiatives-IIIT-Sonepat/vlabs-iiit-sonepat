@@ -31,7 +31,8 @@ import {
   readingsOf,
   travelOf,
 } from "./inspect";
-import { BenchRun } from "./solve";
+import { INPUTS, inputHistory, signalName } from "./complete";
+import { BenchRun, isLogic } from "./solve";
 import { ownerOf, stepLayout, wholeBench } from "./to-layout";
 import { type BenchParams } from "./types";
 
@@ -68,13 +69,15 @@ function useEngine(
   layout: Layout,
   playing: boolean,
   once: boolean,
+  history: readonly string[],
+  inputs: string,
 ): Live | null {
   const [state, setState] = useState<Live | null>(null);
   const engine = useRef<{ layout: Layout; run: BenchRun } | null>(null);
   useEffect(() => {
     if (!playing) return;
     if (engine.current?.layout !== layout)
-      engine.current = { layout, run: new BenchRun(layout) };
+      engine.current = { layout, run: new BenchRun(layout, history) };
     const { run } = engine.current;
     let frame = 0;
     let last = performance.now();
@@ -94,7 +97,13 @@ function useEngine(
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [layout, playing, once]);
+  }, [layout, playing, once, history]);
+  // The input switches move while the circuit runs, so it keeps its memory.
+  useEffect(() => {
+    const now = engine.current;
+    if (playing && now?.layout === layout && now.run.done)
+      now.run.setInputs(inputs);
+  }, [layout, playing, inputs]);
   // While running, the old readings stay up until the new circuit has its
   // first ones; a circuit that was never started has none.
   return playing || state?.layout === layout ? state : null;
@@ -139,9 +148,27 @@ export function BenchScene({
     knobs: {},
   });
   const knobs = turned.step === stepKey ? turned.knobs : undefined;
+  const { [INPUTS]: switched, ...others } = knobs ?? {};
+  const turnedKnobs = JSON.stringify(others);
   const layout = useMemo(
-    () => stepLayout(circuit, activeStepIndex, knobs),
-    [circuit, activeStepIndex, knobs],
+    () => stepLayout(circuit, activeStepIndex, JSON.parse(turnedKnobs)),
+    [circuit, activeStepIndex, turnedKnobs],
+  );
+  const history = useMemo(
+    () => inputHistory(circuit, activeStepIndex),
+    [circuit, activeStepIndex],
+  );
+  const panel = layout.components.find((c) => c.id === INPUTS);
+  const inputs = String(switched?.on ?? panel?.params?.on ?? "");
+  /** The circuit with the switches as they stand now, for the picture and the link. */
+  const shownLayout = useMemo(
+    () => ({
+      ...layout,
+      components: layout.components.map((c) =>
+        c.id === INPUTS ? { ...c, params: { ...c.params, on: inputs } } : c,
+      ),
+    }),
+    [layout, inputs],
   );
   const turn = useCallback(
     (id: string, key: string, value: ParamValue) =>
@@ -159,9 +186,9 @@ export function BenchScene({
   const [startedStep, setStartedStep] = useState<string | null>(null);
   if (startedStep && startedStep !== stepKey) setStartedStep(null);
   const playing = startedStep === stepKey;
-  const live = useEngine(layout, preview || playing, preview);
+  const live = useEngine(layout, preview || playing, preview, history, inputs);
   const telemetry = live?.telemetry ?? null;
-  const href = useSimulatorLink(layout);
+  const href = useSimulatorLink(shownLayout);
 
   useEffect(() => {
     const scene = new BreadboardScene();
@@ -197,7 +224,10 @@ export function BenchScene({
     () => sceneRef.current?.setHomeLayout(wholeBench(circuit)),
     [circuit, preview],
   );
-  useEffect(() => sceneRef.current?.setLayout(layout), [layout, preview]);
+  useEffect(
+    () => sceneRef.current?.setLayout(shownLayout),
+    [shownLayout, preview],
+  );
   useEffect(
     () => sceneRef.current?.setTelemetry(telemetry),
     [telemetry, preview],
@@ -207,7 +237,7 @@ export function BenchScene({
     [hovered, preview],
   );
 
-  const parts = layout.components;
+  const parts = shownLayout.components;
   const selectedPart = parts.find((p) => p.id === selectedId);
   const selected =
     selectedId && circuit.steps[activeStepIndex]?.show.includes(selectedId)
@@ -279,6 +309,10 @@ export function BenchScene({
       def.kind === "number" && keys.includes(def.key) ? [{ part, def }] : [],
     );
   });
+  // a logic circuit answers with its lamps
+  const lamps = parts.some((p) => isLogic(p.type))
+    ? parts.filter((p) => p.type === "led")
+    : [];
   const problems = [
     ...new Set(
       (telemetry?.issues ?? [])
@@ -324,6 +358,14 @@ export function BenchScene({
                 />
               ))}
             </div>
+          )}
+
+          {!selected && panel && (
+            <InputSwitches
+              names={String(panel.params?.labels).split(" ")}
+              on={inputs}
+              onChange={(on) => turn(INPUTS, "on", on)}
+            />
           )}
 
           {problems.map((message) => (
@@ -405,6 +447,33 @@ export function BenchScene({
                     </span>
                   </button>
                 ))}
+                {telemetry && lamps.length > 0 && (
+                  <div
+                    className={`pointer-events-auto flex flex-wrap gap-x-4 gap-y-1.5 px-4 py-2.5 ${CARD_CLASS}`}
+                  >
+                    {lamps.map((p) => {
+                      const lit =
+                        (telemetry.components[p.id]?.ledBrightness ?? 0) > 0.05;
+                      return (
+                        <button
+                          key={p.id}
+                          type="button"
+                          onClick={() => setSelectedId(p.id)}
+                          onPointerEnter={() => hover(p.id, "2d")}
+                          onPointerLeave={() => unhover("2d")}
+                          className="flex cursor-pointer appearance-none items-center gap-1.5 border-0 bg-transparent p-0 text-[13px] text-[var(--ink)]"
+                        >
+                          <span
+                            aria-hidden
+                            className={`h-2.5 w-2.5 rounded-full ${lit ? "bg-[#e5342a] shadow-[0_0_6px_#e5342a]" : "bg-[var(--color-black-10)]"}`}
+                          />
+                          {lampName(circuit, p.id)}
+                          <span className="font-mono">{lit ? 1 : 0}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
                 <a
                   href={href}
                   target="_blank"
@@ -418,6 +487,61 @@ export function BenchScene({
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+/** What a lamp shows, from its name in the lab: "led_sum" is SUM. */
+function lampName(circuit: Circuit, id: string): string {
+  const inst = circuit.components.find((c) => c.id === id);
+  return (
+    (inst && "label" in inst && inst.label) ||
+    signalName(id.replace(/^led_?|_?led$/g, "").replace(/_/g, " ")) ||
+    "LED"
+  );
+}
+
+function InputSwitches({
+  names,
+  on,
+  onChange,
+}: {
+  names: string[];
+  on: string;
+  onChange: (on: string) => void;
+}) {
+  return (
+    <div
+      role="group"
+      aria-label="Input switches"
+      className={`pointer-events-auto flex flex-wrap gap-x-3 gap-y-2.5 px-4 py-3 ${CARD_CLASS}`}
+    >
+      {names.map((name, i) => {
+        const high = on.charAt(i) === "1";
+        return (
+          <button
+            key={name}
+            type="button"
+            role="switch"
+            aria-checked={high}
+            onClick={() =>
+              onChange(on.slice(0, i) + (high ? "0" : "1") + on.slice(i + 1))
+            }
+            className="flex cursor-pointer appearance-none items-center gap-1.5 border-0 bg-transparent p-0 text-[13px] text-[var(--ink)]"
+          >
+            {name}
+            <span
+              aria-hidden
+              className={`flex h-5 w-9 items-center rounded-full p-0.5 transition-colors ${high ? "bg-[#2563eb]" : "bg-[var(--color-black-10)]"}`}
+            >
+              <span
+                className={`h-4 w-4 rounded-full bg-white shadow transition-transform ${high ? "translate-x-4" : ""}`}
+              />
+            </span>
+            <span className="font-mono">{high ? 1 : 0}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }

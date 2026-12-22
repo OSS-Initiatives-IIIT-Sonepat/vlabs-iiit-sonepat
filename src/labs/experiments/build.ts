@@ -3,6 +3,7 @@ import {
   type LabSection,
   type ProcedureSection,
 } from "@/labs/lab-content.types";
+import { completeBench } from "@/labs/bench/complete";
 import { type Circuit } from "@/labs/types";
 
 import { type ExperimentDefinition, type SceneProcedureStep } from "./types";
@@ -38,7 +39,7 @@ function toCircuitStep(step: SceneProcedureStep) {
 }
 
 export function buildCircuit(experiment: ExperimentDefinition): Circuit {
-  return {
+  return completeBench({
     id: experiment.id,
     title: experiment.title,
     description: experiment.description,
@@ -46,7 +47,7 @@ export function buildCircuit(experiment: ExperimentDefinition): Circuit {
     steps: experiment.procedureSteps.map(toCircuitStep),
     truthTable: experiment.truthTable,
     bench: experiment.bench,
-  };
+  });
 }
 
 export function buildLabContent(experiment: ExperimentDefinition): LabContent {

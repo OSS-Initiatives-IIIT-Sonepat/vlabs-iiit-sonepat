@@ -32,13 +32,7 @@ export type XfmrPin = {
 export type DevPin = { dev: string; pin: string };
 
 export type PinRef =
-  | TiePin
-  | RailPin
-  | IcPin
-  | PassivePin
-  | LedPin
-  | XfmrPin
-  | DevPin;
+  TiePin | RailPin | IcPin | PassivePin | LedPin | XfmrPin | DevPin;
 
 // ── Component instances ───────────────────────────────────────────────────
 // Every physical component placed on the breadboard.
@@ -355,6 +349,14 @@ export type ComponentInstance =
       mountedAt: MountPoint;
       /** Probe wire target holes — resolved to Vector3 by LabScene */
       probes?: [PinRef, PinRef];
+    }
+  // Input switches of a digital trainer; `leads` starts with the ground lead.
+  | {
+      id: string;
+      type: "logic-switches";
+      labels: string[];
+      leads: PinRef[];
+      colors: WireColor[];
     }
   | { id: string; type: "push-button"; mountedAt: MountPoint }
   | { id: string; type: "switch"; mountedAt: MountPoint }

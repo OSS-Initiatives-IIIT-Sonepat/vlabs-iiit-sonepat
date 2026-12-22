@@ -25,12 +25,17 @@ const METER_TIME = 0.25;
 const LEAD_IN_CYCLES = 10;
 /** Recording time in screens: one to show and room to find a trigger. */
 const SCOPE_SCREENS = 2.5;
+/** Time a logic circuit gets for each position of its input switches (s). */
+const SWITCH_TIME = 0.02;
 /** Simulation steps between two looks at the clock. */
 const CHUNK = 250;
 /** The same while live, where the picture must stay smooth. */
 const LIVE_CHUNK = 40;
 
 type Phase = { time: number; dt: number; start?: () => void };
+
+/** A logic IC, whose circuit settles at once and has no waveforms to record. */
+export const isLogic = (type: string) => /^sn74/.test(type);
 
 const num = (part: ComponentInstance, key: string) =>
   Number(paramOf(part.params, getEntry(part.type)!, key) ?? 0);
@@ -41,10 +46,16 @@ export class BenchRun {
   private left = 0;
   /** Time step of the live part. */
   private readonly liveDt: number;
+  /** The input switch panel, if the circuit has one. */
+  private readonly panel: string | undefined;
   /** Wall time not simulated yet (s). */
   private owed = 0;
 
-  constructor(layout: CircuitLayout) {
+  /**
+   * `history` holds the input switch positions leading up to this step, oldest
+   * first: a flip-flop shows what it was taught, not only what it is given.
+   */
+  constructor(layout: CircuitLayout, history: readonly string[] = []) {
     const of = (...types: string[]) =>
       layout.components.filter((c) => types.includes(c.type));
     const mains = of("ac_source", "mains_transformer").filter(
@@ -54,6 +65,7 @@ export class BenchRun {
       (c) => num(c, "amplitude") > 0,
     );
     this.engine = new SimEngine(layout);
+    this.panel = of("logic_switches")[0]?.id;
 
     const frequencies = [...mains, ...signals].map((c) => num(c, "frequency"));
     const slowest = Math.min(...frequencies);
@@ -72,7 +84,15 @@ export class BenchRun {
           this.engine.setRuntimeParam(c.id, "timePerDiv", num(c, "timePerDiv"));
       },
     };
-    if (mains.length) {
+    if (this.panel || layout.components.some((c) => isLogic(c.type))) {
+      const levels = history.length ? history : [undefined];
+      for (const on of levels)
+        this.phases.push({
+          time: SWITCH_TIME,
+          dt: SETTLE_DT,
+          start: () => on !== undefined && this.setInputs(on),
+        });
+    } else if (mains.length) {
       // capacitors charge from the mains itself, so there is no shortcut
       this.phases.push({ time: SETTLE, dt });
       if (scopes.length) this.phases.push(record);
@@ -100,6 +120,11 @@ export class BenchRun {
         );
     }
     this.begin();
+  }
+
+  /** Move the input switches while the circuit runs. */
+  setInputs(on: string): void {
+    if (this.panel) this.engine.setRuntimeParam(this.panel, "on", on);
   }
 
   private begin() {
@@ -155,8 +180,11 @@ export class BenchRun {
 }
 
 /** Settled readings of a circuit, in one go. For tests and scripts. */
-export function solve(layout: CircuitLayout): SimTelemetry {
-  const run = new BenchRun(layout);
+export function solve(
+  layout: CircuitLayout,
+  history?: readonly string[],
+): SimTelemetry {
+  const run = new BenchRun(layout, history);
   run.work();
   return run.telemetry();
 }
