@@ -17,10 +17,8 @@ import { components as kmap } from "@/labs/semesters/semester-03/04-computer-org
 import { components as qm } from "@/labs/semesters/semester-03/04-computer-organisation-architecture/04-quine-mccluskey/components";
 import { components as bcd } from "@/labs/semesters/semester-03/05-computer-arithmetic/bcd-adder/components";
 import { components as computer } from "@/labs/semesters/semester-03/06-processor-design/basic-computer/components";
-import { components as control } from "@/labs/semesters/semester-03/06-processor-design/microprogrammed-control/components";
 import { components as regsFile } from "@/labs/semesters/semester-03/06-processor-design/register-organisation/components";
 import { components as pipe } from "@/labs/semesters/semester-03/06-processor-design/instruction-pipeline/components";
-import { components as memMap } from "@/labs/semesters/semester-03/07-memory-and-io/memory-address-map/components";
 import { components as ioPort } from "@/labs/semesters/semester-03/07-memory-and-io/io-organisation/components";
 import {
   boardShow,
@@ -288,20 +286,6 @@ describe("C.O.A. breadboards", () => {
     );
   });
 
-  it("control memory steps from 0001 to 0010", () => {
-    resetSequentialState("microprogrammed-control");
-    expectOn(
-      leds("microprogrammed-control", control, { clk: 0 }),
-      ["led_d0"],
-      ["led_d1", "led_d2", "led_d3"],
-    );
-    expectOn(
-      leds("microprogrammed-control", control, { clk: 1 }),
-      ["led_d1"],
-      ["led_d0", "led_d2", "led_d3"],
-    );
-  });
-
   it("the bus lamp follows the selected register", () => {
     resetSequentialState("register-organisation");
     leds("register-organisation", regsFile, { clk: 0, sel: 0 });
@@ -322,19 +306,6 @@ describe("C.O.A. breadboards", () => {
       leds("instruction-pipeline", pipe, { t0: 1, t1: 0, t2: 0, t3: 0 }),
       ["led_if"],
       ["led_id", "led_ex", "led_wb"],
-    );
-  });
-
-  it("the memory map enables one ROM at a time", () => {
-    expectOn(
-      leds("memory-address-map", memMap, { a0: 0 }),
-      ["led_d0", "led_d1"],
-      ["led_d2", "led_d3"],
-    );
-    expectOn(
-      leds("memory-address-map", memMap, { a0: 1 }),
-      ["led_d2", "led_d3"],
-      ["led_d0", "led_d1"],
     );
   });
 

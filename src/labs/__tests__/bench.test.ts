@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { placementProblems, stepLayout } from "@/labs/bench/to-layout";
+import { CHIPS } from "@/labs/bench/chips";
+import { INPUTS, inputHistory } from "@/labs/bench/complete";
 import { BenchRun, solve } from "@/labs/bench/solve";
 import { knobsOf, nudge, travelOf } from "@/labs/bench/inspect";
 import { resolveSchematicRef } from "@/labs/lab-interaction";
@@ -8,14 +10,21 @@ import { SEMESTER_CIRCUITS, SEMESTER_CONTENTS } from "@/labs/semesters/catalog";
 import { getEntry } from "@/simulator/model/catalog";
 import { validateLayout } from "@/simulator/model/validate";
 
+import lamps from "./bench-lamps.json";
 import { compare } from "./helpers/netlist";
 
 const LABS = SEMESTER_CIRCUITS.filter((c) => c.bench);
+/** Labs built from logic ICs; the others are drawn part by part. */
+const isDigital = (c: (typeof LABS)[number]) =>
+  c.components.some((x) => x.type in CHIPS);
+const DIGITAL = LABS.filter(isDigital);
+const DRAWN = LABS.filter((c) => !isDigital(c));
 const lab = (id: string) => LABS.find((c) => c.id === id)!;
 
 describe("every bench lab becomes a simulator circuit", () => {
-  it("covers the analog subject", () => {
-    expect(LABS.length).toBe(17);
+  it("covers the analog and the digital subjects", () => {
+    expect(DRAWN.length).toBe(17);
+    expect(DIGITAL.length).toBe(57);
   });
 
   it.each(LABS.map((c) => [c.id, c] as const))("%s", (_id, circuit) => {
@@ -51,6 +60,8 @@ describe("every bench lab becomes a simulator circuit", () => {
         const part = layout.components.find((c) => c.id === id);
         const keys =
           getEntry(part?.type ?? "")?.params?.map((p) => p.key) ?? [];
+        // the levers of the switch panel are not a parameter of it
+        if (id === INPUTS) keys.push("on");
         for (const key of Object.keys(set))
           expect(keys, `${id}.${key}`).toContain(key);
       }
@@ -90,7 +101,7 @@ const MAY_BE_UNDRAWN: Record<string, string[] | "any"> = {
 const DRAWN_AHEAD = new Set(["ce-amplifier/1"]);
 
 describe("the 2D drawing and the 3D bench are the same circuit", () => {
-  it.each(LABS.map((c) => [c.id, c] as const))("%s", (id, circuit) => {
+  it.each(DRAWN.map((c) => [c.id, c] as const))("%s", (id, circuit) => {
     const content = Object.values(SEMESTER_CONTENTS).find(
       (x) => x.circuitId === id,
     )!;
@@ -170,6 +181,54 @@ const EXPECTED: [string, number, string, number, number][] = [
   ["transistor-switch", 5, "vm_ce", 3.0, 0.1],
 ];
 
+/** The LEDs that are lit in a step, by the engine. */
+function litLamps(circuit: (typeof LABS)[number], stepIndex: number) {
+  const layout = stepLayout(circuit, stepIndex);
+  const t = solve(layout, inputHistory(circuit, stepIndex));
+  const problems = t.issues.map((i) => i.message);
+  const lit = layout.components
+    .filter((c) => c.type === "led")
+    .filter((c) => (t.components[c.id].ledBrightness ?? 0) > 0.05)
+    .map((c) => c.id.replace(/^led_/, ""));
+  return { problems, lit: lit.join(" ") };
+}
+
+describe("a digital bench lights the lamps its text names", () => {
+  it("has a line for every lab", () => {
+    expect(Object.keys(lamps).sort()).toEqual(DIGITAL.map((c) => c.id).sort());
+  });
+
+  // every line was checked against the text of its step
+  it.each(Object.entries(lamps as Record<string, Record<string, string>>))(
+    "%s",
+    (id, steps) => {
+      const circuit = lab(id);
+      const reading = circuit.bench!.steps.flatMap((s, i) =>
+        s.read ? [String(i + 1)] : [],
+      );
+      expect(Object.keys(steps)).toEqual(reading);
+      for (const [step, expected] of Object.entries(steps)) {
+        const { problems, lit } = litLamps(circuit, Number(step) - 1);
+        expect(problems, `step ${step}`).toEqual([]);
+        expect(lit, `step ${step}`).toBe(expected);
+      }
+    },
+  );
+
+  it("gives every input a column of its own", () => {
+    for (const circuit of DIGITAL) {
+      const panel = circuit.components.find((c) => c.type === "logic-switches");
+      if (panel?.type !== "logic-switches") continue;
+      const columns = panel.leads
+        .slice(1)
+        .map((p) =>
+          "row" in p ? `${p.col}${p.row < "f" ? "top" : "bot"}` : "rail",
+        );
+      expect(new Set(columns).size, circuit.id).toBe(columns.length);
+    }
+  });
+});
+
 describe("the engine reads what the lab text says", () => {
   it.each(EXPECTED)("%s step %d, %s", (id, step, meter, value, tolerance) => {
     const t = solve(stepLayout(lab(id), step - 1));
@@ -206,7 +265,7 @@ describe("the engine reads what the lab text says", () => {
       for (const i of reading)
         expect(
           stepLayout(circuit, i).components.some((c) =>
-            /meter|scope/.test(c.type),
+            /meter|scope|^led$/.test(c.type),
           ),
           `${circuit.id}/${i + 1}`,
         ).toBe(true);

@@ -1,0 +1,342 @@
+{
+  "logic-gates": {
+    "3": "",
+    "4": "and",
+    "5": "and xnor",
+    "6": "not nand nor xnor"
+  },
+  "half-subtractor": {
+    "5": "",
+    "6": "diff borrow"
+  },
+  "mux-2to1": {
+    "4": "",
+    "5": "out",
+    "6": "out"
+  },
+  "demux-1to2": {
+    "4": "y0",
+    "5": "y1"
+  },
+  "intro-logic-gates": {
+    "6": "not nand nor xnor",
+    "7": "not nand nor xnor",
+    "8": "not or nand xor",
+    "9": "or nand xor",
+    "10": "and or xnor"
+  },
+  "gate-level-minimization": {
+    "4": "",
+    "5": "f1",
+    "6": "",
+    "7": "",
+    "8": "",
+    "9": "f1 f2",
+    "10": ""
+  },
+  "half-adder-subtractor": {
+    "9": "",
+    "10": "sd b"
+  },
+  "full-adder": {
+    "8": "",
+    "9": "cout",
+    "10": "sum cout"
+  },
+  "full-subtractor": {
+    "8": "",
+    "9": "diff bout",
+    "10": "diff bout"
+  },
+  "bcd-xs3-converter": {
+    "6": "y z",
+    "7": "w",
+    "8": "w x"
+  },
+  "gray-binary-converter": {
+    "5": "",
+    "6": "g1",
+    "7": "g2",
+    "9": "g1 b1 b0"
+  },
+  "multiplexer-4to1": {
+    "6": "",
+    "7": "",
+    "8": "y",
+    "9": "y",
+    "10": ""
+  },
+  "demux-1to4-ic": {
+    "5": "y0",
+    "6": "y0",
+    "7": "y3"
+  },
+  "demux-address-decoder": {
+    "5": "y0"
+  },
+  "encoder-4to2": {
+    "4": "a",
+    "5": "a"
+  },
+  "decoder-2to4": {
+    "5": "led2"
+  },
+  "binary-adder-4bit": {
+    "9": "",
+    "10": "s3",
+    "11": "cout",
+    "12": "s0 s1 s2 s3 cout"
+  },
+  "binary-subtractor-4bit": {
+    "6": "s3 c4",
+    "7": "s3 s4",
+    "8": "c4"
+  },
+  "d-flip-flop": {
+    "6": "qbar",
+    "7": "qbar",
+    "8": "q",
+    "9": "q"
+  },
+  "jk-t-flip-flop": {
+    "5": "qbar",
+    "6": "q",
+    "7": "qbar",
+    "8": "q",
+    "9": "q",
+    "10": "qbar"
+  },
+  "mux-based-logic": {
+    "2": "out",
+    "3": "out",
+    "4": "",
+    "5": "",
+    "6": ""
+  },
+  "sr-latch": {
+    "6": "q",
+    "7": "",
+    "8": "q",
+    "9": "q",
+    "10": "q"
+  },
+  "decoder-3to8-ic": {
+    "4": "y0",
+    "5": "y3",
+    "6": "y5",
+    "7": "y7",
+    "8": ""
+  },
+  "priority-encoder-8to3-ic": {
+    "4": "eo",
+    "5": "a1 a0 gs",
+    "6": "a2 a0 gs",
+    "7": "a2 a1 a0 gs",
+    "8": ""
+  },
+  "sync-counter-74hc161": {
+    "4": "",
+    "5": "",
+    "6": "",
+    "7": "",
+    "8": ""
+  },
+  "ripple-counter-74hc93": {
+    "4": "",
+    "5": "",
+    "6": "",
+    "7": "",
+    "8": ""
+  },
+  "parity-checker": {
+    "7": "",
+    "8": "",
+    "9": "p"
+  },
+  "digital-comparator": {
+    "5": "eq",
+    "6": "eq",
+    "7": "gt",
+    "8": "lt",
+    "9": "eq"
+  },
+  "shift-register": {
+    "6": "",
+    "7": "q2 q4 q5 q7"
+  },
+  "full-adder-ripple": {
+    "2": "s0",
+    "3": "",
+    "4": "cout",
+    "5": "s3",
+    "6": "s3",
+    "7": "s3"
+  },
+  "cla-adder": {
+    "4": "s1 s3 s4",
+    "5": "s1 s3 s4",
+    "6": "c4"
+  },
+  "wallace-tree": {
+    "4": "carry",
+    "5": "carry"
+  },
+  "flip-flop-synthesis": {
+    "3": "",
+    "4": "",
+    "5": "",
+    "6": "q",
+    "7": "q",
+    "8": ""
+  },
+  "registers-counters-theory": {
+    "3": "",
+    "4": "q0",
+    "5": "q0",
+    "6": "q1"
+  },
+  "combinational-multipliers": {
+    "4": "p0 s3",
+    "5": "p0 s3",
+    "6": "p0 s3"
+  },
+  "booths-multiplier": {
+    "5": "s2",
+    "6": "s1"
+  },
+  "alu-simulation": {
+    "4": "y",
+    "5": "y",
+    "6": ""
+  },
+  "memory-design": {
+    "4": "word",
+    "5": "",
+    "6": "word",
+    "7": "word q"
+  },
+  "cache-associative": {
+    "4": "hit",
+    "5": ""
+  },
+  "cache-direct-mapped": {
+    "5": "line hit",
+    "6": ""
+  },
+  "cpu-design": {
+    "3": "i0",
+    "4": "i0",
+    "5": "i1"
+  },
+  "karnaugh-map": {
+    "5": "f",
+    "6": "",
+    "7": "f"
+  },
+  "quine-mccluskey": {
+    "5": "f",
+    "6": "",
+    "7": "f"
+  },
+  "bcd-adder": {
+    "6": "u4 tens"
+  },
+  "bus-transfer": {
+    "2": "",
+    "3": "bus",
+    "4": "bus",
+    "5": "",
+    "6": "",
+    "7": "",
+    "8": "",
+    "9": ""
+  },
+  "register-transfer": {
+    "3": "",
+    "4": "",
+    "5": "",
+    "6": "r1b3 r1b2 r1b0",
+    "7": "r1b3 r1b2 r1b0",
+    "8": "r1b3 r1b2 r1b0",
+    "9": "r1b3 r1b2 r1b0 r2b3 r2b2 r2b0 loadled"
+  },
+  "common-bus": {
+    "5": "b3 b0",
+    "6": "b2 b1",
+    "7": "b3 b2",
+    "8": "b1 b0"
+  },
+  "tri-state-bus": {
+    "3": "",
+    "4": "",
+    "5": "bus",
+    "6": "",
+    "7": "bus",
+    "8": ""
+  },
+  "binary-adder-4": {
+    "5": "c4 s2",
+    "6": "c4 s2"
+  },
+  "adder-subtractor": {
+    "6": "s3 s2 s0",
+    "7": "c4 s2 s1 s0"
+  },
+  "binary-incrementer": {
+    "4": "s3 s2 s0",
+    "5": "s3 s2 s1",
+    "6": "s3 s2 s1"
+  },
+  "arithmetic-circuit": {
+    "4": "cout",
+    "5": "cout d0",
+    "6": "cout d3 d0",
+    "7": "cout d3 d1",
+    "8": "d3 d2 d0",
+    "9": "d3 d2 d1",
+    "10": "cout d3 d2",
+    "11": "cout d3 d2 d0"
+  },
+  "combinational-shifter": {
+    "6": "h1 h2",
+    "7": "h0 h2",
+    "8": "h0 h1 h2",
+    "9": "h0 h2 h3",
+    "10": "h0 h1 h2",
+    "11": "h0 h2"
+  },
+  "arithmetic-logic-shift": {
+    "5": "f0 f1 f3",
+    "6": "f0 f1 f2",
+    "7": "",
+    "8": "f3",
+    "9": "f0 f3",
+    "10": "f0 f2",
+    "11": "f0 f1",
+    "12": "f0 f1 f3",
+    "13": "f3",
+    "14": "f0 f1 f2 f3",
+    "15": "f0 f1 f2",
+    "16": "f2",
+    "17": "f1 f2",
+    "18": "f0 f2"
+  },
+  "microprogrammed-control": {
+    "1": "d0",
+    "2": "d0",
+    "3": "d1",
+    "4": "d1",
+    "5": "d1"
+  },
+  "register-organisation": {
+    "1": "",
+    "2": "bus",
+    "3": "",
+    "4": "",
+    "5": ""
+  },
+  "memory-address-map": {
+    "4": "d0 d1",
+    "5": "d2 d3"
+  }
+}
