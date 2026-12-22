@@ -248,29 +248,38 @@ const wireRlGnd: SchematicElement = {
     { x: 390, y: 300 },
   ],
 };
-// Probe stubs
-const wireVgsProbe: SchematicElement = {
+// Voltmeters: gate to ground, drain to ground
+const wireVgsTop: SchematicElement = {
   type: "wire",
-  id: "w_vgs_probe",
+  id: "w_vgs_top",
   points: [
-    { x: 195, y: 155 },
-    { x: 195, y: 179 },
+    { x: 200, y: 155 },
+    { x: 200, y: 226 },
   ],
 };
-const wireVdsProbe: SchematicElement = {
+const wireVgsBot: SchematicElement = {
   type: "wire",
-  id: "w_vds_probe",
+  id: "w_vgs_bot",
+  points: [
+    { x: 200, y: 274 },
+    { x: 200, y: 300 },
+  ],
+};
+const wireVdsTop: SchematicElement = {
+  type: "wire",
+  id: "w_vds_top",
   points: [
     { x: 250, y: 115 },
-    { x: 284, y: 115 },
+    { x: 290, y: 115 },
+    { x: 290, y: 206 },
   ],
 };
-const wireCh1: SchematicElement = {
+const wireVdsBot: SchematicElement = {
   type: "wire",
-  id: "w_ch1",
+  id: "w_vds_bot",
   points: [
-    { x: 70, y: 155 },
-    { x: 70, y: 131 },
+    { x: 290, y: 254 },
+    { x: 290, y: 300 },
   ],
 };
 const wireCh2: SchematicElement = {
@@ -319,17 +328,29 @@ const juncDrain: SchematicElement = {
   x: 250,
   y: 115,
 };
-const juncVgsProbe: SchematicElement = {
+const juncVgsTop: SchematicElement = {
   type: "junction",
-  id: "j_vgs_probe",
-  x: 195,
+  id: "j_vgs_top",
+  x: 200,
   y: 155,
 };
-const juncCh1: SchematicElement = {
+const juncVgsBot: SchematicElement = {
   type: "junction",
-  id: "j_ch1",
-  x: 70,
-  y: 155,
+  id: "j_vgs_bot",
+  x: 200,
+  y: 300,
+};
+const juncVdsTop: SchematicElement = {
+  type: "junction",
+  id: "j_vds_top",
+  x: 290,
+  y: 115,
+};
+const juncVdsBot: SchematicElement = {
+  type: "junction",
+  id: "j_vds_bot",
+  x: 290,
+  y: 300,
 };
 const juncCh2: SchematicElement = {
   type: "junction",
@@ -374,18 +395,35 @@ const gateBias = (
   { ...wireVggGnd, highlight },
   juncSrcGnd,
 ];
-const vgsProbe = (label: string, highlight?: boolean): SchematicElement[] => [
-  { ...wireVgsProbe, highlight },
-  juncVgsProbe,
-  { type: "probe", id: "pr_vgs", x: 195, y: 185, label, highlight },
+/** VGG with only its return connected; its (+) lead waits for RG. */
+const gateSupply = (highlight?: boolean): SchematicElement[] => [
+  vgg("0-5 V", highlight),
+  { ...wireVggGnd, highlight },
+  {
+    type: "wire",
+    id: "w_gnd_link",
+    points: [
+      { x: 250, y: 300 },
+      { x: 320, y: 300 },
+    ],
+    highlight,
+  },
 ];
-const vdsProbe = (label: string, highlight?: boolean): SchematicElement[] => [
-  { ...wireVdsProbe, highlight },
+const voltmeters = (highlight?: boolean): SchematicElement[] => [
+  { type: "voltmeter", id: "VM_GS", x: 200, y: 250, label: "VGS", highlight },
+  { ...wireVgsTop, highlight },
+  { ...wireVgsBot, highlight },
+  juncVgsTop,
+  juncVgsBot,
+  { type: "voltmeter", id: "VM_DS", x: 290, y: 230, label: "VDS", highlight },
+  { ...wireVdsTop, highlight },
+  { ...wireVdsBot, highlight },
   juncDrain,
-  { type: "probe", id: "pr_vds", x: 290, y: 115, label, highlight },
+  juncVdsBot,
 ];
-// AC coupling network (step 9 onwards).
-const acNetwork = (highlight?: boolean): SchematicElement[] => [
+
+// AC input (step 9) and output (step 10).
+const acInput = (highlight?: boolean): SchematicElement[] => [
   vin(highlight),
   { ...wireVinCin, highlight },
   cin(highlight),
@@ -393,8 +431,10 @@ const acNetwork = (highlight?: boolean): SchematicElement[] => [
   juncGate,
   { ...wireVinGnd, highlight },
   juncVggGnd,
+];
+const acOutput = (highlight?: boolean): SchematicElement[] => [
+  juncVdsTop,
   { ...wireDrainCout, highlight },
-  juncDrain,
   cout(highlight),
   { ...wireCoutRl, highlight },
   rl(highlight),
@@ -402,146 +442,103 @@ const acNetwork = (highlight?: boolean): SchematicElement[] => [
   juncRlGnd,
 ];
 
-/** Step 1: Place breadboard + power supplies */
-export const step01: SchematicData = {
-  width: W,
-  height: H,
-  elements: [
-    vdd(true),
-    { ...wireTop, highlight: true },
-    { type: "junction", id: "j_top_end", x: 250, y: 40 },
-    { ...wireVddGnd, highlight: true },
-    gnd,
-  ],
+const topEnd: SchematicElement = {
+  type: "junction",
+  id: "j_top_end",
+  x: 250,
+  y: 40,
 };
+const supplies = (highlight?: boolean): SchematicElement[] => [
+  vdd(highlight),
+  { ...wireTop, highlight },
+  topEnd,
+  { ...wireVddGnd, highlight },
+  gnd,
+  juncGnd,
+  ...gateSupply(highlight),
+];
 
-/** Step 2: Insert MOSFET */
-export const step02: SchematicData = {
+const sheet = (...elements: SchematicElement[]): SchematicData => ({
   width: W,
   height: H,
-  elements: [
-    vdd(),
-    wireTop,
-    { type: "junction", id: "j_top_end", x: 250, y: 40 },
-    wireVddGnd,
-    gnd,
-    juncGnd,
-    // NEW
-    m1(true),
-    { ...wireSrcGnd, highlight: true },
-  ],
-};
+  elements,
+});
 
-/** Step 3: Ground connections */
-export const step03: SchematicData = {
-  width: W,
-  height: H,
-  elements: [
-    vdd(),
-    wireTop,
-    { type: "junction", id: "j_top_end", x: 250, y: 40 },
-    { ...wireVddGnd, highlight: true },
-    gnd,
-    juncGnd,
-    m1(),
-    { ...wireSrcGnd, highlight: true },
-    caption("lbl_gnd", "Source to ground (common)"),
-  ],
-};
+/** Step 1: The two supplies share the ground rail */
+export const step01 = sheet(...supplies(true));
 
-/** Step 4: Add drain resistor RD + ammeter */
-export const step04: SchematicData = {
-  width: W,
-  height: H,
-  elements: [...drainStage({ rd: true, am: true })],
-};
+/** Step 2: Insert the MOSFET; nothing is wired to it yet */
+export const step02 = sheet(...supplies(), m1(true));
+
+/** Step 3: Source to ground */
+export const step03 = sheet(
+  ...supplies(),
+  m1(),
+  { ...wireSrcGnd, highlight: true },
+  juncSrcGnd,
+  caption("lbl_gnd", "Source to ground (common)"),
+);
+
+/** Step 4: Drain resistor RD and the ammeter */
+export const step04 = sheet(
+  ...drainStage({ rd: true, am: true }),
+  ...gateSupply(),
+  juncSrcGnd,
+);
 
 /** Step 5: Gate bias (VGG through RG) */
-export const step05: SchematicData = {
-  width: W,
-  height: H,
-  elements: [
-    ...drainStage(),
-    // NEW
-    ...gateBias("0-5 V", true),
-  ],
-};
+export const step05 = sheet(...drainStage(), ...gateBias("0-5 V", true));
 
-/** Step 6: Add voltmeters VGS and VDS */
-export const step06: SchematicData = {
-  width: W,
-  height: H,
-  elements: [
-    ...drainStage(),
-    ...gateBias("3 V"),
-    // NEW — probes
-    ...vgsProbe("VGS", true),
-    ...vdsProbe("VDS", true),
-  ],
-};
+/** Step 6: Voltmeters for VGS and VDS */
+export const step06 = sheet(
+  ...drainStage(),
+  ...gateBias("0-5 V"),
+  ...voltmeters(true),
+);
 
 /** Step 7: DC operating point */
-export const step07: SchematicData = {
-  width: W,
-  height: H,
-  elements: [
-    ...drainStage(),
-    ...gateBias("3 V", true),
-    ...vgsProbe("VGS=3V"),
-    ...vdsProbe("VDS≈6V"),
-    caption("lbl_qpt", "Q-point: ID ≈ 4 mA, VDS ≈ 6 V"),
-  ],
-};
+export const step07 = sheet(
+  ...drainStage(),
+  ...gateBias("3 V", true),
+  ...voltmeters(),
+  caption("lbl_qpt", "Q-point: VGS = 3 V, ID ≈ 4 mA, VDS ≈ 6 V"),
+);
 
 /** Step 8: Vary VGS, observe ID */
-export const step08: SchematicData = {
-  width: W,
-  height: H,
-  elements: [
-    ...drainStage({ am: true }),
-    ...gateBias("sweep", true),
-    ...vgsProbe("VGS"),
-    caption("lbl_sweep", "Sweep VGS 2→5 V, record ID"),
-  ],
-};
+export const step08 = sheet(
+  ...drainStage({ am: true }),
+  ...gateBias("sweep", true),
+  ...voltmeters(),
+  caption("lbl_sweep", "Sweep VGS 2 → 3.4 V, record ID"),
+);
 
-/** Step 9: Apply AC input (coupling capacitors) */
-export const step09: SchematicData = {
-  width: W,
-  height: H,
-  elements: [
-    ...drainStage(),
-    ...gateBias("3 V"),
-    // NEW — AC input and output coupling
-    ...acNetwork(true),
-  ],
-};
+/** Step 9: AC input through Cin */
+export const step09 = sheet(
+  ...drainStage(),
+  ...gateBias("3 V"),
+  ...voltmeters(),
+  ...acInput(true),
+);
 
-/** Step 10: Observe output — voltage gain and phase */
-export const step10: SchematicData = {
-  width: W,
-  height: H,
-  elements: [
-    ...drainStage(),
-    ...gateBias("3 V"),
-    ...acNetwork(),
-    // Probes
-    wireCh1,
-    juncCh1,
-    { type: "probe", id: "pr_in", x: 70, y: 125, label: "Ch1" },
-    { ...wireCh2, highlight: true },
-    juncCh2,
-    {
-      type: "probe",
-      id: "pr_out",
-      x: 390,
-      y: 90,
-      label: "Ch2 (Vout)",
-      highlight: true,
-    },
-    caption("lbl_gain", "Av ≈ −8, 180° phase shift"),
-  ],
-};
+/** Step 10: Output through Cout to RL, CRO across RL */
+export const step10 = sheet(
+  ...drainStage(),
+  ...gateBias("3 V"),
+  ...voltmeters(),
+  ...acInput(),
+  ...acOutput(true),
+  { ...wireCh2, highlight: true },
+  juncCh2,
+  {
+    type: "probe",
+    id: "pr_out",
+    x: 390,
+    y: 90,
+    label: "Vout (CRO)",
+    highlight: true,
+  },
+  caption("lbl_gain", "Av ≈ −8, 180° phase shift"),
+);
 
 /** Indexed array */
 export const mosfetCommonSourceStepSchematics: SchematicData[] = [

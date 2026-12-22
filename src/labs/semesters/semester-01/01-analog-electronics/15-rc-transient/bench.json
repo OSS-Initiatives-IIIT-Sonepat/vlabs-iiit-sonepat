@@ -1,0 +1,51 @@
+{
+  "parts": {
+    "fg": {
+      "params": {
+        "waveform": "square",
+        "frequency": 100
+      }
+    },
+    "scope": {
+      "params": {
+        "timePerDiv": 0.001
+      }
+    }
+  },
+  "symbols": {
+    "R": ["r_10k", "r_4k7"],
+    "C": "c1",
+    "CH1": "scope"
+  },
+  "steps": [
+    {},
+    {
+      "set": {
+        "fg": {
+          "amplitude": 2.5,
+          "offset": 2.5
+        }
+      }
+    },
+    {
+      "read": true
+    },
+    {
+      "read": true
+    },
+    {
+      "read": true
+    },
+    {
+      "set": {
+        "scope": {
+          "timePerDiv": 0.0002
+        }
+      },
+      "read": true
+    },
+    {
+      "read": true
+    }
+  ]
+}

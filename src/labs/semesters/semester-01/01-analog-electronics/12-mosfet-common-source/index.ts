@@ -7,6 +7,7 @@ import { apparatus } from "./03-apparatus";
 import { procedureSteps } from "./04-procedure";
 import { observations } from "./05-observations";
 import { conclusion } from "./06-conclusion";
+import bench from "./bench.json";
 import { components } from "./components";
 
 export const mosfetCommonSourceExperiment: ExperimentDefinition = {
@@ -15,6 +16,7 @@ export const mosfetCommonSourceExperiment: ExperimentDefinition = {
   description:
     "Study the 2N7000 n-channel MOSFET in the common source configuration: DC operating point, drain current versus gate-source voltage, and the voltage gain and 180° phase shift of the amplifier.",
   components,
+  bench,
   sections: [aim, theory, apparatus, observations, conclusion],
   procedureSteps,
 };

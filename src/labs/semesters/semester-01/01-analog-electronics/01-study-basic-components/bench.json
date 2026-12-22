@@ -1,0 +1,40 @@
+{
+  "parts": {
+    "cro": {
+      "params": {
+        "timePerDiv": 0.0002
+      }
+    }
+  },
+  "symbols": {
+    "U1": null,
+    "V1": "dmm"
+  },
+  "steps": [
+    {},
+    {},
+    {},
+    {},
+    {
+      "set": {
+        "psu": {
+          "voltage": 5
+        }
+      }
+    },
+    {
+      "read": true
+    },
+    {
+      "set": {
+        "fg1": {
+          "frequency": 1000,
+          "amplitude": 2.5
+        }
+      }
+    },
+    {
+      "read": true
+    }
+  ]
+}

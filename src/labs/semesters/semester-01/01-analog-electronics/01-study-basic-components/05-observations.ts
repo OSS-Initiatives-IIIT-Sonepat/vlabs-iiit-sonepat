@@ -16,7 +16,7 @@ export const observations: ObservationSection = {
     ],
     rows: [
       ["Regulated power supply", "Output voltage", "5.0 V", "5.0 V"],
-      ["Multimeter", "Voltage across 330 Ω resistor", "2.9 V", "(5 - V_LED) V"],
+      ["Multimeter", "Voltage across 330 Ω resistor", "2.8 V", "(5 - V_LED) V"],
       ["Multimeter", "Resistance of R1", "330 Ω", "330 Ω ± 5%"],
       [
         "Function generator",
@@ -24,7 +24,7 @@ export const observations: ObservationSection = {
         "1 kHz / 5 Vpp",
         "1 kHz / 5 Vpp",
       ],
-      ["CRO", "Output amplitude across C1", "4.2 Vpp", "4.2 Vpp"],
+      ["CRO", "Output amplitude across C1", "4.1 Vpp", "4.2 Vpp"],
       ["CRO", "Time period / frequency", "1 ms / 1 kHz", "1 ms / 1 kHz"],
     ],
   },

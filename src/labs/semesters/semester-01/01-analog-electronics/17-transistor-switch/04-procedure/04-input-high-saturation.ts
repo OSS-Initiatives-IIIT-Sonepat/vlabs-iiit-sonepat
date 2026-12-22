@@ -18,6 +18,4 @@ export const step: SceneProcedureStep = {
     "vm_be",
   ],
   highlight: "led",
-  readings: { psu: "5.00 V", vm_ce: "0.10 V", vm_be: "0.72 V" },
-  ledBrightness: { led: 1 },
 };

@@ -191,16 +191,39 @@ const jCol: SchematicElement = {
   y: 105,
 };
 const wProbe = wire("w_pr_out", [
-  [220, 105],
-  [274, 105],
+  [264, 105],
+  [264, 86],
 ]);
 const probe: SchematicElement = {
   type: "probe",
   id: "pr_out",
-  x: 280,
-  y: 105,
+  x: 264,
+  y: 80,
   label: "CRO",
 };
+
+// ── Voltmeters ──────────────────────────────────────────────────────────
+const voltmeters: SchematicElement[] = [
+  jEm,
+  wire("w_eb_e", [
+    [220, 190],
+    [252, 190],
+  ]),
+  { type: "voltmeter", id: "VEB", x: 252, y: 166, label: "VEB" },
+  wire("w_eb_b", [
+    [252, 142],
+    [252, 134],
+    [272, 134],
+  ]),
+  gnd("GND_EB", 272, 134),
+  jCol,
+  wire("w_cb_c", [
+    [220, 105],
+    [314, 105],
+  ]),
+  { type: "voltmeter", id: "VCB", x: 314, y: 129, label: "VCB" },
+  gnd("GND_CB", 314, 153),
+];
 
 const supplies = [vcc, wVccTop, wVccGnd, gVcc, vee, wVeeGnd, gVee];
 const transistor = [q1, wBase, gBase];
@@ -255,6 +278,15 @@ export const step06 = sheet(
   ...transistor,
   ...emitter,
   ...collector,
+  ...voltmeters.map((e) => hl(e, true)),
+);
+/** Step 7: DC readings */
+export const step07 = sheet(
+  ...supplies,
+  ...transistor,
+  ...emitter,
+  ...collector,
+  ...voltmeters,
 );
 
 /** Step 8: C_in to the emitter */
@@ -263,6 +295,7 @@ export const step08 = sheet(
   ...transistor,
   ...emitter,
   ...collector,
+  ...voltmeters,
   ...acIn.map((e) => hl(e, true)),
 );
 
@@ -272,6 +305,7 @@ export const step09 = sheet(
   ...transistor,
   ...emitter,
   ...collector,
+  ...voltmeters,
   ...acIn,
   hl(vin, true),
   hl(wVinCin, true),
@@ -297,7 +331,7 @@ export const cbAmplifierStepSchematics: SchematicData[] = [
   step04,
   step05,
   step06,
-  step06,
+  step07,
   step08,
   step09,
 ];

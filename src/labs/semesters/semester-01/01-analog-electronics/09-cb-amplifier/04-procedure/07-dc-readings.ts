@@ -16,12 +16,4 @@ export const step: SceneProcedureStep = {
     "vm_eb",
     "vm_cb",
   ],
-  readings: {
-    psu: "9.00 V",
-    psu_ee: "1.70 V",
-    am_e: "1.00 mA",
-    am_c: "0.99 mA",
-    vm_eb: "0.65 V",
-    vm_cb: "4.35 V",
-  },
 };

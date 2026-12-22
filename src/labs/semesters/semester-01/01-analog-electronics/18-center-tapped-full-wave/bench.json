@@ -1,0 +1,40 @@
+{
+  "parts": {
+    "t1": {
+      "params": {
+        "voltage": 12,
+        "frequency": 50
+      }
+    },
+    "scope": {
+      "params": {
+        "timePerDiv": 0.002
+      }
+    }
+  },
+  "symbols": {
+    "S1": "t1",
+    "S2": "t1",
+    "RL": "r_load",
+    "C": "c1",
+    "VM": "vm",
+    "CRO": "scope"
+  },
+  "steps": [
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {
+      "read": true
+    },
+    {
+      "read": true
+    },
+    {
+      "read": true
+    }
+  ]
+}

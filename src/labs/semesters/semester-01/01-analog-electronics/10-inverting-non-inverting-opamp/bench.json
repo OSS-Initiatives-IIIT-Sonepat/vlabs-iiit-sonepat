@@ -1,0 +1,124 @@
+{
+  "parts": {
+    "scope_inv": {
+      "params": {
+        "timePerDiv": 0.0002
+      }
+    },
+    "scope_non": {
+      "params": {
+        "timePerDiv": 0.0002
+      }
+    }
+  },
+  "symbols": {
+    "U1": "op_inv",
+    "U2": "op_non",
+    "VCC_P": "psu",
+    "VCC_N": "psu_neg",
+    "RIN": "r_in",
+    "RF_INV": "r_f_inv",
+    "R1_NI": "r_1",
+    "RF_NI": "r_f_non",
+    "VIN_I": "fg_inv",
+    "VIN_NI": "fg_non",
+    "pr_out_inv": "scope_inv",
+    "pr_out_ni": "scope_non"
+  },
+  "steps": [
+    {},
+    {},
+    {},
+    {},
+    {
+      "set": {
+        "psu": {
+          "voltage": 12
+        },
+        "psu_neg": {
+          "voltage": 12
+        }
+      }
+    },
+    {
+      "set": {
+        "fg_inv": {
+          "frequency": 1000,
+          "amplitude": 0.5
+        }
+      },
+      "read": true
+    },
+    {
+      "set": {
+        "fg_inv": {
+          "frequency": 1000,
+          "amplitude": 1.5
+        }
+      },
+      "read": true
+    },
+    {
+      "set": {
+        "fg_inv": {
+          "frequency": 1000,
+          "amplitude": 0.5
+        },
+        "r_f_inv": {
+          "resistance": 47000
+        }
+      },
+      "read": true
+    },
+    {
+      "set": {
+        "psu": {
+          "voltage": 0
+        },
+        "psu_neg": {
+          "voltage": 0
+        },
+        "fg_inv": {
+          "amplitude": 0
+        }
+      }
+    },
+    {},
+    {
+      "set": {
+        "psu": {
+          "voltage": 12
+        },
+        "psu_neg": {
+          "voltage": 12
+        },
+        "fg_non": {
+          "frequency": 1000,
+          "amplitude": 0.5
+        }
+      },
+      "read": true
+    },
+    {
+      "set": {
+        "r_f_non": {
+          "resistance": 47000
+        }
+      },
+      "read": true
+    },
+    {
+      "set": {
+        "psu": {
+          "voltage": 0
+        },
+        "psu_neg": {
+          "voltage": 0
+        },
+        "fg_non": {
+          "amplitude": 0
+        }
+      }
+    }
+  ]
+}

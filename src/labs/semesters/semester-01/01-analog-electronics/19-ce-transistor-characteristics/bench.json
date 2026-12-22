@@ -1,0 +1,86 @@
+{
+  "parts": {
+    "q1": {
+      "params": {
+        "model": "custom",
+        "gain": 100.5,
+        "early": 200
+      }
+    }
+  },
+  "symbols": {
+    "Q": "q1",
+    "RB": "rb",
+    "VBB": "psu_b",
+    "VCC": "psu_c",
+    "IB": "am_ib",
+    "IC": "am_ic",
+    "VBE": "vm_be",
+    "VCE": "vm_ce"
+  },
+  "steps": [
+    {},
+    {},
+    {},
+    {},
+    {
+      "set": {
+        "psu_b": {
+          "voltage": 4.69
+        }
+      },
+      "read": true
+    },
+    {
+      "set": {
+        "psu_c": {
+          "voltage": 2
+        }
+      },
+      "read": true
+    },
+    {
+      "read": true
+    },
+    {
+      "set": {
+        "psu_c": {
+          "voltage": 5
+        }
+      },
+      "read": true
+    },
+    {
+      "set": {
+        "psu_b": {
+          "voltage": 2.67
+        }
+      },
+      "read": true
+    },
+    {
+      "set": {
+        "psu_b": {
+          "voltage": 6.7
+        }
+      },
+      "read": true
+    },
+    {
+      "set": {
+        "psu_b": {
+          "voltage": 4.6
+        }
+      },
+      "read": true
+    },
+    {
+      "set": {
+        "psu_b": {
+          "voltage": 4.69
+        }
+      },
+      "read": true
+    }
+  ]
+}

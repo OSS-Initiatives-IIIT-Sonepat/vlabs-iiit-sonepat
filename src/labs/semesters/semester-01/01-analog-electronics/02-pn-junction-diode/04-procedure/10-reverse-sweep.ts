@@ -5,8 +5,8 @@ export const step: SceneProcedureStep = {
   label: "Reverse bias sweep: 0 → 15 V.",
   body:
     "Power on. Increase $V_s$ from 0 to 15 V in **1 V steps**.\n" +
-    "Observe: the reverse current $I_0$ remains nearly constant (a few $\\mu\\text{A}$ at most) — this is the **reverse saturation region**.\n" +
-    "Do **not** exceed the 1N4148 rated breakdown voltage ($V_{BR} \\approx 100\\,\\text{V}$). The current should stay flat across the entire sweep range.",
+    "Observe: the reverse current $I_0$ stays far below the forward current. The meter shows about $1\\,\\mu\\text{A}$ at 10 V, and nearly all of that is the current of the 10 MΩ voltmeter; the diode itself passes only nanoamperes — this is the **reverse saturation region**.\n" +
+    "Do **not** exceed the 1N4148 rated breakdown voltage ($V_{BR} \\approx 100\\,\\text{V}$). To see the flat diode current alone, subtract $V_D / 10\\,\\text{M}\\Omega$ from each reading.",
   show: [
     "bb",
     "psu",
@@ -18,8 +18,5 @@ export const step: SceneProcedureStep = {
     "vm1_rev",
   ],
   highlight: "vm1_rev",
-  activeInputs: { Vcc: 1 },
-  supplyVoltage: 10.0,
-  readings: { am1: "0.02 mA", vm1_rev: "10.00 V" },
   schematic,
 };

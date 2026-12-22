@@ -1,0 +1,54 @@
+{
+  "parts": {
+    "q1": {
+      "params": {
+        "model": "custom",
+        "threshold": 2,
+        "transconductance": 0.01,
+        "lambda": 0
+      }
+    }
+  },
+  "symbols": {
+    "VDD": "psu_vds",
+    "VGS": "psu_vgs",
+    "RD": "r_d",
+    "M1": "q1"
+  },
+  "steps": [
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {
+      "set": {
+        "psu_vds": {
+          "voltage": 10
+        }
+      },
+      "read": true
+    },
+    {
+      "set": {
+        "psu_vgs": {
+          "voltage": 4
+        }
+      },
+      "read": true
+    },
+    {
+      "set": {
+        "psu_vds": {
+          "voltage": 9.5
+        },
+        "psu_vgs": {
+          "voltage": 5
+        }
+      },
+      "read": true
+    }
+  ]
+}

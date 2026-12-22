@@ -2,7 +2,7 @@ import { type SceneProcedureStep } from "@/labs/experiments/types";
 
 export const step: SceneProcedureStep = {
   label: "Insert the input coupling capacitor C_in (10 µF).",
-  body: "Insert C_in at cols 21–22, row c, with the **+ lead (col 21) towards the signal source** — the emitter sits at about −0.65 V, below the generator's 0 V. Run a **blue jumper** from col 22 to the emitter strip (col 13). C_in passes the AC signal and blocks DC from the generator.",
+  body: "Insert C_in at cols 39–40, row c, with the **+ lead (col 39) towards the signal source** — the emitter sits at about −0.65 V, below the generator's 0 V. Run a **blue jumper** from col 40 to the emitter strip (col 31). C_in passes the AC signal and blocks DC from the generator.",
   show: [
     "bb",
     "psu",

@@ -1,0 +1,30 @@
+{
+  "parts": {
+    "ac_src": {
+      "type": "ac_source",
+      "params": {
+        "voltage": 8.485,
+        "frequency": 50
+      }
+    }
+  },
+  "symbols": {
+    "AC": "ac_src",
+    "RL": "r1"
+  },
+  "steps": [
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {
+      "read": true
+    },
+    {
+      "read": true
+    }
+  ]
+}

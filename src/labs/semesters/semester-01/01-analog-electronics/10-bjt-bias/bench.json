@@ -1,0 +1,60 @@
+{
+  "parts": {
+    "q_a": {
+      "params": {
+        "model": "custom",
+        "gain": 200
+      }
+    },
+    "q_b": {
+      "params": {
+        "model": "custom",
+        "gain": 200
+      }
+    }
+  },
+  "symbols": {
+    "VCC_A": "psu",
+    "VCC_B": "psu",
+    "RB": "r_b",
+    "QA": "q_a",
+    "RC_A": "r_c1",
+    "R1": "r1",
+    "R2": "r2",
+    "QB": "q_b",
+    "RC_B": "r_c2",
+    "RE": "r_e",
+    "IC_A": "dmm",
+    "VCE_A": "vm_a",
+    "IC_B": "dmm_b",
+    "VCE_B": "vm_b"
+  },
+  "steps": [
+    {},
+    {},
+    {},
+    {
+      "set": {
+        "psu": {
+          "voltage": 12
+        }
+      },
+      "read": true
+    },
+    {
+      "set": {
+        "psu": {
+          "voltage": 0
+        }
+      }
+    },
+    {
+      "set": {
+        "psu": {
+          "voltage": 12
+        }
+      },
+      "read": true
+    }
+  ]
+}

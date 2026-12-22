@@ -23,7 +23,7 @@ export const apparatus: ApparatusSection = {
       specification: "DC volts range",
       quantity: "1",
     },
-    { name: "Breadboard", specification: "30 columns", quantity: "1" },
+    { name: "Breadboard", specification: "830-point", quantity: "1" },
     { name: "Connecting wires", specification: "single-core", quantity: "3" },
   ],
 };

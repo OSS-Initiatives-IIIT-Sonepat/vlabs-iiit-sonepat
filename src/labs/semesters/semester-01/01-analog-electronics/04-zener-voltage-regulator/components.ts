@@ -45,20 +45,20 @@ export const components: ComponentInstance[] = [
     mountedAt: { board: "bb", col: 9, row: "c" },
   },
 
-  // Load resistor RL1: p1 = col 13, p2 = col 16
+  // Load resistor RL1: p1 = col 12 (shared with the cathode), p2 = col 15
   {
     id: "rl1",
     type: "resistor",
     ohms: 1000,
-    mountedAt: { board: "bb", col: 13, row: "c" },
+    mountedAt: { board: "bb", col: 12, row: "b" },
   },
 
-  // Second load resistor RL2 (parallelled with RL1): p1 = col 19, p2 = col 22
+  // Second load resistor RL2 (parallelled with RL1): same two columns as RL1
   {
     id: "rl2",
     type: "resistor",
     ohms: 1000,
-    mountedAt: { board: "bb", col: 19, row: "c" },
+    mountedAt: { board: "bb", col: 12, row: "d" },
   },
 
   // Bench DMM across the output: red probe on the output node (+), black probe
@@ -97,36 +97,12 @@ export const components: ComponentInstance[] = [
     from: { board: "bb", col: 9, row: "c" },
     to: { board: "bb", rail: "gnd_top", col: 9 },
   },
-  // Output node -> RL1
-  {
-    id: "w_dz_rl1",
-    type: "wire",
-    color: "green",
-    from: { board: "bb", col: 12, row: "c" },
-    to: { component: "rl1", end: "p1" },
-  },
   // RL1 -> ground
   {
     id: "w_rl1_gnd",
     type: "wire",
     color: "black",
     from: { component: "rl1", end: "p2" },
-    to: { board: "bb", rail: "gnd_top", col: 16 },
-  },
-  // Output node -> RL2 (parallel load)
-  {
-    id: "w_dz_rl2",
-    type: "wire",
-    color: "green",
-    from: { board: "bb", col: 12, row: "c" },
-    to: { board: "bb", col: 19, row: "c" },
-  },
-  // RL2 -> ground
-  {
-    id: "w_rl2_gnd",
-    type: "wire",
-    color: "black",
-    from: { component: "rl2", end: "p2" },
-    to: { board: "bb", rail: "gnd_top", col: 22 },
+    to: { board: "bb", rail: "gnd_top", col: 15 },
   },
 ];

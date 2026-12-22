@@ -4,6 +4,7 @@ import { type ExperimentDefinition } from "@/labs/experiments/types";
 import { aim } from "./01-aim";
 import { theory } from "./02-theory";
 import { apparatus } from "./03-apparatus";
+import bench from "./bench.json";
 import { components } from "./components";
 import { conclusion } from "./06-conclusion";
 import { observations } from "./05-observations";
@@ -15,6 +16,7 @@ export const pnJunctionDiodeExperiment: ExperimentDefinition = {
   description:
     "Study the forward and reverse V-I characteristics of a P-N junction diode and determine its knee (cut-in) voltage.",
   components,
+  bench,
   sections: [aim, theory, apparatus, observations, conclusion],
   procedureSteps,
 };

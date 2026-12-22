@@ -3,8 +3,8 @@ import { type ComponentInstance } from "@/labs/types";
 /**
  * Centre-tapped full-wave rectifier.
  * Each half of the secondary is 12 V rms. CT is the load return.
- * D1 anode is on the S1 column, D2 anode on the S2 column.
- * Cathodes meet at column 22.
+ * The diodes face each other: both cathodes plug into column 9, so the board
+ * itself joins them, and one jumper takes the output to column 16.
  */
 export const components: ComponentInstance[] = [
   { id: "bb", type: "breadboard" },
@@ -28,14 +28,14 @@ export const components: ComponentInstance[] = [
     type: "wire",
     color: "black",
     from: { transformer: "t1", pin: "CT" },
-    to: { board: "bb", rail: "gnd_top", col: 16 },
+    to: { board: "bb", rail: "gnd_top", col: 9 },
   },
   {
     id: "w_s2",
     type: "wire",
     color: "blue",
     from: { transformer: "t1", pin: "S2" },
-    to: { board: "bb", col: 14, row: "a" },
+    to: { board: "bb", col: 12, row: "a" },
   },
   {
     id: "d1",
@@ -47,54 +47,41 @@ export const components: ComponentInstance[] = [
     id: "d2",
     type: "diode",
     model: "1N4007",
-    mountedAt: { board: "bb", col: 14, row: "c" },
+    mountedAt: { board: "bb", col: 9, row: "d" },
+    flip: true,
   },
   {
-    id: "w_d1_pos",
+    id: "w_pos",
     type: "wire",
     color: "orange",
-    from: { component: "d1", end: "p2" },
-    to: { board: "bb", col: 22, row: "a" },
-  },
-  {
-    id: "w_d2_pos",
-    type: "wire",
-    color: "orange",
-    from: { component: "d2", end: "p2" },
-    to: { board: "bb", col: 22, row: "b" },
+    from: { board: "bb", col: 9, row: "b" },
+    to: { board: "bb", col: 16, row: "b" },
   },
   {
     id: "r_load",
     type: "resistor",
     ohms: 1000,
-    mountedAt: { board: "bb", col: 22, row: "c" },
+    mountedAt: { board: "bb", col: 16, row: "c" },
   },
   {
     id: "w_rl_gnd",
     type: "wire",
     color: "black",
-    from: { board: "bb", col: 25, row: "a" },
-    to: { board: "bb", rail: "gnd_top", col: 25 },
+    from: { board: "bb", col: 19, row: "a" },
+    to: { board: "bb", rail: "gnd_top", col: 19 },
   },
   {
     id: "c1",
     type: "capacitor",
     capacitance: 100,
-    mountedAt: { board: "bb", col: 26, row: "c" },
-  },
-  {
-    id: "w_pos_c",
-    type: "wire",
-    color: "orange",
-    from: { board: "bb", col: 22, row: "e" },
-    to: { board: "bb", col: 26, row: "a" },
+    mountedAt: { board: "bb", col: 16, row: "e" },
   },
   {
     id: "w_c_gnd",
     type: "wire",
     color: "black",
-    from: { board: "bb", col: 27, row: "a" },
-    to: { board: "bb", rail: "gnd_top", col: 27 },
+    from: { board: "bb", col: 17, row: "a" },
+    to: { board: "bb", rail: "gnd_top", col: 17 },
   },
   {
     id: "vm",
@@ -102,8 +89,8 @@ export const components: ComponentInstance[] = [
     label: "Vdc",
     mountedAt: { board: "bb", col: 1, row: "a" },
     probes: [
-      { board: "bb", col: 22, row: "d" },
-      { board: "bb", rail: "gnd_top", col: 28 },
+      { board: "bb", col: 16, row: "a" },
+      { board: "bb", rail: "gnd_top", col: 21 },
     ],
   },
   {
@@ -111,8 +98,8 @@ export const components: ComponentInstance[] = [
     type: "oscilloscope",
     mountedAt: { board: "bb", col: 1, row: "b" },
     probes: [
-      { board: "bb", col: 22, row: "e" },
-      { board: "bb", rail: "gnd_top", col: 20 },
+      { board: "bb", col: 9, row: "a" },
+      { board: "bb", rail: "gnd_top", col: 13 },
     ],
   },
 ];

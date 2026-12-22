@@ -34,7 +34,7 @@ const acValue: SchematicElement = {
   id: "lbl_ac",
   x: 105,
   y: 166,
-  text: "12 Vpk",
+  text: "12 V rms",
 };
 const d1El: SchematicElement = {
   type: "diode",
@@ -291,6 +291,7 @@ export const step02: SchematicData = {
     { ...d1El, highlight: true },
     wB2,
     { ...d2El, highlight: true },
+    ...posTie,
   ],
 };
 
@@ -302,6 +303,7 @@ export const step03: SchematicData = {
     acEl,
     acValue,
     ...upperArm,
+    ...posTie,
     wA3,
     { ...d3El, highlight: true },
     wN3,
@@ -314,7 +316,7 @@ export const step03: SchematicData = {
   ],
 };
 
-// ── Step 4: Tie cathodes to (+) output node ─────────────────
+// ── Step 4: Take the (+) output from the cathodes ─────────────────
 export const step04: SchematicData = {
   width: W,
   height: H,
@@ -323,8 +325,18 @@ export const step04: SchematicData = {
     acValue,
     ...upperArm,
     ...lowerArm,
-    { ...wP1, highlight: true },
-    { ...wP2, highlight: true },
+    ...posTie,
+    jPos,
+    {
+      type: "wire",
+      id: "w_pos",
+      points: [
+        { x: 150, y: 40 },
+        { x: 230, y: 40 },
+      ],
+      highlight: true,
+    },
+    { type: "junction", id: "t_pos", x: 230, y: 40 },
     { type: "label", id: "lbl_pos", x: 105, y: 32, text: "(+)" },
     { type: "label", id: "lbl_neg", x: 105, y: 236, text: "(−)" },
   ],
@@ -411,7 +423,7 @@ export const step08: SchematicData = {
       id: "lbl_out",
       x: 280,
       y: 244,
-      text: "Vdc ≈ 15.6 V (filtered)",
+      text: "Vdc ≈ 14.9 V (filtered)",
     },
   ],
 };

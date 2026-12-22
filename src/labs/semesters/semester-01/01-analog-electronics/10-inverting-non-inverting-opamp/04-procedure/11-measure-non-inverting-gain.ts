@@ -32,8 +32,4 @@ export const step: SceneProcedureStep = {
     "scope_non",
   ],
   highlight: "scope_non",
-  readings: {
-    fg_non: "1 kHz, 1 Vpp",
-    scope_non: "Vo ≈ 11 Vpp, in phase with Vin (0°)",
-  },
 };

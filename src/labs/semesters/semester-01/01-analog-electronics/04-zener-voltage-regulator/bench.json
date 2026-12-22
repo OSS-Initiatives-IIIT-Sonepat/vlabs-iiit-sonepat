@@ -1,0 +1,55 @@
+{
+  "symbols": {
+    "V1": "psu",
+    "VM": "dmm"
+  },
+  "steps": [
+    {},
+    {},
+    {},
+    {},
+    {
+      "read": true
+    },
+    {
+      "set": {
+        "psu": {
+          "voltage": 6
+        }
+      },
+      "read": true
+    },
+    {
+      "set": {
+        "psu": {
+          "voltage": 8
+        }
+      },
+      "read": true
+    },
+    {
+      "set": {
+        "psu": {
+          "voltage": 10
+        }
+      },
+      "read": true
+    },
+    {
+      "set": {
+        "psu": {
+          "voltage": 12
+        }
+      },
+      "read": true
+    },
+    {
+      "set": {
+        "psu": {
+          "voltage": 10
+        }
+      },
+      "read": true
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "parts": {
+    "cro": {
+      "params": {
+        "timePerDiv": 0.0002,
+        "coupling": "AC"
+      }
+    },
+    "q1": {
+      "params": {
+        "model": "custom",
+        "gain": 220
+      }
+    }
+  },
+  "symbols": {
+    "VCC": "psu",
+    "CIN": "c1",
+    "COUT": "c2",
+    "CE": "ce",
+    "VIN": "fg1",
+    "pr_out": "cro",
+    "RL": "rl",
+    "VCE": "vm"
+  },
+  "steps": [
+    {},
+    {
+      "set": {
+        "psu": {
+          "voltage": 12
+        }
+      }
+    },
+    {
+      "read": true
+    },
+    {
+      "set": {
+        "fg1": {
+          "frequency": 1000,
+          "amplitude": 0.005
+        }
+      },
+      "read": true
+    },
+    {
+      "read": true
+    }
+  ]
+}

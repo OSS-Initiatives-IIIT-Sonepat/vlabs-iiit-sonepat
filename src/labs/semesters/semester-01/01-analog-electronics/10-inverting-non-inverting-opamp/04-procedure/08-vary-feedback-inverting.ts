@@ -21,8 +21,4 @@ export const step: SceneProcedureStep = {
     "scope_inv",
   ],
   highlight: "r_f_inv",
-  readings: {
-    fg_inv: "1 kHz, 1 Vpp",
-    scope_inv: "Rf = 47 kΩ: Vo ≈ 4.7 Vpp; Rf = 22 kΩ: Vo ≈ 2.2 Vpp (inverted)",
-  },
 };

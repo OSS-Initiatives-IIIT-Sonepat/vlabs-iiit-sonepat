@@ -15,455 +15,319 @@ import {
  *          └─GND────┘                └─GND──┴─────────┘
  */
 
-const W = 520;
-const H = 306;
+const W = 680;
+const H = 356;
+
+const wire = (
+  id: string,
+  pts: [number, number][],
+  highlight?: boolean,
+): SchematicElement => ({
+  type: "wire",
+  id,
+  points: pts.map(([x, y]) => ({ x, y })),
+  highlight,
+});
+const junction = (id: string, x: number, y: number): SchematicElement => ({
+  type: "junction",
+  id,
+  x,
+  y,
+});
+const text = (
+  id: string,
+  x: number,
+  y: number,
+  t: string,
+): SchematicElement => ({
+  type: "label",
+  id,
+  x,
+  y,
+  text: t,
+});
+const resistor = (
+  id: string,
+  label: string,
+  value: string,
+  x: number,
+  y: number,
+  highlight?: boolean,
+): SchematicElement => ({
+  type: "resistor",
+  id,
+  x,
+  y,
+  rotation: 90,
+  label,
+  value,
+  highlight,
+});
+
+/*
+ * Both halves use the same rows: VCC rail at 40, ammeter 50-98, RC 100-160,
+ * transistor at 210 (collector 180, emitter 240), ground rail at 320.
+ */
 
 // ── Phase A: fixed bias (left half) ───────────────────────────
-// QA at (130,160): B (110,160), C (150,130), E (150,190)
-const wireVccA: SchematicElement = {
-  type: "wire",
-  id: "w_vcc_a",
-  points: [
-    { x: 60, y: 65 },
-    { x: 60, y: 40 },
-    { x: 220, y: 40 },
-    { x: 220, y: 125 },
-  ],
-};
-const wireGndA: SchematicElement = {
-  type: "wire",
-  id: "w_gnd_a",
-  points: [
-    { x: 220, y: 185 },
-    { x: 220, y: 270 },
-    { x: 150, y: 270 },
-  ],
-};
-const wireRbBase: SchematicElement = {
-  type: "wire",
-  id: "w_rb_base",
-  points: [
-    { x: 60, y: 125 },
-    { x: 60, y: 160 },
-    { x: 110, y: 160 },
-  ],
-};
-const wireEmGndA: SchematicElement = {
-  type: "wire",
-  id: "w_em_gnd_a",
-  points: [
-    { x: 150, y: 190 },
-    { x: 150, y: 270 },
-  ],
-};
-const wireRcUpA: SchematicElement = {
-  type: "wire",
-  id: "w_rc_up_a",
-  points: [
-    { x: 150, y: 50 },
-    { x: 150, y: 40 },
-  ],
-};
-const wireRcColA: SchematicElement = {
-  type: "wire",
-  id: "w_rc_col_a",
-  points: [
-    { x: 150, y: 110 },
-    { x: 150, y: 130 },
-  ],
-};
-const juncGndA: SchematicElement = {
-  type: "junction",
-  id: "j_gnd_a",
-  x: 150,
-  y: 270,
-};
-const juncRcA: SchematicElement = {
-  type: "junction",
-  id: "j_rc_a",
-  x: 150,
-  y: 40,
-};
-
-const titleA: SchematicElement = {
-  type: "label",
-  id: "lbl_phase_a",
-  x: 130,
-  y: 20,
-  text: "Phase A: Fixed Bias",
-};
-const vccA: SchematicElement = {
-  type: "vsource",
-  id: "VCC_A",
-  x: 220,
-  y: 155,
-  label: "VCC",
-  value: "12 V",
-};
-const rb = (highlight?: boolean): SchematicElement => ({
-  type: "resistor",
-  id: "RB",
-  x: 60,
-  y: 95,
-  rotation: 90,
-  label: "RB",
-  value: "470 kΩ",
-  highlight,
-});
-const qa = (highlight?: boolean): SchematicElement => ({
-  type: "npn-bjt",
-  id: "QA",
-  x: 130,
-  y: 160,
-  label: "BC547",
-  highlight,
-});
-const rcA = (highlight?: boolean): SchematicElement => ({
-  type: "resistor",
-  id: "RC_A",
-  x: 150,
-  y: 80,
-  rotation: 90,
-  label: "RC",
-  value: "4.7 kΩ",
-  highlight,
-});
-const gndA: SchematicElement = { type: "ground", id: "GND_A", x: 150, y: 270 };
-const probeA = (highlight?: boolean): SchematicElement[] => [
-  { type: "junction", id: "j_pr_a", x: 150, y: 120 },
+const supplyA = (highlight?: boolean): SchematicElement[] => [
+  text("lbl_phase_a", 150, 20, "Phase A: Fixed Bias"),
   {
-    type: "wire",
-    id: "w_pr_a",
-    points: [
-      { x: 150, y: 120 },
-      { x: 174, y: 120 },
-    ],
+    type: "vsource",
+    id: "VCC_A",
+    x: 295,
+    y: 205,
+    label: "VCC",
+    value: "12 V",
     highlight,
   },
-  { type: "probe", id: "pr_vce_a", x: 180, y: 120, label: "VCE", highlight },
+  wire(
+    "w_vcc_a",
+    [
+      [150, 40],
+      [295, 40],
+      [295, 175],
+    ],
+    highlight,
+  ),
+  wire(
+    "w_gnd_a",
+    [
+      [295, 235],
+      [295, 320],
+      [150, 320],
+    ],
+    highlight,
+  ),
+  { type: "ground", id: "GND_A", x: 150, y: 320 },
 ];
-
-const phaseA: SchematicElement[] = [
-  titleA,
-  vccA,
-  wireVccA,
-  wireGndA,
-  rb(),
-  wireRbBase,
-  qa(),
-  wireEmGndA,
-  gndA,
-  juncGndA,
-  wireRcUpA,
-  juncRcA,
-  rcA(),
-  wireRcColA,
+const ammeterA = (highlight?: boolean): SchematicElement[] => [
+  wire(
+    "w_am_a",
+    [
+      [150, 40],
+      [150, 50],
+    ],
+    highlight,
+  ),
+  { type: "ammeter", id: "IC_A", x: 150, y: 74, label: "IC", highlight },
+];
+const stageA = (highlight?: boolean): SchematicElement[] => [
+  wire(
+    "w_vcc_rb",
+    [
+      [150, 40],
+      [60, 40],
+      [60, 85],
+    ],
+    highlight,
+  ),
+  junction("j_vcc_a", 150, 40),
+  resistor("RB", "RB", "470 kΩ", 60, 115, highlight),
+  wire(
+    "w_rb_base",
+    [
+      [60, 145],
+      [60, 210],
+      [110, 210],
+    ],
+    highlight,
+  ),
+  { type: "npn-bjt", id: "QA", x: 130, y: 210, label: "BC547", highlight },
+  resistor("RC_A", "RC", "4.7 kΩ", 150, 130, highlight),
+  wire(
+    "w_rc_col_a",
+    [
+      [150, 160],
+      [150, 180],
+    ],
+    highlight,
+  ),
+  wire(
+    "w_em_gnd_a",
+    [
+      [150, 240],
+      [150, 320],
+    ],
+    highlight,
+  ),
+  junction("j_gnd_a", 150, 320),
+];
+const metersA = (highlight?: boolean): SchematicElement[] => [
+  ...ammeterA(highlight),
+  wire("w_am_rc_a", [
+    [150, 98],
+    [150, 100],
+  ]),
+  { type: "voltmeter", id: "VCE_A", x: 195, y: 210, label: "VCE", highlight },
+  wire(
+    "w_vm_c_a",
+    [
+      [150, 170],
+      [195, 170],
+      [195, 186],
+    ],
+    highlight,
+  ),
+  wire(
+    "w_vm_e_a",
+    [
+      [195, 234],
+      [195, 250],
+      [150, 250],
+    ],
+    highlight,
+  ),
+  junction("j_vm_c_a", 150, 170),
+  junction("j_vm_e_a", 150, 250),
 ];
 
 // ── Phase B: voltage-divider bias (right half) ────────────────
-// QB at (390,160): B (370,160), C (410,130), E (410,190)
-const wireVccB: SchematicElement = {
-  type: "wire",
-  id: "w_vcc_b",
-  points: [
-    { x: 320, y: 65 },
-    { x: 320, y: 40 },
-    { x: 480, y: 40 },
-    { x: 480, y: 125 },
-  ],
-};
-const wireGndB: SchematicElement = {
-  type: "wire",
-  id: "w_gnd_b",
-  points: [
-    { x: 480, y: 185 },
-    { x: 480, y: 270 },
-    { x: 320, y: 270 },
-    { x: 320, y: 245 },
-  ],
-};
-const wireR1R2: SchematicElement = {
-  type: "wire",
-  id: "w_r1_r2",
-  points: [
-    { x: 320, y: 125 },
-    { x: 320, y: 185 },
-  ],
-};
-const wireBaseB: SchematicElement = {
-  type: "wire",
-  id: "w_base_b",
-  points: [
-    { x: 320, y: 160 },
-    { x: 370, y: 160 },
-  ],
-};
-const wireRcUpB: SchematicElement = {
-  type: "wire",
-  id: "w_rc_up_b",
-  points: [
-    { x: 410, y: 50 },
-    { x: 410, y: 40 },
-  ],
-};
-const wireRcColB: SchematicElement = {
-  type: "wire",
-  id: "w_rc_col_b",
-  points: [
-    { x: 410, y: 110 },
-    { x: 410, y: 130 },
-  ],
-};
-const wireEmReB: SchematicElement = {
-  type: "wire",
-  id: "w_em_re_b",
-  points: [
-    { x: 410, y: 190 },
-    { x: 410, y: 200 },
-  ],
-};
-const wireReGnd: SchematicElement = {
-  type: "wire",
-  id: "w_re_gnd",
-  points: [
-    { x: 410, y: 260 },
-    { x: 410, y: 270 },
-  ],
-};
-const juncBaseB: SchematicElement = {
-  type: "junction",
-  id: "j_base_b",
-  x: 320,
-  y: 160,
-};
-const juncGndB: SchematicElement = {
-  type: "junction",
-  id: "j_gnd_b",
-  x: 360,
-  y: 270,
-};
-const juncRcB: SchematicElement = {
-  type: "junction",
-  id: "j_rc_b",
-  x: 410,
-  y: 40,
-};
-const juncReB: SchematicElement = {
-  type: "junction",
-  id: "j_re_b",
-  x: 410,
-  y: 270,
-};
-
-const titleB: SchematicElement = {
-  type: "label",
-  id: "lbl_phase_b",
-  x: 390,
-  y: 20,
-  text: "Phase B: Voltage-Divider Bias",
-};
-const vccB = (highlight?: boolean): SchematicElement => ({
-  type: "vsource",
-  id: "VCC_B",
-  x: 480,
-  y: 155,
-  label: "VCC",
-  value: "12 V",
-  highlight,
-});
-const r1 = (highlight?: boolean): SchematicElement => ({
-  type: "resistor",
-  id: "R1",
-  x: 320,
-  y: 95,
-  rotation: 90,
-  label: "R1",
-  value: "100 kΩ",
-  highlight,
-});
-const r2 = (highlight?: boolean): SchematicElement => ({
-  type: "resistor",
-  id: "R2",
-  x: 320,
-  y: 215,
-  rotation: 90,
-  label: "R2",
-  value: "10 kΩ",
-  highlight,
-});
-const qb = (highlight?: boolean): SchematicElement => ({
-  type: "npn-bjt",
-  id: "QB",
-  x: 390,
-  y: 160,
-  label: "BC547",
-  highlight,
-});
-const rcB = (highlight?: boolean): SchematicElement => ({
-  type: "resistor",
-  id: "RC_B",
-  x: 410,
-  y: 80,
-  rotation: 90,
-  label: "RC",
-  value: "4.7 kΩ",
-  highlight,
-});
-const reB = (highlight?: boolean): SchematicElement => ({
-  type: "resistor",
-  id: "RE",
-  x: 410,
-  y: 230,
-  rotation: 90,
-  label: "RE",
-  value: "1 kΩ",
-  highlight,
-});
-const gndB: SchematicElement = { type: "ground", id: "GND_B", x: 360, y: 270 };
-
-const dividerB = (highlight?: boolean): SchematicElement[] => [
-  titleB,
-  vccB(highlight),
-  wireVccB,
-  wireGndB,
-  r1(highlight),
-  wireR1R2,
-  r2(highlight),
-  wireBaseB,
-  juncBaseB,
-  qb(highlight),
-  gndB,
-  juncGndB,
+const stageB = (highlight?: boolean): SchematicElement[] => [
+  text("lbl_phase_b", 480, 20, "Phase B: Voltage-Divider Bias"),
+  { type: "vsource", id: "VCC_B", x: 640, y: 205, label: "VCC", value: "12 V" },
+  wire(
+    "w_vcc_b",
+    [
+      [380, 85],
+      [380, 40],
+      [640, 40],
+      [640, 175],
+    ],
+    highlight,
+  ),
+  wire(
+    "w_gnd_b",
+    [
+      [640, 235],
+      [640, 320],
+      [380, 320],
+      [380, 295],
+    ],
+    highlight,
+  ),
+  resistor("R1", "R1", "100 kΩ", 380, 115, highlight),
+  wire(
+    "w_r1_r2",
+    [
+      [380, 145],
+      [380, 235],
+    ],
+    highlight,
+  ),
+  resistor("R2", "R2", "10 kΩ", 380, 265, highlight),
+  wire(
+    "w_base_b",
+    [
+      [380, 210],
+      [450, 210],
+    ],
+    highlight,
+  ),
+  junction("j_base_b", 380, 210),
+  { type: "npn-bjt", id: "QB", x: 470, y: 210, label: "BC547", highlight },
+  resistor("RC_B", "RC", "4.7 kΩ", 490, 130, highlight),
+  wire(
+    "w_rc_col_b",
+    [
+      [490, 160],
+      [490, 180],
+    ],
+    highlight,
+  ),
+  wire(
+    "w_em_re_b",
+    [
+      [490, 240],
+      [490, 256],
+    ],
+    highlight,
+  ),
+  resistor("RE", "RE", "1 kΩ", 490, 286, highlight),
+  wire(
+    "w_re_gnd",
+    [
+      [490, 316],
+      [490, 320],
+    ],
+    highlight,
+  ),
+  junction("j_re_b", 490, 320),
+  { type: "ground", id: "GND_B", x: 430, y: 320 },
+  junction("j_gnd_b", 430, 320),
 ];
-const loadB = (highlight?: boolean): SchematicElement[] => [
-  { ...wireRcUpB, highlight },
-  juncRcB,
-  rcB(highlight),
-  { ...wireRcColB, highlight },
-  { ...wireEmReB, highlight },
-  reB(highlight),
-  { ...wireReGnd, highlight },
-  juncReB,
+const metersB = (highlight?: boolean): SchematicElement[] => [
+  wire(
+    "w_am_b",
+    [
+      [490, 40],
+      [490, 50],
+    ],
+    highlight,
+  ),
+  junction("j_vcc_b", 490, 40),
+  { type: "ammeter", id: "IC_B", x: 490, y: 74, label: "IC", highlight },
+  wire("w_am_rc_b", [
+    [490, 98],
+    [490, 100],
+  ]),
+  { type: "voltmeter", id: "VCE_B", x: 535, y: 210, label: "VCE", highlight },
+  wire(
+    "w_vm_c_b",
+    [
+      [490, 170],
+      [535, 170],
+      [535, 186],
+    ],
+    highlight,
+  ),
+  wire(
+    "w_vm_e_b",
+    [
+      [535, 234],
+      [535, 250],
+      [490, 250],
+    ],
+    highlight,
+  ),
+  junction("j_vm_c_b", 490, 170),
+  junction("j_vm_e_b", 490, 250),
 ];
 
-/** Step 1: Phase A — Fixed bias: place transistor + RB */
-export const step01: SchematicData = {
+const sheet = (...elements: SchematicElement[]): SchematicData => ({
   width: W,
   height: H,
-  elements: [
-    titleA,
-    vccA,
-    wireVccA,
-    wireGndA,
-    rb(true),
-    wireRbBase,
-    qa(true),
-    wireEmGndA,
-    gndA,
-    juncGndA,
-  ],
-};
+  elements,
+});
 
-/** Step 2: Phase A — Add collector resistor RC */
-export const step02: SchematicData = {
-  width: W,
-  height: H,
-  elements: [
-    titleA,
-    vccA,
-    wireVccA,
-    wireGndA,
-    rb(),
-    wireRbBase,
-    qa(),
-    wireEmGndA,
-    gndA,
-    juncGndA,
-    // NEW
-    wireRcUpA,
-    juncRcA,
-    rcA(true),
-    { ...wireRcColA, highlight: true },
-    { type: "label", id: "lbl_ic", x: 190, y: 104, text: "IC ≈ 24 µA" },
-  ],
-};
+/** Step 1: The supply on the rails */
+export const step01 = sheet(...supplyA(true));
 
-/** Step 3: Phase A — Measure and verify Q-point */
-export const step03: SchematicData = {
-  width: W,
-  height: H,
-  elements: [
-    ...phaseA,
-    ...probeA(true),
-    {
-      type: "label",
-      id: "lbl_unstable",
-      x: 130,
-      y: 300,
-      text: "Q-point unstable: varies with β and temp",
-    },
-  ],
-};
+/** Step 2: Ammeter from the rail, waiting for RC */
+export const step02 = sheet(...supplyA(), ...ammeterA(true));
 
-/** Step 4: Phase B — VDB: place transistor + R1, R2 divider */
-export const step04: SchematicData = {
-  width: W,
-  height: H,
-  elements: [
-    ...phaseA,
-    // Phase B — NEW
-    ...dividerB(true),
-  ],
-};
+/** Step 3: Phase A complete, with both meters */
+export const step03 = sheet(...supplyA(), ...stageA(true), ...metersA());
 
-/** Step 5: Phase B — Add RC and RE */
-export const step05: SchematicData = {
-  width: W,
-  height: H,
-  elements: [
-    ...phaseA,
-    ...dividerB(),
-    // NEW
-    ...loadB(true),
-  ],
-};
+/** Step 4: Measure the fixed-bias Q-point */
+export const step04 = sheet(
+  ...supplyA(),
+  ...stageA(),
+  ...metersA(true),
+  text("lbl_unstable", 150, 350, "IC ≈ 2.5 mA, VCE ≈ 0.1 V: saturated"),
+);
 
-/** Step 6: Compare Q-point stability */
-export const step06: SchematicData = {
-  width: W,
-  height: H,
-  elements: [
-    ...phaseA,
-    ...probeA(),
-    ...dividerB(),
-    ...loadB(),
-    { type: "junction", id: "j_pr_b", x: 410, y: 120 },
-    {
-      type: "wire",
-      id: "w_pr_b",
-      points: [
-        { x: 410, y: 120 },
-        { x: 434, y: 120 },
-      ],
-      highlight: true,
-    },
-    {
-      type: "probe",
-      id: "pr_b",
-      x: 440,
-      y: 120,
-      label: "VCE",
-      highlight: true,
-    },
-    {
-      type: "label",
-      id: "lbl_stable",
-      x: 390,
-      y: 300,
-      text: "VDB: Q-point stable (β-independent)",
-    },
-  ],
-};
+/** Step 5: The meters leave Phase A (RC open at the top); build Phase B */
+export const step05 = sheet(...supplyA(), ...stageA(), ...stageB(true));
+
+/** Step 6: Meters on Phase B */
+export const step06 = sheet(
+  ...supplyA(),
+  ...stageA(),
+  ...stageB(),
+  ...metersB(true),
+  text("lbl_stable", 480, 350, "IC ≈ 0.44 mA, VCE ≈ 9.5 V: active, stable"),
+);
 
 /** Indexed array */
 export const bjtBiasStepSchematics: SchematicData[] = [
@@ -475,5 +339,11 @@ export const bjtBiasStepSchematics: SchematicData[] = [
   step06,
 ];
 
-/** Theory diagram */
-export const bjtBiasTheoryDiagram: SchematicData = step06;
+/** Theory diagram: both circuits, each with its meters */
+export const bjtBiasTheoryDiagram: SchematicData = sheet(
+  ...supplyA(),
+  ...stageA(),
+  ...metersA(),
+  ...stageB(),
+  ...metersB(),
+);

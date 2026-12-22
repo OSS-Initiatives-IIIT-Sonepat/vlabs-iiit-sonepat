@@ -16,6 +16,4 @@ export const step: SceneProcedureStep = {
     "dmm_vgs",
   ],
   highlight: "dmm_vgs",
-  supplyVoltage: 9.5,
-  readings: { dmm_vgs: "5.00 V", dmm_id: "4.50 V", dmm_vds: "5.00 V" },
 };

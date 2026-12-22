@@ -125,7 +125,7 @@ const sheet = (
 
 export const step01 = sheet(
   "Series RC Network",
-  rc({ hlNet: true, source: "off" }),
+  rc({ hlNet: true, instruments: false }),
   "τ = RC = 10 kΩ × 0.1 µF = 1 ms",
 );
 export const step02 = sheet(

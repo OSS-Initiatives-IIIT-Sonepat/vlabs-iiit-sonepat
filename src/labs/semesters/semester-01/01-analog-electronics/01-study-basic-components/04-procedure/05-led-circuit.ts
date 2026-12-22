@@ -17,6 +17,4 @@ export const step: SceneProcedureStep = {
     "w_gnd1",
   ],
   highlight: "led1",
-  supplyVoltage: 5.0,
-  ledBrightness: { led1: 0.6 },
 };

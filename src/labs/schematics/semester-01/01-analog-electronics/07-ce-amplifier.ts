@@ -20,14 +20,14 @@ import {
  *   CE (bypass cap) shorts RE at AC for max gain.
  */
 
-const W = 420;
+const W = 500;
 const H = 330;
 
 // ── Symbols ───────────────────────────────────────────────────
 const vcc = (highlight?: boolean): SchematicElement => ({
   type: "vsource",
   id: "VCC",
-  x: 400,
+  x: 470,
   y: 165,
   label: "VCC",
   value: "12 V",
@@ -115,7 +115,7 @@ const ce = (highlight?: boolean): SchematicElement => ({
   y: 240,
   rotation: 90,
   label: "CE",
-  value: "100 µF",
+  value: "47 µF",
   highlight,
 });
 const gnd: SchematicElement = { type: "ground", id: "GND", x: 270, y: 290 };
@@ -128,8 +128,8 @@ const wireVccRail: SchematicElement = {
   points: [
     { x: 120, y: 60 },
     { x: 120, y: 40 },
-    { x: 400, y: 40 },
-    { x: 400, y: 135 },
+    { x: 470, y: 40 },
+    { x: 470, y: 135 },
   ],
 };
 // Ground rail: R2 bottom → VCC (−)
@@ -139,8 +139,8 @@ const wireGndRail: SchematicElement = {
   points: [
     { x: 120, y: 250 },
     { x: 120, y: 290 },
-    { x: 400, y: 290 },
-    { x: 400, y: 195 },
+    { x: 470, y: 290 },
+    { x: 470, y: 195 },
   ],
 };
 // Divider: R1 bottom → R2 top (base node at y=160)
@@ -233,7 +233,24 @@ const wireCoutOut: SchematicElement = {
   id: "w_cout_out",
   points: [
     { x: 330, y: 120 },
-    { x: 354, y: 120 },
+    { x: 385, y: 120 },
+    { x: 385, y: 140 },
+  ],
+};
+const wireRlGnd: SchematicElement = {
+  type: "wire",
+  id: "w_rl_gnd",
+  points: [
+    { x: 385, y: 200 },
+    { x: 385, y: 290 },
+  ],
+};
+const wireProbe: SchematicElement = {
+  type: "wire",
+  id: "w_probe",
+  points: [
+    { x: 385, y: 120 },
+    { x: 385, y: 90 },
   ],
 };
 // Bypass: emitter → CE → ground
@@ -348,146 +365,137 @@ export const step01: SchematicData = {
   ],
 };
 
-/** Step 2: Assemble the CE amplifier circuit — add transistor + load resistors */
+const rl = (highlight?: boolean): SchematicElement => ({
+  type: "resistor",
+  id: "RL",
+  x: 385,
+  y: 170,
+  rotation: 90,
+  label: "RL",
+  value: "10 kΩ",
+  highlight,
+});
+const probe = (highlight?: boolean): SchematicElement => ({
+  type: "probe",
+  id: "pr_out",
+  x: 385,
+  y: 84,
+  label: "Vout",
+  highlight,
+});
+const juncRl: SchematicElement = {
+  type: "junction",
+  id: "j_rl",
+  x: 385,
+  y: 290,
+};
+const juncOut: SchematicElement = {
+  type: "junction",
+  id: "j_out",
+  x: 385,
+  y: 120,
+};
+const caption = (text: string): SchematicElement => ({
+  type: "label",
+  id: "lbl_caption",
+  x: W / 2,
+  y: 324,
+  text,
+});
+// Everything on the breadboard: bias, transistor, coupling and bypass
+// capacitors, load. The instruments are added step by step.
+const amplifier = (highlight?: boolean): SchematicElement[] => [
+  ...bias(),
+  ...stage(highlight),
+  juncCol,
+  juncEm,
+  cin(),
+  wireCinBase,
+  wireColCout,
+  cout(),
+  wireCoutOut,
+  rl(),
+  wireRlGnd,
+  juncRl,
+  wireEmCe,
+  ce(),
+  wireCeGnd,
+  juncCe,
+];
+const instruments = (highlight?: boolean): SchematicElement[] => [
+  vin(highlight),
+  { ...wireVinCin, highlight },
+  wireVinGnd,
+  juncVin,
+  juncOut,
+  { ...wireProbe, highlight },
+  probe(highlight),
+];
+
+/** Step 2: Assemble the whole amplifier */
 export const step02: SchematicData = {
   width: W,
   height: H,
-  elements: [...bias(), ...stage(true)],
+  elements: amplifier(true),
 };
 
-/** Step 3: Verify DC Q-point with DMM — add voltmeter probes */
+/** Step 3: Verify the DC Q-point: voltmeter from collector to emitter */
 export const step03: SchematicData = {
   width: W,
   height: H,
   elements: [
-    ...bias(),
-    ...stage(),
-    juncCol,
-    juncEm,
-    // NEW — voltmeter probes
-    { type: "junction", id: "j_pr_vb", x: 150, y: 160 },
+    ...amplifier(),
     {
-      type: "wire",
-      id: "w_pr_vb",
-      points: [
-        { x: 150, y: 160 },
-        { x: 150, y: 146 },
-      ],
-      highlight: true,
-    },
-    {
-      type: "probe",
-      id: "pr_vb",
-      x: 150,
-      y: 140,
-      label: "VB",
+      type: "voltmeter",
+      id: "VCE",
+      x: 268,
+      y: 160,
+      label: "VCE",
       highlight: true,
     },
     {
       type: "wire",
-      id: "w_pr_vc",
+      id: "w_vm_c",
       points: [
-        { x: 220, y: 120 },
-        { x: 244, y: 120 },
+        { x: 268, y: 120 },
+        { x: 268, y: 136 },
       ],
-      highlight: true,
-    },
-    {
-      type: "probe",
-      id: "pr_vc",
-      x: 250,
-      y: 120,
-      label: "VC",
       highlight: true,
     },
     {
       type: "wire",
-      id: "w_pr_ve",
+      id: "w_vm_e",
       points: [
-        { x: 220, y: 200 },
-        { x: 244, y: 200 },
+        { x: 268, y: 184 },
+        { x: 268, y: 200 },
       ],
       highlight: true,
     },
-    {
-      type: "probe",
-      id: "pr_ve",
-      x: 250,
-      y: 200,
-      label: "VE",
-      highlight: true,
-    },
-    { type: "label", id: "lbl_vce", x: 310, y: 165, text: "VCE = VC − VE" },
+    { type: "junction", id: "j_vm_c", x: 268, y: 120 },
+    { type: "junction", id: "j_vm_e", x: 268, y: 200 },
+    caption("VCE = VC − VE ≈ 9.5 V"),
   ],
 };
 
-/** Step 4: Apply signal and observe voltage gain — add coupling caps + AC source */
+/** Step 4: Apply the signal and observe the voltage gain */
 export const step04: SchematicData = {
   width: W,
   height: H,
   elements: [
-    ...bias(),
-    ...stage(),
-    juncCol,
-    // NEW — coupling capacitors + AC source
-    vin(true),
-    { ...wireVinCin, highlight: true },
-    cin(true),
-    { ...wireCinBase, highlight: true },
-    wireVinGnd,
-    juncVin,
-    { ...wireColCout, highlight: true },
-    cout(true),
-    { ...wireCoutOut, highlight: true },
-    {
-      type: "probe",
-      id: "pr_out",
-      x: 360,
-      y: 120,
-      label: "Vout",
-      highlight: true,
-    },
-    {
-      type: "label",
-      id: "lbl_gain",
-      x: 210,
-      y: 324,
-      text: "Av = Vout/Vin (180° phase shift)",
-    },
+    ...amplifier(),
+    ...instruments(true),
+    caption("Av = Vout/Vin (180° phase shift)"),
   ],
 };
 
-/** Step 5: Plot the frequency response — add bypass cap, show full circuit */
+/** Step 5: Plot the frequency response */
 export const step05: SchematicData = {
   width: W,
   height: H,
   elements: [
-    ...bias(),
-    ...stage(),
-    juncCol,
-    vin(),
-    wireVinCin,
-    cin(),
-    wireCinBase,
-    wireVinGnd,
-    juncVin,
-    wireColCout,
-    cout(),
-    wireCoutOut,
-    { type: "probe", id: "pr_out", x: 360, y: 120, label: "Vout" },
-    // NEW — bypass capacitor across RE
-    juncEm,
-    { ...wireEmCe, highlight: true },
-    ce(true),
-    { ...wireCeGnd, highlight: true },
-    juncCe,
-    {
-      type: "label",
-      id: "lbl_freq",
-      x: 210,
-      y: 324,
-      text: "Sweep 100 Hz → 100 kHz, plot Av(dB) vs f",
-    },
+    ...amplifier(),
+    ...instruments(),
+    caption("Sweep 100 Hz → 100 kHz, plot Av(dB) vs f"),
   ],
 };
 

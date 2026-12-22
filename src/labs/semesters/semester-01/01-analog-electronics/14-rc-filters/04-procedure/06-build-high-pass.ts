@@ -17,10 +17,4 @@ export const step: SceneProcedureStep = {
     "scope_hp",
   ],
   highlight: "c_hp",
-  readings: {
-    fg_lp: "Output off",
-    scope_lp: "No signal",
-    fg_hp: "Output off",
-    scope_hp: "No signal",
-  },
 };

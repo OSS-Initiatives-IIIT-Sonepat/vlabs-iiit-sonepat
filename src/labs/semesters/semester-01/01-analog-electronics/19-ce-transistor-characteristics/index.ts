@@ -7,6 +7,7 @@ import { apparatus } from "./03-apparatus";
 import { procedureSteps } from "./04-procedure";
 import { observationsInput, observationsOutput } from "./05-observations";
 import { conclusion } from "./06-conclusion";
+import bench from "./bench.json";
 import { components } from "./components";
 
 export const ceTransistorCharacteristicsExperiment: ExperimentDefinition = {
@@ -16,6 +17,7 @@ export const ceTransistorCharacteristicsExperiment: ExperimentDefinition = {
     "Input (IB vs VBE) and output (IC vs VCE) characteristics of a BC547 in common emitter. " +
     "Finds ri, ro and β.",
   components,
+  bench,
   sections: [
     aim,
     theory,

@@ -25,5 +25,4 @@ export const step: SceneProcedureStep = {
     "w_col_c2",
     "vm",
   ],
-  readings: { psu: "12.00 V", vm: "9.78 V" },
 };

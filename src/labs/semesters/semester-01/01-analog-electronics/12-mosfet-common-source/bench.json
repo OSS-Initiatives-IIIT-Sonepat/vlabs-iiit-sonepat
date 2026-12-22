@@ -1,0 +1,71 @@
+{
+  "parts": {
+    "m1": {
+      "params": {
+        "model": "custom",
+        "threshold": 2.1,
+        "transconductance": 0.01,
+        "lambda": 0
+      }
+    },
+    "cro": {
+      "params": {
+        "timePerDiv": 0.0002
+      }
+    }
+  },
+  "symbols": {
+    "VDD": "psu",
+    "VGG": "vgg",
+    "RD": "r_d",
+    "RG": "r_g",
+    "RL": "r_l",
+    "CIN": "c_in",
+    "COUT": "c_out",
+    "VIN": "fg1",
+    "pr_out": "cro",
+    "VM_GS": "vm_gs",
+    "VM_DS": "vm_ds"
+  },
+  "steps": [
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {
+      "set": {
+        "psu": {
+          "voltage": 10
+        },
+        "vgg": {
+          "voltage": 3.03
+        }
+      },
+      "read": true
+    },
+    {
+      "set": {
+        "vgg": {
+          "voltage": 3.434
+        }
+      },
+      "read": true
+    },
+    {
+      "set": {
+        "vgg": {
+          "voltage": 3.03
+        },
+        "fg1": {
+          "frequency": 1000,
+          "amplitude": 0.05
+        }
+      }
+    },
+    {
+      "read": true
+    }
+  ]
+}

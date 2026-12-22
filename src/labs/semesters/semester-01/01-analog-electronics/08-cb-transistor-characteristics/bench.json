@@ -1,0 +1,54 @@
+{
+  "parts": {
+    "q1": {
+      "params": {
+        "model": "custom",
+        "gain": 200,
+        "early": 100
+      }
+    }
+  },
+  "symbols": {
+    "RE": "r_e",
+    "AIE": "am_ie",
+    "AIC": "am_ic",
+    "VEE": "psu_ee",
+    "VCC": "psu_cc",
+    "VMeb": "dmm",
+    "VMcb": "vm_cb"
+  },
+  "steps": [
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {
+      "set": {
+        "psu_ee": {
+          "voltage": 1.612
+        }
+      },
+      "read": true
+    },
+    {
+      "set": {
+        "psu_cc": {
+          "voltage": 5
+        }
+      },
+      "read": true
+    },
+    {
+      "set": {
+        "psu_ee": {
+          "voltage": 2.569
+        }
+      },
+      "read": true
+    },
+    {}
+  ]
+}

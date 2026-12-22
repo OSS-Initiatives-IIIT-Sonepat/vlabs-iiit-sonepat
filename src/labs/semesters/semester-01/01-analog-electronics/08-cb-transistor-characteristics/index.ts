@@ -7,6 +7,7 @@ import { apparatus } from "./03-apparatus";
 import { procedureSteps } from "./04-procedure";
 import { observationsInput, observationsOutput } from "./05-observations";
 import { conclusion } from "./06-conclusion";
+import bench from "./bench.json";
 import { components } from "./components";
 
 export const cbTransistorCharacteristicsExperiment: ExperimentDefinition = {
@@ -15,6 +16,7 @@ export const cbTransistorCharacteristicsExperiment: ExperimentDefinition = {
   description:
     "Plot the input (IE vs VEB) and output (IC vs VCB) characteristics of a BC547 NPN transistor in common-base configuration and find its input resistance, output resistance and current gain.",
   components,
+  bench,
   sections: [
     aim,
     theory,

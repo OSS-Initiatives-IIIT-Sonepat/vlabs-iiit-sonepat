@@ -2,7 +2,7 @@ import { type SceneProcedureStep } from "@/labs/experiments/types";
 
 export const step: SceneProcedureStep = {
   label: "Connect the voltmeter across the collector-base junction.",
-  body: "Connect the voltmeter with its positive probe on the collector column (11) and its negative probe on the base column (12) to read $V_{CB}$. The circuit is complete. Check that both supplies are set to 0 V before switching them on.",
+  body: "Connect the voltmeter with its positive probe on the collector column (23) and its negative probe on the base column (24) to read $V_{CB}$. The circuit is complete. Check that both supplies are set to 0 V before switching them on.",
   show: [
     "bb",
     "q1",

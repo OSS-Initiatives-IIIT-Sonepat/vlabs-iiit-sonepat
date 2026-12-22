@@ -18,7 +18,7 @@ export const observations: LabSection = {
       [
         "DC output across load (measured)",
         "~9.5 V (pulsating)",
-        "~15.6 V (smoothed)",
+        "~14.9 V (smoothed)",
       ],
       ["Ripple frequency", "100 Hz", "100 Hz"],
       [

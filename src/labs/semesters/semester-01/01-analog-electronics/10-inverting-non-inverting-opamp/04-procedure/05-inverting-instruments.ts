@@ -21,10 +21,4 @@ export const step: SceneProcedureStep = {
     "scope_inv",
   ],
   highlight: "scope_inv",
-  readings: {
-    psu: "+12 V",
-    psu_neg: "−12 V",
-    fg_inv: "0 V",
-    scope_inv: "Vo ≈ 0 V (DC)",
-  },
 };

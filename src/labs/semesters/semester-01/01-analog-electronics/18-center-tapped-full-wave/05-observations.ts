@@ -10,8 +10,8 @@ export const observations: ObservationSection = {
   table: {
     headers: ["Condition", "Vdc (V)", "Ripple", "Idc (mA)"],
     rows: [
-      ["No filter", "10.36", "16.3 V peak, 100 Hz", "10.36"],
-      ["100 µF across the load", "15.75", "1.04 V peak-to-peak", "15.75"],
+      ["No filter", "10.2", "16.3 V peak, 100 Hz", "10.2"],
+      ["100 µF across the load", "15.6", "1.3 V peak-to-peak", "15.6"],
     ],
   },
 };

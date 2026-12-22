@@ -13,7 +13,7 @@ import { type ComponentInstance } from "@/labs/types";
  *   col 5      vcc_top / gnd_top rail taps for ac_src terminals
  *   col 8–11   d1     (diode, 1N4007)
  *   col 13–16  r1     (resistor, load)
- *   col 18–19  c1     (capacitor, filter — added in a later step)
+ *   col 13–14  c1     (capacitor, filter — added in a later step)
  */
 export const components: ComponentInstance[] = [
   { id: "bb", type: "breadboard" },
@@ -62,7 +62,7 @@ export const components: ComponentInstance[] = [
     id: "c1",
     type: "capacitor",
     capacitance: 100,
-    mountedAt: { board: "bb", col: 18, row: "c" },
+    mountedAt: { board: "bb", col: 13, row: "e" },
   },
 
   // Wires
@@ -70,7 +70,7 @@ export const components: ComponentInstance[] = [
     id: "w_src_d1",
     type: "wire",
     color: "red",
-    from: { board: "bb", rail: "vcc_top", col: 5 },
+    from: { board: "bb", rail: "vcc_top", col: 8 },
     to: { component: "d1", end: "p1" },
   },
   {
@@ -85,20 +85,13 @@ export const components: ComponentInstance[] = [
     type: "wire",
     color: "black",
     from: { component: "r1", end: "p2" },
-    to: { board: "bb", rail: "gnd_top", col: 5 },
-  },
-  {
-    id: "w_c1_top",
-    type: "wire",
-    color: "white",
-    from: { component: "c1", end: "p1" },
-    to: { component: "r1", end: "p1" },
+    to: { board: "bb", rail: "gnd_top", col: 16 },
   },
   {
     id: "w_c1_bot",
     type: "wire",
     color: "black",
     from: { component: "c1", end: "p2" },
-    to: { component: "r1", end: "p2" },
+    to: { board: "bb", rail: "gnd_top", col: 14 },
   },
 ];
