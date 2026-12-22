@@ -2593,36 +2593,32 @@ export const SEMESTER_SUBJECTS: readonly SemesterSubjectCatalog[] = [
         ArduinoAnalogInputContent,
         ["arduino", "ADC", "voltage divider"],
       ),
-      fromBuilt(
-        esp32IntroExperiment,
-        Esp32IntroCircuit,
-        Esp32IntroContent,
-        ["esp32", "introduction", "3.3 V"],
-      ),
-      fromBuilt(
-        esp32BlinkExperiment,
-        Esp32BlinkCircuit,
-        Esp32BlinkContent,
-        ["esp32", "GPIO", "LED"],
-      ),
-      fromBuilt(
-        esp32ButtonExperiment,
-        Esp32ButtonCircuit,
-        Esp32ButtonContent,
-        ["esp32", "GPIO input", "pull-up"],
-      ),
+      fromBuilt(esp32IntroExperiment, Esp32IntroCircuit, Esp32IntroContent, [
+        "esp32",
+        "introduction",
+        "3.3 V",
+      ]),
+      fromBuilt(esp32BlinkExperiment, Esp32BlinkCircuit, Esp32BlinkContent, [
+        "esp32",
+        "GPIO",
+        "LED",
+      ]),
+      fromBuilt(esp32ButtonExperiment, Esp32ButtonCircuit, Esp32ButtonContent, [
+        "esp32",
+        "GPIO input",
+        "pull-up",
+      ]),
       fromBuilt(
         esp32PwmFadeExperiment,
         Esp32PwmFadeCircuit,
         Esp32PwmFadeContent,
         ["esp32", "PWM", "LEDC"],
       ),
-      fromBuilt(
-        esdPicIntroExperiment,
-        EsdPicIntroCircuit,
-        EsdPicIntroContent,
-        ["PIC18", "introduction", "minimal system"],
-      ),
+      fromBuilt(esdPicIntroExperiment, EsdPicIntroCircuit, EsdPicIntroContent, [
+        "PIC18",
+        "introduction",
+        "minimal system",
+      ]),
       fromBuilt(
         esdPicDelayClockExperiment,
         EsdPicDelayClockCircuit,
@@ -2641,18 +2637,16 @@ export const SEMESTER_SUBJECTS: readonly SemesterSubjectCatalog[] = [
         EsdPicTimer0Content,
         ["PIC18", "Timer0", "interrupt"],
       ),
-      fromBuilt(
-        esdPicAdcExperiment,
-        EsdPicAdcCircuit,
-        EsdPicAdcContent,
-        ["PIC18", "ADC", "analog input"],
-      ),
-      fromBuilt(
-        esdPicPwmExperiment,
-        EsdPicPwmCircuit,
-        EsdPicPwmContent,
-        ["PIC18", "PWM", "CCP"],
-      ),
+      fromBuilt(esdPicAdcExperiment, EsdPicAdcCircuit, EsdPicAdcContent, [
+        "PIC18",
+        "ADC",
+        "analog input",
+      ]),
+      fromBuilt(esdPicPwmExperiment, EsdPicPwmCircuit, EsdPicPwmContent, [
+        "PIC18",
+        "PWM",
+        "CCP",
+      ]),
       fromBuilt(
         esd8051IntroExperiment,
         Esd8051IntroCircuit,

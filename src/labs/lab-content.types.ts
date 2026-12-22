@@ -89,10 +89,7 @@ export type ObservationSection = {
 
 /** Boards and chips that have a labelled top view. */
 export type TopViewBoard =
-  | "arduino-uno"
-  | "esp32-devkit"
-  | "at89s52"
-  | "pic18f4550";
+  "arduino-uno" | "esp32-devkit" | "at89s52" | "pic18f4550";
 
 // Conclusion: summary paragraphs
 export type ConclusionSection = {

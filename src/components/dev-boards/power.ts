@@ -117,7 +117,11 @@ export function buildUsbPower(
     tube(
       [
         start,
-        new THREE.Vector3(start.x - 3.5 * MM, port.y - 0.3 * MM, port.z - 1 * MM),
+        new THREE.Vector3(
+          start.x - 3.5 * MM,
+          port.y - 0.3 * MM,
+          port.z - 1 * MM,
+        ),
         new THREE.Vector3(bendX, port.y - 1.5 * MM, port.z - 8 * MM),
         new THREE.Vector3(bendX + 0.5 * MM, bench + r + 2 * MM, behind),
         new THREE.Vector3(bendX + 6 * MM, bench + r, behind - 9 * MM),
