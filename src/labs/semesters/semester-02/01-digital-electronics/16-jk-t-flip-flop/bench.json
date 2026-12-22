@@ -1,0 +1,31 @@
+{
+  "steps": [
+    {},
+    {},
+    {},
+    {},
+    {
+      "read": true
+    },
+    {
+      "pulse": true,
+      "read": true
+    },
+    {
+      "pulse": true,
+      "read": true
+    },
+    {
+      "pulse": true,
+      "read": true
+    },
+    {
+      "pulse": true,
+      "read": true
+    },
+    {
+      "pulse": true,
+      "read": true
+    }
+  ]
+}

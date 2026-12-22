@@ -7,6 +7,7 @@ import { apparatus } from "./03-apparatus";
 import { procedureSteps } from "./04-procedure";
 import { observations } from "./05-observations";
 import { conclusion } from "./06-conclusion";
+import bench from "./bench.json";
 import { components } from "./components";
 
 export const introLogicGatesExperiment: ExperimentDefinition = {
@@ -15,6 +16,7 @@ export const introLogicGatesExperiment: ExperimentDefinition = {
   description:
     "Investigate the logic behaviour of NOT, AND, OR, NAND, NOR, EX-OR and EX-NOR gates by verifying their truth tables on a breadboard.",
   components,
+  bench,
   sections: [aim, theory, apparatus, observations, conclusion],
   procedureSteps,
   truthTable: {

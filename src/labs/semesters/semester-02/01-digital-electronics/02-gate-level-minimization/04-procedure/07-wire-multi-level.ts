@@ -26,7 +26,6 @@ export const step: SceneProcedureStep = {
     "r_f1",
     "led_f1",
     "w_or1_r",
-    "w_r_led_f1",
     "w_gnd1",
     "or2",
     "and3",

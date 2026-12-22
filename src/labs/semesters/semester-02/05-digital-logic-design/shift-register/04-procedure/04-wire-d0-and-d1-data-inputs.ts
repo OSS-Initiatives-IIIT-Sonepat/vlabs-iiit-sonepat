@@ -1,12 +1,20 @@
 import { type SceneProcedureStep } from "@/labs/experiments/types";
 
+import { stages } from "../components";
+
 export const step: SceneProcedureStep = {
-  label: "Wire D0 and D1 data inputs.",
-  body: "Red wire: col 2 row a → D0 pin (col 4, row e). Blue wire: col 2 row b → D1 pin (col 5, row e). Connect D2–D7 pins to the GND rail (all LOW by default). Connect the 8-position DIP switch outputs to the D0–D7 nodes for full control.",
-  show: ["bb", "reg8", "w_mr_high", "w_clk_reg8", "w_d0_reg8", "w_d1_reg8"],
+  label: "Wire the data inputs D0–D7.",
+  body: "D0–D7 enter at columns 2–9 and go to pins 3, 4, 7, 8, 13, 14, 17 and 18. Red wires carry the even bits, blue wires the odd bits. The input panel has a switch for each bit.",
+  show: stages[3],
   activeInputs: {
     CLK: 0,
     D0: 0,
     D1: 0,
+    D2: 0,
+    D3: 0,
+    D4: 0,
+    D5: 0,
+    D6: 0,
+    D7: 0,
   },
 };

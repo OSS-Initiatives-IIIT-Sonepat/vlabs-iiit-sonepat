@@ -7,6 +7,7 @@ import { apparatus } from "./03-apparatus";
 import { procedureSteps } from "./04-procedure";
 import { observations } from "./05-observations";
 import { conclusion } from "./06-conclusion";
+import bench from "./bench.json";
 import { components } from "./components";
 
 export const fullSubtractorExperiment: ExperimentDefinition = {
@@ -15,6 +16,7 @@ export const fullSubtractorExperiment: ExperimentDefinition = {
   description:
     "Study of a 1-bit full subtractor: Difference = A ⊕ B ⊕ Bin and Borrow = A'·B + Bin·(A ⊕ B)', built from XOR and AND gates.",
   components,
+  bench,
   sections: [aim, theory, apparatus, observations, conclusion],
   procedureSteps,
   truthTable: {

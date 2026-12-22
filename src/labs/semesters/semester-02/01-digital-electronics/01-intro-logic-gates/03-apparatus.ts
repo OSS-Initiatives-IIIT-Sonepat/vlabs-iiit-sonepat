@@ -10,7 +10,7 @@ export const apparatus: LabSection = {
       specification: "Regulated 5 V",
       quantity: "1",
     },
-    { name: "Breadboard", specification: "Wide, 100 columns", quantity: "1" },
+    { name: "Breadboard", specification: "Wide, 126 columns", quantity: "1" },
     { name: "NOT gate IC", specification: "74HC04", quantity: "1" },
     { name: "AND gate IC", specification: "74HC08", quantity: "1" },
     { name: "OR gate IC", specification: "74HC32", quantity: "1" },

@@ -7,6 +7,7 @@ import { apparatus } from "./03-apparatus";
 import { procedureSteps } from "./04-procedure";
 import { observations } from "./05-observations";
 import { conclusion } from "./06-conclusion";
+import bench from "./bench.json";
 import { components } from "./components";
 
 export const fullAdderExperiment: ExperimentDefinition = {
@@ -15,6 +16,7 @@ export const fullAdderExperiment: ExperimentDefinition = {
   description:
     "Study of a 1-bit full adder built from XOR, AND and OR gates: Sum = A ⊕ B ⊕ Cin, Cout = A·B + Cin·(A ⊕ B).",
   components,
+  bench,
   sections: [aim, theory, apparatus, observations, conclusion],
   procedureSteps,
   truthTable: {

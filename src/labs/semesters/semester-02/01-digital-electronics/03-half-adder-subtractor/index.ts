@@ -7,6 +7,7 @@ import { apparatus } from "./03-apparatus";
 import { procedureSteps } from "./04-procedure";
 import { observations } from "./05-observations";
 import { conclusion } from "./06-conclusion";
+import bench from "./bench.json";
 import { components } from "./components";
 
 export const halfAdderSubtractorExperiment: ExperimentDefinition = {
@@ -15,6 +16,7 @@ export const halfAdderSubtractorExperiment: ExperimentDefinition = {
   description:
     "Combined half adder and half subtractor: Sum/Difference = A XOR B, Carry = A AND B, Borrow = (NOT A) AND B.",
   components,
+  bench,
   sections: [aim, theory, apparatus, observations, conclusion],
   procedureSteps,
   truthTable: {

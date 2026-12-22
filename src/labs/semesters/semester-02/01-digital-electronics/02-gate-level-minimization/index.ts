@@ -7,6 +7,7 @@ import { apparatus } from "./03-apparatus";
 import { procedureSteps } from "./04-procedure";
 import { observations } from "./05-observations";
 import { conclusion } from "./06-conclusion";
+import bench from "./bench.json";
 import { components } from "./components";
 
 export const gateLevelMinimizationExperiment: ExperimentDefinition = {
@@ -16,6 +17,7 @@ export const gateLevelMinimizationExperiment: ExperimentDefinition = {
   description:
     "Minimize F(A,B,C) = Σm(5,6,7) with a K-map to F = AB + AC, build it as a two-level AND-OR network and as a multi-level factored network F = A(B + C), and compare cost and truth tables.",
   components,
+  bench,
   sections: [aim, theory, apparatus, observations, conclusion],
   procedureSteps,
   truthTable: {

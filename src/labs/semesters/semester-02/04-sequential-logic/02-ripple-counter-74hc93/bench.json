@@ -1,0 +1,30 @@
+{
+  "steps": [
+    {},
+    {},
+    {},
+    {
+      "set": {
+        "fg": {
+          "waveform": "square",
+          "amplitude": 2.5,
+          "offset": 2.5,
+          "frequency": 1
+        }
+      },
+      "read": true
+    },
+    {
+      "read": true
+    },
+    {
+      "read": true
+    },
+    {
+      "read": true
+    },
+    {
+      "read": true
+    }
+  ]
+}

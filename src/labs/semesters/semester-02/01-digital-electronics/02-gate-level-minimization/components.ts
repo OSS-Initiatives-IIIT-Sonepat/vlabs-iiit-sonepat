@@ -69,25 +69,25 @@ export const components: ComponentInstance[] = [
     id: "r_f1",
     type: "resistor",
     ohms: 330,
-    mountedAt: { board: "bb", col: 51, row: "c" },
+    mountedAt: { board: "bb", col: 51, row: "b" },
   },
   {
     id: "led_f1",
     type: "led",
     color: "green",
-    mountedAt: { board: "bb", col: 53, row: "c" },
+    mountedAt: { board: "bb", col: 54, row: "c" },
   },
   {
     id: "r_f2",
     type: "resistor",
     ohms: 330,
-    mountedAt: { board: "bb", col: 55, row: "c" },
+    mountedAt: { board: "bb", col: 56, row: "b" },
   },
   {
     id: "led_f2",
     type: "led",
     color: "yellow",
-    mountedAt: { board: "bb", col: 57, row: "c" },
+    mountedAt: { board: "bb", col: 59, row: "c" },
   },
 
   // --- Inputs to the two-level network ---
@@ -143,13 +143,6 @@ export const components: ComponentInstance[] = [
     to: { component: "r_f1", end: "p1" },
   },
   {
-    id: "w_r_led_f1",
-    type: "wire",
-    color: "green",
-    from: { component: "r_f1", end: "p2" },
-    to: { led: "led_f1", end: "anode" },
-  },
-  {
     id: "w_gnd1",
     type: "wire",
     color: "black",
@@ -194,13 +187,6 @@ export const components: ComponentInstance[] = [
     color: "yellow",
     from: { ic: "and3", pin: "Y" },
     to: { component: "r_f2", end: "p1" },
-  },
-  {
-    id: "w_r_led_f2",
-    type: "wire",
-    color: "yellow",
-    from: { component: "r_f2", end: "p2" },
-    to: { led: "led_f2", end: "anode" },
   },
   {
     id: "w_gnd2",

@@ -1,177 +1,56 @@
 import { type ComponentInstance } from "@/labs/types";
+import {
+  board,
+  ic,
+  ids,
+  input,
+  lamp,
+  link,
+} from "@/labs/semesters/semester-02/01-digital-electronics/_board";
+
+// P = (B3 ⊕ B2) ⊕ (B1 ⊕ B0). Inputs B3…B0 at columns 2, 3, 4 and 5.
+const supply = board();
+const pair32 = ic("xor1", "xor-gate", 8);
+const pair10 = ic("xor2", "xor-gate", 18);
+const final = ic("xor3", "xor-gate", 28);
+const inputs = [
+  input("w_b3_xor1", 2, "a", { ic: "xor1", pin: "A" }, "red"),
+  input("w_b2_xor1", 3, "a", { ic: "xor1", pin: "B" }, "blue"),
+  input("w_b1_xor2", 4, "a", { ic: "xor2", pin: "A" }, "red"),
+  input("w_b0_xor2", 5, "a", { ic: "xor2", pin: "B" }, "blue"),
+];
+const cascade = [
+  link("w_xor1_xor3", { ic: "xor1", pin: "Y" }, { ic: "xor3", pin: "A" }),
+  link("w_xor2_xor3", { ic: "xor2", pin: "Y" }, { ic: "xor3", pin: "B" }),
+];
+const output = lamp(
+  "p",
+  { ic: "xor3", pin: "Y" },
+  38,
+  "green",
+  "w_p_r",
+  "w_gnd",
+);
 
 export const components: ComponentInstance[] = [
-  {
-    id: "bb",
-    type: "breadboard",
-  },
-  {
-    id: "xor1",
-    type: "xor-gate",
-    mountedAt: {
-      board: "bb",
-      col: 4,
-      row: "e",
-    },
-  },
-  {
-    id: "xor2",
-    type: "xor-gate",
-    mountedAt: {
-      board: "bb",
-      col: 11,
-      row: "e",
-    },
-  },
-  {
-    id: "xor3",
-    type: "xor-gate",
-    mountedAt: {
-      board: "bb",
-      col: 18,
-      row: "e",
-    },
-  },
-  {
-    id: "r_p",
-    type: "resistor",
-    ohms: 330,
-    mountedAt: {
-      board: "bb",
-      col: 22,
-      row: "c",
-    },
-  },
-  {
-    id: "led_p",
-    type: "led",
-    color: "green",
-    mountedAt: {
-      board: "bb",
-      col: 26,
-      row: "c",
-    },
-  },
-  {
-    id: "w_b3_xor1",
-    type: "wire",
-    color: "red",
-    from: {
-      board: "bb",
-      col: 1,
-      row: "a",
-    },
-    to: {
-      ic: "xor1",
-      pin: "A",
-    },
-  },
-  {
-    id: "w_b2_xor1",
-    type: "wire",
-    color: "blue",
-    from: {
-      board: "bb",
-      col: 1,
-      row: "b",
-    },
-    to: {
-      ic: "xor1",
-      pin: "B",
-    },
-  },
-  {
-    id: "w_b1_xor2",
-    type: "wire",
-    color: "red",
-    from: {
-      board: "bb",
-      col: 2,
-      row: "a",
-    },
-    to: {
-      ic: "xor2",
-      pin: "A",
-    },
-  },
-  {
-    id: "w_b0_xor2",
-    type: "wire",
-    color: "blue",
-    from: {
-      board: "bb",
-      col: 2,
-      row: "b",
-    },
-    to: {
-      ic: "xor2",
-      pin: "B",
-    },
-  },
-  {
-    id: "w_xor1_xor3",
-    type: "wire",
-    color: "orange",
-    from: {
-      ic: "xor1",
-      pin: "Y",
-    },
-    to: {
-      ic: "xor3",
-      pin: "A",
-    },
-  },
-  {
-    id: "w_xor2_xor3",
-    type: "wire",
-    color: "purple",
-    from: {
-      ic: "xor2",
-      pin: "Y",
-    },
-    to: {
-      ic: "xor3",
-      pin: "B",
-    },
-  },
-  {
-    id: "w_xor3_rp",
-    type: "wire",
-    color: "green",
-    from: {
-      ic: "xor3",
-      pin: "Y",
-    },
-    to: {
-      component: "r_p",
-      end: "p1",
-    },
-  },
-  {
-    id: "w_rp_led",
-    type: "wire",
-    color: "green",
-    from: {
-      component: "r_p",
-      end: "p2",
-    },
-    to: {
-      led: "led_p",
-      end: "anode",
-    },
-  },
-  {
-    id: "w_led_gnd",
-    type: "wire",
-    color: "black",
-    from: {
-      led: "led_p",
-      end: "cathode",
-    },
-    to: {
-      board: "bb",
-      rail: "gnd_top",
-      col: 1,
-    },
-  },
+  ...supply,
+  ...pair32,
+  ...pair10,
+  ...final,
+  ...inputs,
+  ...cascade,
+  ...output,
 ];
+
+/** What is on the bench in each procedure step. */
+export const stages: string[][] = [
+  supply,
+  [...supply, ...pair32],
+  [...supply, ...pair32, ...pair10],
+  [...supply, ...pair32, ...pair10, ...final],
+  [...supply, ...pair32, ...pair10, ...final, ...inputs],
+  [...supply, ...pair32, ...pair10, ...final, ...inputs, ...cascade],
+  components,
+  components,
+  components,
+].map(ids);
