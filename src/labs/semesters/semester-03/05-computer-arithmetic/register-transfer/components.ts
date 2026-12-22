@@ -54,15 +54,6 @@ export const components: ComponentInstance[] = [
   input("clk", "gate", "B", 13, "orange"),
   link("w_load", "gate", "Y", "r2", "stb", "orange"),
   ...lamp("loadled", "gate", "Y", 56, "c", "yellow"),
-  {
-    id: "clkgen",
-    type: "function-generator",
-    mountedAt: { board: "bb", col: 1, row: "b" },
-    probes: [
-      { board: "bb", col: 13, row: "a" },
-      { board: "bb", rail: "gnd_top", col: 6 },
-    ],
-  },
 ];
 
 const ids = (...groups: string[][]) => groups.flat();
@@ -90,7 +81,6 @@ const control = [
   "w_clk_gate",
   "w_load",
   ...lampIds("loadled"),
-  "clkgen",
 ];
 
 /** What the board shows at each procedure step. */

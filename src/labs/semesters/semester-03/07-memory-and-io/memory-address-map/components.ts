@@ -32,7 +32,7 @@ function rom(
   return [
     memory(id, "rom", col, [word]),
     ...powers(id, col),
-    rail(`w_oe_${id}`, id, "oe", "gnd", col + 8),
+    rail(`w_a4_${id}`, id, "a4", "gnd", col + 8),
     rail(`w_a0_${id}`, id, "a0", "gnd", col + 9),
     rail(`w_a1_${id}`, id, "a1", "gnd", col + 10),
     rail(`w_a2_${id}`, id, "a2", "gnd", col + 11),

@@ -28,7 +28,7 @@ const copy = [
   ],
   [
     "One bus line",
-    "The four outputs are wired together. That junction is the bus line for bit 0. The lamp shows whatever is driving it.",
+    "The four outputs are wired together. That junction is the bus line for bit 0. The decoder works the four enables, so only one output can drive the line, and the lamp shows it.",
     "led_bus",
   ],
   [
