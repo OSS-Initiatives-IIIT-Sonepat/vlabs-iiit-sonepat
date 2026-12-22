@@ -11,6 +11,10 @@ const LabSceneCanvas = dynamic(
   () => import("@/labs/LabScene").then((m) => m.LabSceneCanvas),
   { ssr: false },
 );
+const BenchScene = dynamic(
+  () => import("@/labs/bench/BenchScene").then((m) => m.BenchScene),
+  { ssr: false },
+);
 const NetLabScene = dynamic(
   () => import("@/labs/NetLabScene").then((m) => m.NetLabScene),
   { ssr: false },
@@ -50,6 +54,19 @@ export function CircuitPreview({ circuitId }: Props) {
   }
 
   const finalStepIndex = resolveFinalCircuitStepIndex(circuit);
+
+  if (circuit.bench) {
+    return (
+      <div className="h-full w-full">
+        <BenchScene
+          key={circuit.id}
+          activeStepIndex={finalStepIndex}
+          circuit={circuit}
+          preview
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="h-full w-full">
