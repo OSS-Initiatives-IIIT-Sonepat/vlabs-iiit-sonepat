@@ -9,7 +9,7 @@ import { type Circuit } from "@/labs/types";
 
 // Hero sidebar — curated intro set only (order is authored).
 const HERO_PREVIEW_CIRCUIT_IDS = [
-  "half-adder",
+  "half-adder-subtractor",
   "full-adder",
   "half-subtractor",
   "full-subtractor",
@@ -26,8 +26,9 @@ const HERO_PREVIEW_CIRCUITS = HERO_PREVIEW_CIRCUIT_IDS.flatMap((id) => {
   return circuit ? [circuit] : [];
 });
 
-const LabSceneCanvas = dynamic(
-  () => import("@/labs/LabScene").then((m) => m.LabSceneCanvas),
+// The same bench as in the labs: the circuit is solved and its LEDs light up.
+const BenchScene = dynamic(
+  () => import("@/labs/bench/BenchScene").then((m) => m.BenchScene),
   { ssr: false },
 );
 
@@ -39,7 +40,7 @@ function BreadboardThumb({ id }: { id: string }) {
     <span className="block h-[48px] w-full overflow-hidden rounded-[3px] bg-[#eceae6]">
       <img
         alt=""
-        className="h-full w-full origin-center scale-150 object-cover"
+        className="h-full w-full object-cover"
         src={`/hero-thumbs/${id}.jpg`}
       />
     </span>
@@ -49,8 +50,9 @@ function BreadboardThumb({ id }: { id: string }) {
 function gatesSummary(circuit: Circuit): string {
   const counts: Record<string, number> = {};
   for (const c of circuit.components) {
-    if (c.type.endsWith("-gate")) {
-      const label = c.type.replace("-gate", "").toUpperCase();
+    const gate = /^([a-z]+)-(gate|hex|quad)$/.exec(c.type);
+    if (gate) {
+      const label = gate[1].toUpperCase();
       counts[label] = (counts[label] ?? 0) + 1;
     }
   }
@@ -105,10 +107,10 @@ export function HeroPreview() {
 
       <div className="relative flex min-h-0 min-w-0 flex-col overflow-hidden bg-[#f7f6f3]">
         <div className="min-h-0 flex-1">
-          <LabSceneCanvas
+          <BenchScene
             activeStepIndex={finalStepIndex}
             circuit={active}
-            showControlsHint={false}
+            preview
           />
         </div>
         <div className="pointer-events-none absolute bottom-0 left-0 right-0 bg-[linear-gradient(to_top,rgba(247,246,243,0.95),transparent)] px-5 py-3.5">

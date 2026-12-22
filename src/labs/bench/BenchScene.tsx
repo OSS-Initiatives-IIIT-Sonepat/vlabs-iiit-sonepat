@@ -195,9 +195,16 @@ export function BenchScene({
     scene.setViewOnly(true);
     scene.setRenderMode("performance");
     scene.setInsets(preview ? NO_INSETS : INSETS);
-    scene.mount(hostRef.current!);
+    const host = hostRef.current!;
+    scene.mount(host);
     sceneRef.current = scene;
+    // A preview sits in a page that scrolls: the wheel and a swipe are the page's.
+    const leave = (e: Event) => e.stopPropagation();
+    const kinds = preview ? ["wheel", "touchstart", "touchmove"] : [];
+    const options = { capture: true, passive: true };
+    for (const kind of kinds) host.addEventListener(kind, leave, options);
     return () => {
+      for (const kind of kinds) host.removeEventListener(kind, leave, options);
       sceneRef.current = null;
       scene.dispose();
     };
@@ -323,7 +330,10 @@ export function BenchScene({
 
   return (
     <div className="relative h-full w-full overflow-hidden">
-      <div ref={hostRef} className="absolute inset-0" />
+      <div
+        ref={hostRef}
+        className={`absolute inset-0 ${preview ? "[&_canvas]:!touch-pan-y" : ""}`}
+      />
 
       {!preview && (
         <div className="pointer-events-none absolute bottom-6 left-[310px] flex max-w-[min(560px,calc(100vw-760px))] min-w-[300px] flex-col items-start gap-3 max-lg:left-4 max-lg:max-w-[calc(100vw-2rem)]">
