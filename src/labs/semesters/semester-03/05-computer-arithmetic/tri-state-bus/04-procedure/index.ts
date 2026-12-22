@@ -59,14 +59,14 @@ const copy = [
 ] as const;
 
 const inputs: Record<string, 0 | 1>[] = [
-  { e: 1, s1: 0, s0: 0 },
-  { e: 1, s1: 0, s0: 0 },
-  { e: 1, s1: 0, s0: 0 },
-  { e: 1, s1: 1, s0: 0 },
-  { e: 0, s1: 0, s0: 0 },
-  { e: 0, s1: 0, s0: 1 },
-  { e: 0, s1: 1, s0: 0 },
-  { e: 0, s1: 1, s0: 1 },
+  { ebar: 1, s1: 0, s0: 0 },
+  { ebar: 1, s1: 0, s0: 0 },
+  { ebar: 1, s1: 0, s0: 0 },
+  { ebar: 1, s1: 1, s0: 0 },
+  { ebar: 0, s1: 0, s0: 0 },
+  { ebar: 0, s1: 0, s0: 1 },
+  { ebar: 0, s1: 1, s0: 0 },
+  { ebar: 0, s1: 1, s0: 1 },
 ];
 
 export const procedureSteps: SceneProcedureStep[] = copy.map(

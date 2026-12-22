@@ -395,27 +395,27 @@ describe("C.O.A. breadboards", () => {
     }
     resetSequentialState("tri-state-bus");
     expectOn(
-      leds("tri-state-bus", triBus, { e: 1, s1: 1, s0: 0 }),
+      leds("tri-state-bus", triBus, { ebar: 1, s1: 1, s0: 0 }),
       [],
       ["led_bus"],
     );
     expectOn(
-      leds("tri-state-bus", triBus, { e: 0, s1: 0, s0: 0 }),
+      leds("tri-state-bus", triBus, { ebar: 0, s1: 0, s0: 0 }),
       ["led_bus"],
       [],
     );
     expectOn(
-      leds("tri-state-bus", triBus, { e: 0, s1: 0, s0: 1 }),
+      leds("tri-state-bus", triBus, { ebar: 0, s1: 0, s0: 1 }),
       [],
       ["led_bus"],
     );
     expectOn(
-      leds("tri-state-bus", triBus, { e: 0, s1: 1, s0: 0 }),
+      leds("tri-state-bus", triBus, { ebar: 0, s1: 1, s0: 0 }),
       ["led_bus"],
       [],
     );
     expectOn(
-      leds("tri-state-bus", triBus, { e: 0, s1: 1, s0: 1 }),
+      leds("tri-state-bus", triBus, { ebar: 0, s1: 1, s0: 1 }),
       [],
       ["led_bus"],
     );
