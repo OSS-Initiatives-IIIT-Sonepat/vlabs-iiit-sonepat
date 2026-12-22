@@ -6,6 +6,7 @@ import { theory } from "./02-theory";
 import { apparatus } from "./03-apparatus";
 import { observations } from "./05-observations";
 import { conclusion } from "./06-conclusion";
+import bench from "./bench.json";
 import { components } from "./components";
 import { procedureSteps } from "./04-procedure";
 
@@ -16,6 +17,7 @@ export const superpositionTheoremExperiment: ExperimentDefinition = {
     "Two voltage sources feed R1 (1 kΩ) and R2 (2.2 kΩ) to a common node with a 3.3 kΩ load. " +
     "The load current with both sources active equals the algebraic sum of partial currents.",
   components,
+  bench,
   sections: [aim, theory, apparatus, observations, conclusion],
   procedureSteps,
 };

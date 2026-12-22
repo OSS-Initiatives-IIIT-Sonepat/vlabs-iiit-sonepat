@@ -121,11 +121,23 @@ const wRlTop: SchematicElement = {
   type: "wire",
   id: "w_rl_top",
   points: [
-    { x: 250, y: 50 },
+    { x: 306, y: 50 },
     { x: 310, y: 50 },
     { x: 310, y: 100 },
   ],
 };
+/** The ammeter between node A and the load. */
+const loadMeter: SchematicElement[] = [
+  {
+    type: "wire",
+    id: "w_a_am",
+    points: [
+      { x: 250, y: 50 },
+      { x: 258, y: 50 },
+    ],
+  },
+  { type: "ammeter", id: "AM", x: 282, y: 50, rotation: 90, label: "I_L" },
+];
 const wRlBot: SchematicElement = {
   type: "wire",
   id: "w_rl_bot",
@@ -136,13 +148,40 @@ const wRlBot: SchematicElement = {
   ],
 };
 
-const jNode: SchematicElement = { type: "junction", id: "j_node", x: 190, y: 50 };
-const jGnd: SchematicElement = { type: "junction", id: "j_gnd", x: 120, y: 210 };
+const jNode: SchematicElement = {
+  type: "junction",
+  id: "j_node",
+  x: 190,
+  y: 50,
+};
+const jGnd: SchematicElement = {
+  type: "junction",
+  id: "j_gnd",
+  x: 120,
+  y: 210,
+};
 const jB: SchematicElement = { type: "junction", id: "j_b", x: 190, y: 210 };
 const jA: SchematicElement = { type: "junction", id: "j_a", x: 250, y: 50 };
-const jLoad: SchematicElement = { type: "junction", id: "j_load", x: 250, y: 210 };
-const lblA: SchematicElement = { type: "label", id: "lbl_a", x: 228, y: 38, text: "A" };
-const lblB: SchematicElement = { type: "label", id: "lbl_b", x: 228, y: 198, text: "B" };
+const jLoad: SchematicElement = {
+  type: "junction",
+  id: "j_load",
+  x: 250,
+  y: 210,
+};
+const lblA: SchematicElement = {
+  type: "label",
+  id: "lbl_a",
+  x: 228,
+  y: 38,
+  text: "A",
+};
+const lblB: SchematicElement = {
+  type: "label",
+  id: "lbl_b",
+  x: 228,
+  y: 198,
+  text: "B",
+};
 const cap = (text: string): SchematicElement => ({
   type: "label",
   id: "lbl",
@@ -290,6 +329,7 @@ export const step09: SchematicData = fig(
     },
     ...across,
     jA,
+    ...loadMeter,
     wRlTop,
     {
       type: "resistor",

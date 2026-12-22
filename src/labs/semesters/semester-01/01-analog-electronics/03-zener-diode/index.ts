@@ -6,6 +6,7 @@ import { theory } from "./02-theory";
 import { apparatus } from "./03-apparatus";
 import { observations } from "./05-observations";
 import { conclusion } from "./06-conclusion";
+import bench from "./bench.json";
 import { components } from "./components";
 import { procedureSteps } from "./04-procedure";
 
@@ -16,6 +17,7 @@ export const zenerDiodeExperiment: ExperimentDefinition = {
     "A 1N4733A Zener diode (V_Z = 5.1 V) in series with a 470 Ω current-limiting resistor. " +
     "Forward and reverse V-I characteristics are plotted by varying the supply voltage.",
   components,
+  bench,
   sections: [aim, theory, apparatus, observations, conclusion],
   procedureSteps,
 };

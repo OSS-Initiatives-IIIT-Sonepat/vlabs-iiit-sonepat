@@ -145,7 +145,7 @@ const sheet = (
 
 export const step01 = sheet(
   "Series RLC: L, C and R in Series",
-  rlc({ hlL: true, hlNet: true, source: "off" }),
+  rlc({ hlL: true, hlNet: true, instruments: false }),
   "f0 = 1 / (2π√LC) ≈ 5.03 kHz",
 );
 export const step02 = sheet(

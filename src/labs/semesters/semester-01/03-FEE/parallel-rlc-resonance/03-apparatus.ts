@@ -22,7 +22,8 @@ export const apparatus: ApparatusSection = {
     },
     {
       name: "Function generator",
-      specification: "Sine wave, 2 V peak-to-peak, 50 Hz to 20 kHz",
+      specification:
+        "Sine wave, 2 V RMS (5.66 V peak-to-peak), 50 Hz to 20 kHz",
       quantity: "1",
     },
     {

@@ -1,0 +1,53 @@
+{
+  "parts": {
+    "vm": {
+      "type": "multimeter",
+      "params": {
+        "mode": "DC V"
+      }
+    }
+  },
+  "symbols": {
+    "VS": "psu",
+    "RL": "r_load",
+    "AM": ["am_sc", "am_l"],
+    "VM": "vm"
+  },
+  "steps": [
+    {},
+    {
+      "set": {
+        "psu": {
+          "voltage": 9
+        }
+      }
+    },
+    {},
+    {},
+    {
+      "read": true
+    },
+    {
+      "read": true
+    },
+    {
+      "set": {
+        "vm": {
+          "mode": "Ohm"
+        }
+      },
+      "read": true
+    },
+    {
+      "set": {
+        "vm": {
+          "mode": "DC V"
+        }
+      },
+      "read": true
+    },
+    {
+      "read": true
+    }
+  ]
+}

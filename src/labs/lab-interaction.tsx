@@ -120,7 +120,7 @@ export function componentDisplayName(inst: ComponentInstance): string {
     case "oscilloscope":
       return "Oscilloscope";
     case "function-generator":
-      return "Function Generator";
+      return inst.label ?? "Function Generator";
     case "resistor":
       return `Resistor · ${formatOhms(inst.ohms)}`;
     case "capacitor":

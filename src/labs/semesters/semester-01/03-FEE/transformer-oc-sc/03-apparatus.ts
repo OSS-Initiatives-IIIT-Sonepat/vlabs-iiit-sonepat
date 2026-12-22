@@ -27,7 +27,7 @@ export const apparatus: ApparatusSection = {
     },
     {
       name: "Wattmeter",
-      specification: "0–50 W, for W0 and Wsc",
+      specification: "0–50 W, for W0 and Wsc (not shown on this bench)",
       quantity: "1",
     },
     {

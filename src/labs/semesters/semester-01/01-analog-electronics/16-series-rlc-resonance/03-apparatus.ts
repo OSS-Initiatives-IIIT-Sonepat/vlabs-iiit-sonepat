@@ -27,8 +27,7 @@ export const apparatus: Section = {
     },
     {
       name: "Cathode ray oscilloscope (CRO)",
-      specification:
-        "Dual-trace, 20 MHz: CH1 across R, CH2 on the input for phase. Quantity: 1",
+      specification: "20 MHz, CH1 across R. Quantity: 1",
     },
     {
       name: "Digital multimeter",

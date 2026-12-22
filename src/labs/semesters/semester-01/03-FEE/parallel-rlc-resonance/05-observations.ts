@@ -5,7 +5,7 @@ export const observations: ObservationSection = {
   type: "observation",
   title: "Observations",
   paragraphs: [
-    "The tank voltage is held at 2 V peak-to-peak. Line current is a minimum at $f_0$. $Q = f_0 / (f_2 - f_1)$ and also $Q = I_C / I$ at resonance.",
+    "The tank voltage is held at 2 V RMS. Line current is a minimum at $f_0$. $Q = f_0 / (f_2 - f_1)$ and also $Q = I_C / I$ at resonance.",
   ],
   table: {
     headers: [

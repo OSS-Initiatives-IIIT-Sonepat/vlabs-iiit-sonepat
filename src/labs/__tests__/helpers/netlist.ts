@@ -237,6 +237,9 @@ export function compare(
     // each half of a centre-tapped secondary is drawn as its own source
     if (part.type === "mains_transformer")
       order = el.id === "S1" ? ["S1", "CT"] : ["CT", "S2"];
+    // and each winding of a two-winding transformer as its own coil
+    if (part.type === "power_transformer")
+      order = el.id === "P" ? ["P1", "P2"] : ["S1", "S2"];
     symbols.push({
       flip: EITHER_WAY.has(el.type) && part.type !== "mains_transformer",
       pins: nets.map((net, i) => ({ name: `${part.id}.${order[i]}`, net })),

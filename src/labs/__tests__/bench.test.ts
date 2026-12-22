@@ -23,7 +23,7 @@ const lab = (id: string) => LABS.find((c) => c.id === id)!;
 
 describe("every bench lab becomes a simulator circuit", () => {
   it("covers the analog and the digital subjects", () => {
-    expect(DRAWN.length).toBe(17);
+    expect(DRAWN.length).toBe(26);
     expect(DIGITAL.length).toBe(57);
   });
 
@@ -179,6 +179,47 @@ const EXPECTED: [string, number, string, number, number][] = [
   ["transistor-switch", 3, "vm_ce", 3.73, 0.05],
   ["transistor-switch", 4, "vm_ce", 0.06, 0.05],
   ["transistor-switch", 5, "vm_ce", 3.0, 0.1],
+  ["zener-diode", 7, "vm_fwd", 0.675, 0.03],
+  ["zener-diode", 7, "dmm", 2.82e-3, 0.05e-3],
+  ["zener-diode", 10, "vm_rev", -5.1, 0.06],
+  ["series-rlc-resonance", 2, "scope", 0.13, 0.005],
+  ["series-rlc-resonance", 3, "scope", 0.56, 0.01],
+  ["series-rlc-resonance", 4, "scope", 2, 0.03],
+  ["series-rlc-resonance", 5, "vm_c", 2.24, 0.04],
+  ["series-rlc-resonance", 6, "scope", 1.41, 0.02],
+  ["series-rlc-resonance", 7, "scope", 1.41, 0.02],
+  ["series-rlc-resonance", 8, "scope", 0.42, 0.01],
+  ["kirchhoff-laws", 7, "am1", 2.33e-3, 0.01e-3],
+  ["kirchhoff-laws", 8, "am2", -0.31e-3, 0.01e-3],
+  ["kirchhoff-laws", 9, "am3", 2.02e-3, 0.01e-3],
+  ["kirchhoff-laws", 10, "vm1", 2.33, 0.01],
+  ["kirchhoff-laws", 11, "vm2", -0.67, 0.01],
+  ["kirchhoff-laws", 12, "am2", -1.08e-3, 0.01e-3],
+  ["kirchhoff-laws", 12, "vm3", 8.38, 0.01],
+  ["superposition-theorem", 7, "vm3", 6.67, 0.01],
+  ["superposition-theorem", 8, "am3", 1.55e-3, 0.01e-3],
+  ["superposition-theorem", 9, "am3", 0.47e-3, 0.01e-3],
+  ["thevenin-theorem", 5, "vm", 6.19, 0.01],
+  ["thevenin-theorem", 6, "vm", 688, 1],
+  ["thevenin-theorem", 7, "am_l", 1.55e-3, 0.01e-3],
+  ["thevenin-theorem", 8, "vm", 5.4, 0.01],
+  ["thevenin-theorem", 9, "vm_eq", 5.12, 0.01],
+  ["thevenin-theorem", 10, "am_eq4", 1.15e-3, 0.01e-3],
+  ["norton-theorem", 6, "am_sc", 9e-3, 0.01e-3],
+  ["norton-theorem", 7, "vm", 688, 1],
+  ["norton-theorem", 9, "vm", 5.12, 0.01],
+  ["maximum-power-transfer", 5, "am", 45e-3, 0.1e-3],
+  ["maximum-power-transfer", 6, "vm", 2.88, 0.01],
+  ["maximum-power-transfer", 7, "am", 28.1e-3, 0.1e-3],
+  ["parallel-rlc-resonance", 6, "am", 7.13e-3, 0.03e-3],
+  ["parallel-rlc-resonance", 7, "am", 2e-3, 0.01e-3],
+  ["parallel-rlc-resonance", 8, "am", 2.83e-3, 0.02e-3],
+  ["parallel-rlc-resonance", 9, "am_c", 6.32e-3, 0.03e-3],
+  ["parallel-rlc-resonance", 10, "am", 4.26e-3, 0.03e-3],
+  ["parallel-rlc-resonance", 11, "am", 2e-3, 0.01e-3],
+  ["transformer-oc-sc", 4, "am_oc", 0.2, 0.003],
+  ["transformer-oc-sc", 6, "am_sc", 1, 0.01],
+  ["transformer-oc-sc", 6, "vm_sc", 10, 0.1],
 ];
 
 /** The LEDs that are lit in a step, by the engine. */
@@ -232,7 +273,9 @@ describe("a digital bench lights the lamps its text names", () => {
 describe("the engine reads what the lab text says", () => {
   it.each(EXPECTED)("%s step %d, %s", (id, step, meter, value, tolerance) => {
     const t = solve(stepLayout(lab(id), step - 1));
-    expect(t.issues.map((i) => i.message)).toEqual([]);
+    // an ohmmeter is its own source: without a supply that is only a warning
+    const errors = t.issues.filter((i) => i.level === "error");
+    expect(errors.map((i) => i.message)).toEqual([]);
     expect(
       Math.abs(t.components[meter].reading!.value - value),
     ).toBeLessThanOrEqual(tolerance);

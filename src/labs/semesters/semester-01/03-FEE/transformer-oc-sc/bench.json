@@ -1,0 +1,82 @@
+{
+  "parts": {
+    "fg": {
+      "type": "ac_source",
+      "params": {
+        "voltage": 0,
+        "resistance": 0.01
+      }
+    },
+    "t1": {
+      "type": "power_transformer",
+      "params": {
+        "primary": 230,
+        "secondary": 115,
+        "primaryResistance": 4,
+        "secondaryResistance": 1,
+        "primaryLeakage": 0.009549,
+        "secondaryLeakage": 0.002387,
+        "coreResistance": 5290,
+        "magnetising": 8.136
+      }
+    },
+    "am_oc": {
+      "params": {
+        "mode": "AC A"
+      }
+    },
+    "am_sc": {
+      "params": {
+        "mode": "AC A"
+      }
+    },
+    "vm_oc": {
+      "params": {
+        "mode": "AC V"
+      }
+    },
+    "vm_sc": {
+      "params": {
+        "mode": "AC V"
+      }
+    }
+  },
+  "symbols": {
+    "AC": "fg",
+    "P": "t1",
+    "S": "t1",
+    "AM": ["am_oc", "am_sc"],
+    "VM": ["vm_oc", "vm_sc"]
+  },
+  "steps": [
+    {},
+    {},
+    {},
+    {
+      "set": {
+        "fg": {
+          "voltage": 115
+        }
+      },
+      "read": true
+    },
+    {
+      "set": {
+        "fg": {
+          "voltage": 0
+        }
+      }
+    },
+    {
+      "set": {
+        "fg": {
+          "voltage": 10.1
+        }
+      },
+      "read": true
+    },
+    {
+      "read": true
+    }
+  ]
+}

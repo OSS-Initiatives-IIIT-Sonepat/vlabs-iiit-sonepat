@@ -3,7 +3,7 @@ import { step05 as schematic } from "@/labs/schematics/semester-01/03-FEE/parall
 
 export const step: SceneProcedureStep = {
   label: "Connect the generator, ammeter and CRO.",
-  body: "Set the function generator to a 2 V peak-to-peak sine wave. Its output lands on column 4 and its ground on the blue rail. The ammeter runs from column 4 to the tank at column 10. Clip the CRO across the tank. Hold the CRO reading at 2.00 V peak-to-peak for every frequency.",
+  body: "Set the function generator to a sine wave of 2 V RMS, which is 5.66 V peak-to-peak. Its output lands on column 4 and its ground on the blue rail. The ammeter runs from column 4 to the tank at column 10. Clip the CRO across the tank. Hold the CRO trace at 5.66 V peak-to-peak for every frequency. The ammeter shows RMS values.",
   show: [
     "bb",
     "r1",

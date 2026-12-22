@@ -18,6 +18,7 @@ export const components: ComponentInstance[] = [
   {
     id: "fg",
     type: "function-generator",
+    label: "AC Supply",
     mountedAt: { board: "bb", col: 1, row: "a" },
     probes: [
       { board: "bb", col: 4, row: "a" },

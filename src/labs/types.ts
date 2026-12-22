@@ -413,6 +413,8 @@ export type ComponentInstance =
   | {
       id: string;
       type: "function-generator";
+      /** What the learner knows it as, if not a function generator. */
+      label?: string;
       mountedAt: MountPoint;
       /** Output wire targets [OUT, GND] — resolved to Vector3 by LabScene */
       probes?: [PinRef, PinRef];

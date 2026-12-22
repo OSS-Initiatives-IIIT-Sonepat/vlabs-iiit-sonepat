@@ -399,7 +399,7 @@ function place(circuit: Circuit): Placed {
       );
     } else if (!("rail" in end.pin)) resolve(end, false);
   }
-  placeInstruments(parts, ends);
+  placeInstruments(parts, ends, circuit.steps);
   // Rails are the same everywhere: plug in right below the instrument.
   for (const end of leadEnds) {
     if (end.ref || !("rail" in end.pin)) continue;
@@ -445,14 +445,16 @@ const BENCH_ROW_Z = -7;
 
 /**
  * Stands the instruments side by side in the order they plug in, each as near
- * to its own columns as its neighbours allow, so the leads run straight.
+ * to its own columns as its neighbours allow, so the leads run straight. Two
+ * of a kind that no step shows together take turns on one spot.
  */
 function placeInstruments(
   parts: Map<string, BenchPart>,
   ends: { owner: string; pin: PinRef; ref?: string }[],
+  steps: Circuit["steps"],
 ) {
   const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
-  const row = [...parts.values()]
+  const units = [...parts.values()]
     .filter((p) => getEntry(p.type)?.placement === "offboard")
     .map((part) => {
       const own = ends.filter(
@@ -479,6 +481,20 @@ function placeInstruments(
       return { part, want: col - middle, col, width };
     })
     .sort((a, b) => a.col - b.col);
+  const together = (a: BenchPart, b: BenchPart) =>
+    steps.some((s) => s.show.includes(a.id) && s.show.includes(b.id));
+  const row: {
+    parts: BenchPart[];
+    want: number;
+    width: number;
+  }[] = [];
+  for (const { part, want, width } of units) {
+    const spot = row.find(({ parts: [first, ...rest] }) =>
+      [first, ...rest].every((p) => p.type === part.type && !together(p, part)),
+    );
+    if (spot) spot.parts.push(part);
+    else row.push({ parts: [part], want, width });
+  }
 
   // Neighbours that would overlap move as one group, centred on what they want.
   type Group = { units: typeof row; start: number; width: number };
@@ -505,7 +521,7 @@ function placeInstruments(
   for (const { units, start } of groups) {
     let x = Math.round(start);
     for (const u of units) {
-      u.part.pos = { x, z: BENCH_ROW_Z };
+      for (const part of u.parts) part.pos = { x, z: BENCH_ROW_Z };
       x += u.width;
     }
   }

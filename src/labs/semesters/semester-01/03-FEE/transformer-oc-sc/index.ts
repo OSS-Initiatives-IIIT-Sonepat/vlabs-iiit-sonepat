@@ -7,6 +7,7 @@ import { apparatus } from "./03-apparatus";
 import { procedureSteps } from "./04-procedure";
 import { observations } from "./05-observations";
 import { conclusion } from "./06-conclusion";
+import bench from "./bench.json";
 import { components } from "./components";
 
 export const transformerOcScExperiment: ExperimentDefinition = {
@@ -16,6 +17,7 @@ export const transformerOcScExperiment: ExperimentDefinition = {
     "A 230/115 V, 230 VA transformer. The open-circuit test finds R0 and X0. " +
     "The short-circuit test finds R01 and X01.",
   components,
+  bench,
   sections: [aim, theory, apparatus, observations, conclusion],
   procedureSteps,
 };
