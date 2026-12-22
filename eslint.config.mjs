@@ -9,6 +9,8 @@ export default defineConfig([
     "coverage/**",
     "out/**",
     "build/**",
+    // copied by scripts/sync-simulator.mjs
+    "src/simulator/**",
   ]),
   {
     rules: {
