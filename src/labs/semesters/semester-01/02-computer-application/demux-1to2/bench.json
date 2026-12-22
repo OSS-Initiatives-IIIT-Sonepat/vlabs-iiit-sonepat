@@ -1,0 +1,17 @@
+{
+  "symbols": {
+    "AND1": "and1",
+    "AND2": "and1"
+  },
+  "steps": [
+    {},
+    {},
+    {},
+    {
+      "read": true
+    },
+    {
+      "read": true
+    }
+  ]
+}

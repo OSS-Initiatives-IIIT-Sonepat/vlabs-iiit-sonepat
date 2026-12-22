@@ -1,224 +1,56 @@
 import { type ComponentInstance } from "@/labs/types";
+import {
+  board,
+  ic,
+  ids,
+  input,
+  lamp,
+  link,
+} from "@/labs/semesters/semester-02/01-digital-electronics/_board";
+
+// Y0 = I·S', Y1 = I·S. Inputs: S at column 2, I at column 4.
+const supply = board();
+const invert = [
+  ...ic("not1", "not-hex", 8),
+  input("w_s_not", 2, "a", { ic: "not1", pin: "1A" }, "orange"),
+];
+const outputs = [
+  ...ic("and1", "and-quad", 18),
+  ...lamp("y0", { ic: "and1", pin: "1Y" }, 28, "green", "w_y0_r", "w_gnd1"),
+  ...lamp(
+    "y1",
+    { ic: "and1", pin: "2Y" },
+    33,
+    "yellow",
+    "w_y1_r",
+    "w_gnd2",
+    "yellow",
+  ),
+];
+const inputs = [
+  input("w_i_and1", 4, "a", { ic: "and1", pin: "1A" }, "red"),
+  link(
+    "w_ns_and1",
+    { ic: "not1", pin: "1Y" },
+    { ic: "and1", pin: "1B" },
+    "white",
+  ),
+  input("w_i_and2", 4, "b", { ic: "and1", pin: "2A" }, "red"),
+  input("w_s_and2", 2, "b", { ic: "and1", pin: "2B" }, "orange"),
+];
 
 export const components: ComponentInstance[] = [
-  {
-    id: "bb",
-    type: "breadboard",
-  },
-  {
-    id: "not1",
-    type: "not-gate",
-    mountedAt: {
-      board: "bb",
-      col: 5,
-      row: "e",
-    },
-  },
-  {
-    id: "and1",
-    type: "and-gate",
-    mountedAt: {
-      board: "bb",
-      col: 12,
-      row: "e",
-    },
-  },
-  {
-    id: "and2",
-    type: "and-gate",
-    mountedAt: {
-      board: "bb",
-      col: 19,
-      row: "e",
-    },
-  },
-  {
-    id: "r_y0",
-    type: "resistor",
-    ohms: 330,
-    mountedAt: {
-      board: "bb",
-      col: 23,
-      row: "c",
-    },
-  },
-  {
-    id: "r_y1",
-    type: "resistor",
-    ohms: 330,
-    mountedAt: {
-      board: "bb",
-      col: 23,
-      row: "h",
-    },
-  },
-  {
-    id: "led_y0",
-    type: "led",
-    color: "green",
-    mountedAt: {
-      board: "bb",
-      col: 27,
-      row: "c",
-    },
-  },
-  {
-    id: "led_y1",
-    type: "led",
-    color: "yellow",
-    mountedAt: {
-      board: "bb",
-      col: 27,
-      row: "h",
-    },
-  },
-  {
-    id: "w_s_not",
-    type: "wire",
-    color: "orange",
-    from: {
-      board: "bb",
-      col: 2,
-      row: "a",
-    },
-    to: {
-      ic: "not1",
-      pin: "A",
-    },
-  },
-  {
-    id: "w_ns_and1",
-    type: "wire",
-    color: "white",
-    from: {
-      ic: "not1",
-      pin: "Y",
-    },
-    to: {
-      ic: "and1",
-      pin: "A",
-    },
-  },
-  {
-    id: "w_i_and1",
-    type: "wire",
-    color: "red",
-    from: {
-      board: "bb",
-      col: 1,
-      row: "a",
-    },
-    to: {
-      ic: "and1",
-      pin: "B",
-    },
-  },
-  {
-    id: "w_i_and2",
-    type: "wire",
-    color: "red",
-    from: {
-      board: "bb",
-      col: 1,
-      row: "b",
-    },
-    to: {
-      ic: "and2",
-      pin: "B",
-    },
-  },
-  {
-    id: "w_s_and2",
-    type: "wire",
-    color: "orange",
-    from: {
-      board: "bb",
-      col: 2,
-      row: "b",
-    },
-    to: {
-      ic: "and2",
-      pin: "A",
-    },
-  },
-  {
-    id: "w_y0_r",
-    type: "wire",
-    color: "green",
-    from: {
-      ic: "and1",
-      pin: "Y",
-    },
-    to: {
-      component: "r_y0",
-      end: "p1",
-    },
-  },
-  {
-    id: "w_y0_led",
-    type: "wire",
-    color: "green",
-    from: {
-      component: "r_y0",
-      end: "p2",
-    },
-    to: {
-      led: "led_y0",
-      end: "anode",
-    },
-  },
-  {
-    id: "w_y1_r",
-    type: "wire",
-    color: "yellow",
-    from: {
-      ic: "and2",
-      pin: "Y",
-    },
-    to: {
-      component: "r_y1",
-      end: "p1",
-    },
-  },
-  {
-    id: "w_y1_led",
-    type: "wire",
-    color: "yellow",
-    from: {
-      component: "r_y1",
-      end: "p2",
-    },
-    to: {
-      led: "led_y1",
-      end: "anode",
-    },
-  },
-  {
-    id: "w_gnd1",
-    type: "wire",
-    color: "black",
-    from: {
-      led: "led_y0",
-      end: "cathode",
-    },
-    to: {
-      board: "bb",
-      rail: "gnd_top",
-      col: 1,
-    },
-  },
-  {
-    id: "w_gnd2",
-    type: "wire",
-    color: "black",
-    from: {
-      led: "led_y1",
-      end: "cathode",
-    },
-    to: {
-      board: "bb",
-      rail: "gnd_top",
-      col: 2,
-    },
-  },
+  ...supply,
+  ...invert,
+  ...outputs,
+  ...inputs,
 ];
+
+/** What is on the bench in each procedure step. */
+export const stages: string[][] = [
+  supply,
+  [...supply, ...invert],
+  [...supply, ...invert, ...outputs],
+  components,
+  components,
+].map(ids);

@@ -1,7 +1,9 @@
 import { type SceneProcedureStep } from "@/labs/experiments/types";
 
+import { stages } from "../components";
+
 export const step: SceneProcedureStep = {
   label: "Set up breadboard and power supply",
-  body: "Connect the 5 V supply to the breadboard power rails. Insert all three ICs (74HC04, 74HC08, 74HC32) on the breadboard, each straddling the centre groove. Connect pin 14 to +5 V and pin 7 to GND for all ICs. Prepare three input switches (A, B, S) using the HIGH/LOW switch arrangement. Label them clearly; S is the select line and A, B are the data inputs.",
-  show: ["bb"],
+  body: "Connect the 5 V supply to the top rails of the breadboard and link the top +5 V rail to the bottom one. The three ICs go in one at a time as they are needed, each across the centre groove with the notch to the right. The inputs come from an input panel with a switch for S (select), A and B (data): up is logic 1, down is logic 0.",
+  show: stages[0],
 };

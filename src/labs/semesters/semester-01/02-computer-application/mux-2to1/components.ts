@@ -1,199 +1,56 @@
 import { type ComponentInstance } from "@/labs/types";
+import {
+  board,
+  ic,
+  ids,
+  input,
+  lamp,
+  link,
+} from "@/labs/semesters/semester-02/01-digital-electronics/_board";
+
+// Y = A·S' + B·S. Inputs: S at column 2, A at column 4, B at column 6.
+const supply = board();
+const invert = [
+  ...ic("not1", "not-hex", 8),
+  input("w_s_not", 2, "a", { ic: "not1", pin: "1A" }, "orange"),
+];
+const products = [
+  ...ic("and1", "and-quad", 18),
+  input("w_a_and1", 4, "a", { ic: "and1", pin: "1A" }, "red"),
+  link("w_nots_and1", { ic: "not1", pin: "1Y" }, { ic: "and1", pin: "1B" }),
+  input("w_b_and2", 6, "a", { ic: "and1", pin: "2A" }, "blue"),
+  input("w_s_and2", 2, "b", { ic: "and1", pin: "2B" }, "orange"),
+];
+const sum = [
+  ...ic("or1", "or-quad", 28),
+  link(
+    "w_and1_or",
+    { ic: "and1", pin: "1Y" },
+    { ic: "or1", pin: "1A" },
+    "white",
+  ),
+  link(
+    "w_and2_or",
+    { ic: "and1", pin: "2Y" },
+    { ic: "or1", pin: "1B" },
+    "white",
+  ),
+  ...lamp("out", { ic: "or1", pin: "1Y" }, 38, "green", "w_out_r", "w_gnd"),
+];
 
 export const components: ComponentInstance[] = [
-  {
-    id: "bb",
-    type: "breadboard",
-  },
-  {
-    id: "not1",
-    type: "not-gate",
-    mountedAt: {
-      board: "bb",
-      col: 4,
-      row: "e",
-    },
-  },
-  {
-    id: "and1",
-    type: "and-gate",
-    mountedAt: {
-      board: "bb",
-      col: 11,
-      row: "e",
-    },
-  },
-  {
-    id: "and2",
-    type: "and-gate",
-    mountedAt: {
-      board: "bb",
-      col: 18,
-      row: "e",
-    },
-  },
-  {
-    id: "or1",
-    type: "or-gate",
-    mountedAt: {
-      board: "bb",
-      col: 22,
-      row: "e",
-    },
-  },
-  {
-    id: "r_out",
-    type: "resistor",
-    ohms: 330,
-    mountedAt: {
-      board: "bb",
-      col: 26,
-      row: "c",
-    },
-  },
-  {
-    id: "led_out",
-    type: "led",
-    color: "green",
-    mountedAt: {
-      board: "bb",
-      col: 26,
-      row: "h",
-    },
-  },
-  {
-    id: "w_s_not",
-    type: "wire",
-    color: "orange",
-    from: {
-      board: "bb",
-      col: 1,
-      row: "a",
-    },
-    to: {
-      ic: "not1",
-      pin: "A",
-    },
-  },
-  {
-    id: "w_nots_and1",
-    type: "wire",
-    color: "white",
-    from: {
-      ic: "not1",
-      pin: "Y",
-    },
-    to: {
-      ic: "and1",
-      pin: "A",
-    },
-  },
-  {
-    id: "w_a_and1",
-    type: "wire",
-    color: "red",
-    from: {
-      board: "bb",
-      col: 2,
-      row: "a",
-    },
-    to: {
-      ic: "and1",
-      pin: "B",
-    },
-  },
-  {
-    id: "w_s_and2",
-    type: "wire",
-    color: "orange",
-    from: {
-      board: "bb",
-      col: 1,
-      row: "b",
-    },
-    to: {
-      ic: "and2",
-      pin: "A",
-    },
-  },
-  {
-    id: "w_b_and2",
-    type: "wire",
-    color: "blue",
-    from: {
-      board: "bb",
-      col: 3,
-      row: "a",
-    },
-    to: {
-      ic: "and2",
-      pin: "B",
-    },
-  },
-  {
-    id: "w_and1_or",
-    type: "wire",
-    color: "yellow",
-    from: {
-      ic: "and1",
-      pin: "Y",
-    },
-    to: {
-      ic: "or1",
-      pin: "A",
-    },
-  },
-  {
-    id: "w_and2_or",
-    type: "wire",
-    color: "yellow",
-    from: {
-      ic: "and2",
-      pin: "Y",
-    },
-    to: {
-      ic: "or1",
-      pin: "B",
-    },
-  },
-  {
-    id: "w_out_r",
-    type: "wire",
-    color: "green",
-    from: {
-      ic: "or1",
-      pin: "Y",
-    },
-    to: {
-      component: "r_out",
-      end: "p1",
-    },
-  },
-  {
-    id: "w_out_led",
-    type: "wire",
-    color: "green",
-    from: {
-      component: "r_out",
-      end: "p2",
-    },
-    to: {
-      led: "led_out",
-      end: "anode",
-    },
-  },
-  {
-    id: "w_gnd",
-    type: "wire",
-    color: "black",
-    from: {
-      led: "led_out",
-      end: "cathode",
-    },
-    to: {
-      board: "bb",
-      rail: "gnd_top",
-      col: 1,
-    },
-  },
+  ...supply,
+  ...invert,
+  ...products,
+  ...sum,
 ];
+
+/** What is on the bench in each procedure step. */
+export const stages: string[][] = [
+  supply,
+  [...supply, ...invert],
+  [...supply, ...invert, ...products],
+  components,
+  components,
+  components,
+].map(ids);

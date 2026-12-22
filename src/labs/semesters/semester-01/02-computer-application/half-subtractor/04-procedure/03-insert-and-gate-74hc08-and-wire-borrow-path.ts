@@ -1,8 +1,10 @@
 import { type SceneProcedureStep } from "@/labs/experiments/types";
 
+import { stages } from "../components";
+
 export const step: SceneProcedureStep = {
-  label: "Insert AND gate (74HC08) and wire Borrow path",
-  body: "Insert the 74HC08, power pin 14 (+5 V) and pin 7 (GND). Wire AND gate 1 (pins 1, 2 → 3): connect A' (pin 2 of 74HC04) to pin 1 of 74HC08, and connect input B to pin 2 of 74HC08. The Borrow output Bout = A'·B appears on pin 3 of 74HC08. This three-gate chain (NOT→AND) correctly implements the Borrow logic.",
-  show: ["bb", "xor1", "not1", "and1"],
+  label: "Insert AND gate (74HC08) for the Borrow",
+  body: "Insert the 74HC08 and power it: pin 14 → +5 V, pin 7 → GND. AND gate 1 uses pins 1, 2 → 3. Connect input B to pin 2. Pin 1 stays free for A', which is wired in step 5. The Borrow output Bout = A'·B will appear on pin 3.",
+  show: stages[2],
   highlight: "and1",
 };

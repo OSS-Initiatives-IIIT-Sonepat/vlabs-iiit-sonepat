@@ -1,8 +1,11 @@
 import { type SceneProcedureStep } from "@/labs/experiments/types";
 
+import { stages } from "../components";
+
 export const step: SceneProcedureStep = {
   label: "Verify XNOR using XOR + NOT",
-  body: "To realise XNOR, cascade the XOR output (pin 3 of 74HC86) into the input of an unused NOT gate (pin 1 of 74HC04). Take the NOT output (pin 2 of 74HC04) and connect it to the LED indicator. Test all four input combinations. The result should be the complement of the XOR output: LED ON only for inputs (0,0) and (1,1). This demonstrates gate cascading and the derivation of complex functions from basic gates.",
-  show: ["bb", "and1", "or1", "not1", "nand1", "nor1", "xor1", "xnor1"],
-  highlight: "xor1",
+  body: "Insert the 74HC86 (XOR) and the 74HC04 (NOT). A and B are handed on from the 74HC08. To make XNOR, take the XOR output (pin 3 of the 74HC86) to an unused NOT gate (pin 3 of the 74HC04) and its output (pin 4) to an LED. Test all four combinations: the XNOR LED is always the opposite of the XOR LED, ON only for (0,0) and (1,1).",
+  show: stages[4],
+  highlight: "led_xnor",
+  activeInputs: { A: 1, B: 1 },
 };
