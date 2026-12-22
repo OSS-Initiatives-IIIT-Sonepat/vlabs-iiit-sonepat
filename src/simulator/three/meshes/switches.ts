@@ -486,11 +486,11 @@ export function buildLogicSwitches(
   add(new THREE.BoxGeometry(width - 0.4, 0.05, 2.8), metal(0xb9bec5, 0.45), mid, height + 0.01, 0)
 
   const steel = metal(0xd8dadd, 0.25)
-  const post = cachedGeometry('logic-post', () => new THREE.CylinderGeometry(0.1, 0.1, 0.8, 14).rotateX(Math.PI / 2))
-  const collar = cachedGeometry('logic-collar', () => new THREE.CylinderGeometry(0.26, 0.26, 0.3, 18).rotateX(Math.PI / 2))
+  const post = cachedGeometry('logic-post', () => new THREE.CylinderGeometry(0.1, 0.1, 0.8, 10).rotateX(Math.PI / 2))
+  const collar = cachedGeometry('logic-collar', () => new THREE.CylinderGeometry(0.26, 0.26, 0.3, 14).rotateX(Math.PI / 2))
   const nut = cachedGeometry('logic-nut', () => new THREE.CylinderGeometry(0.34, 0.34, 0.14, 6))
-  const lever = cachedGeometry('logic-lever', () => new THREE.CylinderGeometry(0.15, 0.09, 0.95, 14).translate(0, 0.5, 0))
-  const lamp = cachedGeometry('logic-lamp', () => new THREE.SphereGeometry(0.17, 14, 10))
+  const lever = cachedGeometry('logic-lever', () => new THREE.CylinderGeometry(0.15, 0.09, 0.95, 10).translate(0, 0.5, 0))
+  const lamp = cachedGeometry('logic-lamp', () => new THREE.SphereGeometry(0.17, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2))
   const dark = plastic(0x4a1512, 0.4)
   const lit = cachedMaterial('logic-lamp-on', () =>
     new THREE.MeshPhysicalMaterial({ color: 0xff3b2a, emissive: 0xff2a18, emissiveIntensity: 1.6, roughness: 0.4 }),

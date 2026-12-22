@@ -175,12 +175,17 @@ class AcSourceDevice extends BaseDevice {
  * S1 [CT] S2 is one winding, so a centre tap makes two half windings.
  *
  * Each winding is an ideal coil behind its copper resistance; the shared core
- * has a magnetising inductance, which is why DC does not get through. The
- * core voltage is eliminated by hand, leaving a plain conductance stamp.
+ * has a magnetising inductance, which is why DC does not get through, and
+ * may have losses; a winding may leak some of its flux. The core voltage is
+ * eliminated by hand, leaving a plain conductance stamp.
  */
 class TransformerDevice extends BaseDevice {
   /** [+node, −node, turns relative to the primary, conductance] per winding */
   private readonly windings: [number, number, number, number][] = []
+  /** resistance, leakage inductance, current, and its part carried over, per winding */
+  private readonly series: { r: number; l: number; i: number; past: number }[] = []
+  /** conductance that draws the core loss */
+  private readonly gCore: number
   private readonly lm = Math.max(this.num('magnetising', 10), 1e-6)
   private iMag = 0
   private gMag = 0
@@ -192,27 +197,48 @@ class TransformerDevice extends BaseDevice {
     const taps = entry.pins.filter((p) => !p.startsWith('P'))
     const rated = Math.max(this.num('primary', 230), 1e-3)
     const ratio = this.num('secondary', 12) / rated
-    this.windings.push([at('P1'), at('P2'), 1, 1 / clampResistance(this.num('primaryResistance', 10))])
-    const g = 1 / clampResistance(this.num('secondaryResistance', 0.2))
-    for (let k = 1; k < taps.length; k++) this.windings.push([at(taps[k - 1]), at(taps[k]), ratio, g])
+    const wind = (a: number, b: number, turns: number, r: number, l: number) => {
+      this.windings.push([a, b, turns, 1 / r])
+      this.series.push({ r, l: Math.max(l, 0), i: 0, past: 0 })
+    }
+    wind(at('P1'), at('P2'), 1, clampResistance(this.num('primaryResistance', 10)), this.num('primaryLeakage', 0))
+    const r = clampResistance(this.num('secondaryResistance', 0.2))
+    for (let k = 1; k < taps.length; k++)
+      wind(at(taps[k - 1]), at(taps[k]), ratio, r, this.num('secondaryLeakage', 0))
+    const loss = this.num('coreResistance', 0)
+    this.gCore = loss > 0 ? 1 / loss : 0
   }
 
   beginStep(_time: number, dt: number): void {
     this.gMag = dt / this.lm
+    this.series.forEach((s, k) => {
+      const g = 1 / (s.r + s.l / dt)
+      this.windings[k][3] = g
+      s.past = (g * s.l * s.i) / dt
+    })
   }
 
   private denominator(): number {
-    let d = this.gMag
+    let d = this.gMag + this.gCore
     for (const [, , n, g] of this.windings) d += n * n * g
     return d
   }
 
+  /** What the past alone would put on the core: ampere-turns at zero volts. */
+  private carried(): number {
+    let j = -this.iMag
+    for (let k = 0; k < this.series.length; k++) j += this.windings[k][2] * this.series[k].past
+    return j
+  }
+
   stamp(ctx: StampContext): void {
     const d = this.denominator()
-    for (const [a, b, n, g] of this.windings) {
+    const carried = this.carried()
+    for (let k = 0; k < this.windings.length; k++) {
+      const [a, b, n, g] = this.windings[k]
       ctx.addConductance(a, b, g)
       // the core voltage pushes back on every winding
-      const push = (this.iMag * n * g) / d
+      const push = this.series[k].past - (carried * n * g) / d
       ctx.addCurrent(a, -push)
       ctx.addCurrent(b, push)
       for (const [c, e, m, h] of this.windings) {
@@ -226,12 +252,14 @@ class TransformerDevice extends BaseDevice {
   }
 
   endStep(x: Float64Array): void {
-    let vCore = -this.iMag
+    let vCore = this.carried()
     for (const [a, b, n, g] of this.windings) vCore += n * g * (vAt(x, a) - vAt(x, b))
     vCore /= this.denominator()
     this.iMag += this.gMag * vCore
-    const [a, b, , g] = this.windings[0]
-    this.i = g * (vAt(x, a) - vAt(x, b) - vCore)
+    this.windings.forEach(([a, b, n, g], k) => {
+      this.series[k].i = g * (vAt(x, a) - vAt(x, b) - n * vCore) + this.series[k].past
+    })
+    this.i = this.series[0].i
   }
 
   fillTelemetry(t: ComponentTelemetry): void {

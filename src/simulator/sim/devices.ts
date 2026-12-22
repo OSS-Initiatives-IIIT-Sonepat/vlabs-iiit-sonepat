@@ -86,9 +86,42 @@ class ResistorDevice extends BaseDevice {
   }
 }
 
+/**
+ * How a capacitor or an inductor remembers its past: the derivative of its
+ * state y (volts or amps) at the new time is `now·y − past`. Two past values
+ * make it second order (BDF2), so a resonant circuit keeps its Q; the first
+ * step, and one much longer than the last, use one (backward Euler).
+ */
+class History {
+  y = 0
+  now = 0
+  past = 0
+  private older = 0
+  private lastDt = 0
+  private dt = 0
+
+  begin(dt: number): void {
+    const w = this.lastDt > 0 ? dt / this.lastDt : Infinity
+    this.dt = dt
+    if (w > 2) {
+      this.now = 1 / dt
+      this.past = this.y / dt
+    } else {
+      this.now = (1 + 2 * w) / (1 + w) / dt
+      this.past = ((1 + w) * this.y - ((w * w) / (1 + w)) * this.older) / dt
+    }
+  }
+
+  end(y: number): void {
+    this.older = this.y
+    this.y = y
+    this.lastDt = this.dt
+  }
+}
+
 class CapacitorDevice extends BaseDevice {
   private c: number
-  private vPrev = 0
+  private readonly v = new History()
   private geq = 0
   private ieq = 0
   private i = 0
@@ -99,9 +132,10 @@ class CapacitorDevice extends BaseDevice {
   }
 
   beginStep(_time: number, dt: number): void {
-    // backward Euler companion: i = C/dt·v − C/dt·vPrev
-    this.geq = this.c / dt
-    this.ieq = this.geq * this.vPrev
+    // companion model of i = C·dv/dt
+    this.v.begin(dt)
+    this.geq = this.c * this.v.now
+    this.ieq = this.c * this.v.past
   }
 
   stamp(ctx: StampContext): void {
@@ -114,8 +148,8 @@ class CapacitorDevice extends BaseDevice {
 
   endStep(x: Float64Array): void {
     const v = vAt(x, this.nodes[0]) - vAt(x, this.nodes[1])
-    this.i = this.geq * (v - this.vPrev)
-    this.vPrev = v
+    this.i = this.geq * v - this.ieq
+    this.v.end(v)
   }
 
   setRuntimeParam(key: string, value: ParamValue): void {
@@ -129,8 +163,9 @@ class CapacitorDevice extends BaseDevice {
 
 class InductorDevice extends BaseDevice {
   private l: number
-  private iPrev = 0
+  private readonly i = new History()
   private geq = 0
+  private ieq = 0
 
   constructor(comp: ComponentInstance, entry: CatalogEntry, nodes: number[]) {
     super(comp, entry, nodes)
@@ -138,8 +173,10 @@ class InductorDevice extends BaseDevice {
   }
 
   beginStep(_time: number, dt: number): void {
-    // backward Euler companion: i(n+1) = i(n) + dt/L·v(n+1)
-    this.geq = dt / this.l
+    // companion model of v = L·di/dt
+    this.i.begin(dt)
+    this.geq = 1 / (this.l * this.i.now)
+    this.ieq = this.i.past / this.i.now
   }
 
   stamp(ctx: StampContext): void {
@@ -147,13 +184,13 @@ class InductorDevice extends BaseDevice {
     const b = this.nodes[1]
     ctx.addConductance(a, b, this.geq)
     // constant part of the branch current flows a→b
-    ctx.addCurrent(a, -this.iPrev)
-    ctx.addCurrent(b, this.iPrev)
+    ctx.addCurrent(a, -this.ieq)
+    ctx.addCurrent(b, this.ieq)
   }
 
   endStep(x: Float64Array): void {
     const v = vAt(x, this.nodes[0]) - vAt(x, this.nodes[1])
-    this.iPrev += this.geq * v
+    this.i.end(this.geq * v + this.ieq)
   }
 
   setRuntimeParam(key: string, value: ParamValue): void {
@@ -161,7 +198,7 @@ class InductorDevice extends BaseDevice {
   }
 
   fillTelemetry(t: ComponentTelemetry): void {
-    t.current = this.iPrev
+    t.current = this.i.y
   }
 }
 

@@ -703,28 +703,30 @@ export function buildMainsTransformer(
     return m
   }
   const steel = metal(0x6b7078, 0.5)
-  add(new THREE.BoxGeometry(6.4, 0.18, 2.9), metal(0x9aa0a8, 0.45), 0, 0.09)
+  const base = Math.max(6.4, pins[pins.length - 1].x - pins[0].x + 1.4)
+  add(new THREE.BoxGeometry(base, 0.18, 2.9), metal(0x9aa0a8, 0.45), 0, 0.09)
   // lamination stack: thin plates with visible gaps
   for (let i = 0; i < 9; i++) add(new THREE.BoxGeometry(5, 3.6, 0.13), steel, 0, 2, -0.72 + i * 0.18)
   for (const [x, colour] of [[-1.15, 0x8c4a1c], [1.15, 0xc98a3a]] as const) {
     add(new RoundedBoxGeometry(1.7, 2.3, 2.5, 3, 0.3), plastic(colour, 0.42), x, 2)
   }
-  add(new RoundedBoxGeometry(6, 0.7, 0.9, 2, 0.1), plastic(0x1c1f24, 0.6), 0, 0.5, 1.05)
+  add(new RoundedBoxGeometry(base - 0.4, 0.7, 0.9, 2, 0.1), plastic(0x1c1f24, 0.6), 0, 0.5, 1.05)
   pins.forEach((p, i) => {
     const post = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 1.1, 14), metal(0xd8dadd, 0.25))
     post.rotation.x = Math.PI / 2
     post.position.set(p.x, TERMINAL_TOP_Y - 0.1, p.z - 0.4)
     const collar = new THREE.Mesh(
       new THREE.CylinderGeometry(0.26, 0.26, 0.3, 18),
-      plastic([0xc02020, 0x1a1a1d, 0x2458c0][i] ?? 0x1a1a1d, 0.32),
+      plastic((pins.length === 3 ? [0xc02020, 0x1a1a1d, 0x2458c0] : [0xc02020, 0x1a1a1d])[i % (pins.length === 3 ? 3 : 2)], 0.32),
     )
     collar.rotation.x = Math.PI / 2
     collar.position.set(p.x, TERMINAL_TOP_Y - 0.1, p.z - 0.5)
     statics.push(post, collar)
   })
   for (const m of mergeStatic(statics)) group.add(m)
-  const v = +Number(paramOf(comp.params, entry, 'voltage') ?? 12).toFixed(1)
-  const label = labelMaterial(`${v}-0-${v} V`, { w: 256, h: 64, fg: '#f4f4f4' })
+  const volts = (key: string) => +Number(paramOf(comp.params, entry, key) ?? 12).toFixed(1)
+  const rating = pins.length === 3 ? `${volts('voltage')}-0-${volts('voltage')} V` : `${volts('primary')} / ${volts('secondary')} V`
+  const label = labelMaterial(rating, { w: 256, h: 64, fg: '#f4f4f4' })
   if (label) {
     const plate = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.6), label)
     plate.position.set(c.x, 3.45, z + 0.82)

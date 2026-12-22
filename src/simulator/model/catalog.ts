@@ -454,6 +454,23 @@ export const CATALOG: Record<string, CatalogEntry> = {
     visual: { shape: 'mainsxfmr' },
     doc: 'Off-board transformer already plugged into the mains, e.g. 12-0-12. S1 and S2 are opposite in phase about CT. Ground CT for a two-diode full-wave rectifier.',
   }),
+  power_transformer: E({
+    type: 'power_transformer',
+    label: 'Power transformer',
+    category: 'power',
+    placement: 'offboard',
+    pins: ['P1', 'P2', 'S1', 'S2'],
+    idPrefix: 'T',
+    params: [
+      ...transformerParams('Secondary voltage'),
+      { key: 'primaryLeakage', label: 'Primary leakage inductance', kind: 'number', default: 0, min: 0, max: 10, unit: 'H' },
+      { key: 'secondaryLeakage', label: 'Secondary leakage inductance', kind: 'number', default: 0, min: 0, max: 10, unit: 'H' },
+      { key: 'coreResistance', label: 'Core loss resistance, primary side (0 = no loss)', kind: 'number', default: 0, min: 0, max: 1e7, unit: 'Ω' },
+    ],
+    sim: { kind: 'device', model: 'transformer' },
+    visual: { shape: 'mainsxfmr' },
+    doc: 'Off-board two-winding transformer for the open-circuit and short-circuit tests. Feed it from an "ac_source". Core loss and magnetising inductance set the no-load current; winding resistance and leakage set the short-circuit voltage.',
+  }),
   logic_switches: E({
     type: 'logic_switches',
     label: 'Logic switches',
