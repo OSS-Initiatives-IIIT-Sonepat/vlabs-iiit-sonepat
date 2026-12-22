@@ -16,7 +16,7 @@
  */
 
 import type { ComponentInstance, ComponentTelemetry, ParamValue } from '../model/types'
-import type { CatalogEntry } from '../model/catalog'
+import { switchLabels, type CatalogEntry } from '../model/catalog'
 import { BJT_MODELS, DIODE_MODELS, MOSFET_MODELS, modelOf } from '../model/device-models'
 import {
   BaseDevice,
@@ -667,6 +667,21 @@ class DipSwitch8Device extends BaseDevice {
   }
 }
 
+/** The input panel of a digital trainer: each terminal is 5 V or 0 V against GND. */
+class LogicSwitchesDevice extends BaseDevice {
+  private readonly count = switchLabels(this.comp.params).length
+  private on = this.str('on', '')
+
+  stamp(ctx: StampContext): void {
+    for (let i = 0; i < this.count; i++)
+      ctx.addNorton(this.nodes[i + 1], this.nodes[0], this.on.charAt(i) === '1' ? 5 : 0, 100)
+  }
+
+  setRuntimeParam(key: string, value: ParamValue): void {
+    if (key === 'on') this.on = asString(value, this.on)
+  }
+}
+
 // --------------------------------------------------------------- displays
 
 const SEGMENT_NAMES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'dp'] as const
@@ -1095,6 +1110,7 @@ registerDevice('pmos', PmosDevice)
 registerDevice('pushbutton', PushbuttonDevice)
 registerDevice('slide_switch', SlideSwitchDevice)
 registerDevice('dip_switch_8', DipSwitch8Device)
+registerDevice('logic_switches', LogicSwitchesDevice)
 registerDevice('seven_segment', SevenSegmentDevice)
 registerDevice('buzzer', BuzzerDevice)
 registerDevice('power_supply', PowerSupplyDevice)

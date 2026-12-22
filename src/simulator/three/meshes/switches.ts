@@ -20,7 +20,8 @@ import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import type { ComponentInstance } from '../../model/types'
 import type { CatalogEntry } from '../../model/catalog'
-import { paramOf } from '../../model/catalog'
+import { paramOf, switchLabels } from '../../model/catalog'
+import { TERMINAL_TOP_Y } from '../internal/wires'
 import {
   BuildResult,
   HOLE_DEPTH,
@@ -35,6 +36,7 @@ import {
   plastic,
   roundedPath,
   topLabel,
+  labelMaterial,
 } from './shared'
 import { draftBodyGeometry } from './ics'
 
@@ -451,4 +453,80 @@ function moldedRed(): THREE.MeshPhysicalMaterial {
       clearcoatRoughness: 0.4,
     }),
   )
+}
+
+// ---------------------------------------------------------------------------
+// Logic switches (the input panel of a digital trainer, off the board)
+// ---------------------------------------------------------------------------
+
+/** Tilt of a toggle from upright (rad): away from the student is 1. */
+const TOGGLE_TILT = 0.45
+
+export function buildLogicSwitches(
+  comp: ComponentInstance,
+  entry: CatalogEntry,
+  pins: THREE.Vector3[],
+): BuildResult {
+  const group = new THREE.Group()
+  const names = switchLabels(comp.params)
+  const first = pins[0].x
+  const last = pins[pins.length - 1].x
+  const width = last - first + 3.4
+  const height = 1.5
+  const z = pins[0].z - 2.1
+  const statics: THREE.Object3D[] = []
+  const add = (geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, dz: number) => {
+    const m = new THREE.Mesh(geo, mat)
+    m.position.set(x, y, z + dz)
+    statics.push(m)
+    return m
+  }
+  const mid = (first + last) / 2
+  add(new RoundedBoxGeometry(width, height, 3.2, 3, 0.16), plastic(0x1f2329, 0.55), mid, height / 2, 0)
+  add(new THREE.BoxGeometry(width - 0.4, 0.05, 2.8), metal(0xb9bec5, 0.45), mid, height + 0.01, 0)
+
+  const steel = metal(0xd8dadd, 0.25)
+  const post = cachedGeometry('logic-post', () => new THREE.CylinderGeometry(0.1, 0.1, 0.8, 14).rotateX(Math.PI / 2))
+  const collar = cachedGeometry('logic-collar', () => new THREE.CylinderGeometry(0.26, 0.26, 0.3, 18).rotateX(Math.PI / 2))
+  const nut = cachedGeometry('logic-nut', () => new THREE.CylinderGeometry(0.34, 0.34, 0.14, 6))
+  const lever = cachedGeometry('logic-lever', () => new THREE.CylinderGeometry(0.15, 0.09, 0.95, 14).translate(0, 0.5, 0))
+  const lamp = cachedGeometry('logic-lamp', () => new THREE.SphereGeometry(0.17, 14, 10))
+  const dark = plastic(0x4a1512, 0.4)
+  const lit = cachedMaterial('logic-lamp-on', () =>
+    new THREE.MeshPhysicalMaterial({ color: 0xff3b2a, emissive: 0xff2a18, emissiveIntensity: 1.6, roughness: 0.4 }),
+  )
+  const print = (text: string, x: number, dz: number, w: number) => {
+    const mat = labelMaterial(text, { w: 128, h: 64, fg: '#15171a' })
+    if (!mat) return
+    const m = new THREE.Mesh(cachedGeometry(`logic-label:${w}`, () => new THREE.PlaneGeometry(w, w / 2).rotateX(-Math.PI / 2)), mat)
+    m.position.set(x, height + 0.045, z + dz)
+    group.add(m)
+  }
+
+  const toggles: { lever: THREE.Mesh; lamp: THREE.Mesh }[] = []
+  pins.forEach((p, i) => {
+    add(collar, plastic(i === 0 ? 0x1a1a1d : 0xc02020, 0.32), p.x, TERMINAL_TOP_Y - 0.1, 1.7)
+    add(post, steel, p.x, TERMINAL_TOP_Y - 0.1, 1.85)
+    print(i === 0 ? 'GND' : names[i - 1], p.x, 0.95, 1.7)
+    if (i === 0) return
+    add(nut, steel, p.x, height + 0.09, 0)
+    const l = new THREE.Mesh(lever, steel)
+    l.position.set(p.x, height + 0.1, z)
+    const d = new THREE.Mesh(lamp, dark)
+    d.position.set(p.x, height + 0.06, z - 1.05)
+    group.add(l, d)
+    toggles.push({ lever: l, lamp: d })
+  })
+  for (const m of mergeStatic(statics)) group.add(m)
+
+  const update = (c: ComponentInstance) => {
+    const on = String(paramOf(c.params, entry, 'on') ?? '')
+    toggles.forEach((t, i) => {
+      const high = on.charAt(i) === '1'
+      t.lever.rotation.x = high ? -TOGGLE_TILT : TOGGLE_TILT
+      t.lamp.material = high ? lit : dark
+    })
+  }
+  update(comp)
+  return { object: group, pinWorld: pins.map((p) => new THREE.Vector3(p.x, TERMINAL_TOP_Y, p.z)), update }
 }

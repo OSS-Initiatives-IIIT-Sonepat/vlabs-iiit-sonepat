@@ -41,7 +41,7 @@ import {
   spansBoardRows,
   spansSeam,
 } from './breadboard'
-import { CATALOG, CatalogEntry, ParamDef, REFERENCE_NET } from './catalog'
+import { CATALOG, CatalogEntry, ParamDef, REFERENCE_NET, terminalCount } from './catalog'
 
 export interface ValidationResult {
   ok: boolean
@@ -443,7 +443,7 @@ export function validateLayout(input: unknown): ValidationResult {
         // sit clear of the active rig's board AND of every other instrument
         const slot = offboardSlot++
         if (posOk) {
-          const rect = offboardBodyRect(slot, pos)
+          const rect = offboardBodyRect(slot, pos, terminalCount(raw as unknown as ComponentInstance))
           const ext = boardExtents(config)
           if (rectsOverlap(rect, ext)) {
             errors.push(

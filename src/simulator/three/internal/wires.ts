@@ -41,7 +41,7 @@ import {
   parseHole,
   parseTerminalRef,
 } from '../../model/breadboard'
-import { getEntry, paramOf, type CatalogEntry } from '../../model/catalog'
+import { getEntry, terminalCount, paramOf, type CatalogEntry } from '../../model/catalog'
 import {
   routeAll,
   routeOne,
@@ -269,12 +269,12 @@ export function instrumentsForLayout(layout: CircuitLayout): InstrumentObstacle[
     const entry = getEntry(comp.type)
     if (entry?.placement !== 'offboard') continue
     const mySlot = slot++
-    const rect = offboardBodyRect(mySlot, comp.pos)
+    const rect = offboardBodyRect(mySlot, comp.pos, terminalCount(comp))
     out.push({
       id: comp.id,
       ...rect,
       height: OFFBOARD_BODY_HEIGHT,
-      terminals: entry.pins.map((_pin, i) => {
+      terminals: entry.pins.slice(0, terminalCount(comp)).map((_pin, i) => {
         const p = offboardTerminalPosition(mySlot, i, comp.pos)
         return { x: p.x, z: p.z, exitDir: { x: 0, z: 1 } }
       }),

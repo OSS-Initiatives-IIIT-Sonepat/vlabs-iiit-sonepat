@@ -5,7 +5,7 @@
  * and 'footprint' parts, and the order of `holes[]` for 'leads'/'probe' parts.
  */
 
-import type { StripRow } from './types'
+import type { ComponentInstance, StripRow } from './types'
 import { BJT_MODELS, DIODE_MODELS } from './device-models'
 import { LOGIC_PARTS } from './parts-logic'
 
@@ -101,6 +101,20 @@ export interface CatalogEntry {
 
 /** Net shared by every `reference` part. */
 export const REFERENCE_NET = 'ref:0V'
+
+/** Most switches one `logic_switches` panel can have. */
+export const MAX_LOGIC_SWITCHES = 10
+
+/** The names on a `logic_switches` panel, in terminal order. */
+export function switchLabels(params: ComponentInstance['params']): string[] {
+  return String(params?.labels ?? 'A B').split(/\s+/).filter(Boolean).slice(0, MAX_LOGIC_SWITCHES)
+}
+
+/** How many terminals an off-board unit really has: a switch panel only has its named ones. */
+export function terminalCount(comp: ComponentInstance): number {
+  if (comp.type === 'logic_switches') return switchLabels(comp.params).length + 1
+  return getEntry(comp.type)?.pins.length ?? 0
+}
 
 const E = (e: CatalogEntry) => e
 
@@ -439,6 +453,21 @@ export const CATALOG: Record<string, CatalogEntry> = {
     sim: { kind: 'device', model: 'mains_transformer' },
     visual: { shape: 'mainsxfmr' },
     doc: 'Off-board transformer already plugged into the mains, e.g. 12-0-12. S1 and S2 are opposite in phase about CT. Ground CT for a two-diode full-wave rectifier.',
+  }),
+  logic_switches: E({
+    type: 'logic_switches',
+    label: 'Logic switches',
+    category: 'switch',
+    placement: 'offboard',
+    pins: ['GND', ...Array.from({ length: MAX_LOGIC_SWITCHES }, (_, i) => String(i + 1))],
+    idPrefix: 'IN',
+    params: [
+      { key: 'labels', label: 'Switch names (separated by spaces)', kind: 'text', default: 'A B' },
+      { key: 'on', label: 'Switch states (1=high)', kind: 'text', default: '00', runtime: true },
+    ],
+    sim: { kind: 'device', model: 'logic_switches' },
+    visual: { shape: 'logicswitches' },
+    doc: `Off-board input panel of a digital trainer: one toggle switch per name in \`labels\` (up to ${MAX_LOGIC_SWITCHES}). Terminal "ID:1" is the first switch, "ID:2" the second; each gives 5 V when its digit in \`on\` is 1, else 0 V. Wire "ID:GND" to the ground rail.`,
   }),
   function_generator: E({
     type: 'function_generator',

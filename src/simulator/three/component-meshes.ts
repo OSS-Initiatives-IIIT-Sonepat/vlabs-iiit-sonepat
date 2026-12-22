@@ -37,7 +37,7 @@ import {
   buildResistor,
 } from './meshes/passives'
 import { buildLed, buildTo92 } from './meshes/semis'
-import { buildButton, buildDipSwitch, buildSlideSwitch } from './meshes/switches'
+import { buildButton, buildDipSwitch, buildLogicSwitches, buildSlideSwitch } from './meshes/switches'
 import { buildDip, buildSevenSeg } from './meshes/ics'
 import { buildBattery, buildBuzzer, buildInstrumentBox, buildMainsTransformer, buildProbe } from './meshes/instruments'
 import {
@@ -210,6 +210,9 @@ function dispatch(
         break
       case 'mainsxfmr':
         if (pins.length >= 3) return buildMainsTransformer(comp, entry, pins)
+        break
+      case 'logicswitches':
+        if (pins.length >= 2) return buildLogicSwitches(comp, entry, pins)
         break
       case 'battery':
         if (pins.length >= 2) return buildBattery(comp, entry, pins)

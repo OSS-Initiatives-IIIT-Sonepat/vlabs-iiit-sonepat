@@ -631,7 +631,8 @@ export const OFFBOARD_BODY_HEIGHT = 4
 export function offboardBodyRect(
   slot: number,
   pos?: { x: number; z: number },
+  terminals = 2,
 ): { minX: number; maxX: number; minZ: number; maxZ: number } {
   const a = offboardBodyPosition(slot, pos)
-  return { minX: a.x, maxX: a.x + 6.5, minZ: a.z - 2, maxZ: a.z + 2.5 }
+  return { minX: a.x, maxX: a.x + Math.max(6.5, 1.5 + 2.5 * terminals), minZ: a.z - 2, maxZ: a.z + 2.5 }
 }

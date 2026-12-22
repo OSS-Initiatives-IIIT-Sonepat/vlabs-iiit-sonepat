@@ -39,7 +39,7 @@ import {
   parseTerminalRef,
 } from '../model/breadboard'
 import { occludedHoles } from '../model/occlusion'
-import { getEntry, type CatalogEntry } from '../model/catalog'
+import { getEntry, terminalCount, type CatalogEntry } from '../model/catalog'
 import {
   buildComponentObject,
   disposeComponentObject,
@@ -2109,7 +2109,7 @@ export class BreadboardScene implements IBreadboardScene {
     const posts: THREE.Mesh[] = []
 
     if (entry.placement === 'offboard') {
-      for (let i = 0; i < entry.pins.length; i++) {
+      for (let i = 0; i < terminalCount(comp); i++) {
         const pin = entry.pins[i]
         // explicit bench position (movable instruments) overrides the shelf
         const p = offboardTerminalPosition(slot, i, comp.pos)
@@ -2288,8 +2288,7 @@ export class BreadboardScene implements IBreadboardScene {
     const rec = this.components.get(term.componentId)
     if (!rec || rec.entry.placement !== 'offboard') return null
     const pinIdx = rec.entry.pins.indexOf(term.pin)
-    if (pinIdx < 0) return null
-    return rec.attach[pinIdx].clone()
+    return rec.attach[pinIdx]?.clone() ?? null
   }
 
   // -------------------------------------------------------------- telemetry
@@ -3269,7 +3268,7 @@ export class BreadboardScene implements IBreadboardScene {
     if (!d || d.tint) return
     const rec = this.components.get(d.id)
     if (!rec) return
-    const rect = offboardBodyRect(rec.slot, rec.comp.pos)
+    const rect = offboardBodyRect(rec.slot, rec.comp.pos, terminalCount(rec.comp))
     const mat = new THREE.MeshBasicMaterial({
       color: DRAG_TINT_VALID,
       transparent: true,
@@ -3878,7 +3877,7 @@ export class BreadboardScene implements IBreadboardScene {
     let slot = 0
     for (const comp of layout.components) {
       if (getEntry(comp.type)?.placement !== 'offboard') continue
-      const r = offboardBodyRect(slot++, comp.pos)
+      const r = offboardBodyRect(slot++, comp.pos, terminalCount(comp))
       minX = Math.min(minX, r.minX - 0.8)
       maxX = Math.max(maxX, r.maxX + 0.8)
       minZ = Math.min(minZ, r.minZ - 0.5)
