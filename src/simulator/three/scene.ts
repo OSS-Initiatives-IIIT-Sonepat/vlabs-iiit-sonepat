@@ -55,7 +55,7 @@ import type {
   SceneCallbacks,
   SceneInteractionMode,
   SceneMoveTarget,
-  ViewInsets,
+  HomeView, ViewInsets,
 } from './scene-api'
 import { looksSame } from './internal/telemetry-diff'
 import { installFixedLook, useRealGlass } from './internal/fixed-look'
@@ -149,9 +149,13 @@ const REFRAME_MS = 450
 /** home view direction (unit vector, target → camera): the elevated 3/4 view */
 const HOME_DIR = new THREE.Vector3(-6, 36, 40).normalize()
 /** camera basis for the home direction (used by the fit-to-content math) */
-const HOME_FWD = HOME_DIR.clone().negate()
-const HOME_RIGHT = new THREE.Vector3().crossVectors(HOME_FWD, new THREE.Vector3(0, 1, 0)).normalize()
-const HOME_UP = new THREE.Vector3().crossVectors(HOME_RIGHT, HOME_FWD).normalize()
+function homeBasis(from: { x: number; y: number; z: number }) {
+  const dir = new THREE.Vector3(from.x, from.y, from.z).normalize()
+  const fwd = dir.clone().negate()
+  const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0)).normalize()
+  const up = new THREE.Vector3().crossVectors(right, fwd).normalize()
+  return { dir, fwd, right, up }
+}
 /** y-range of framable content (board slab bottom … tallest part) */
 const HOME_MIN_Y = -1.2
 const HOME_MAX_Y = 3.2
@@ -916,6 +920,9 @@ export class BreadboardScene implements IBreadboardScene {
   private viewOnly = false
   private highlightId: string | null = null
   private homeLayout: CircuitLayout | null = null
+  private home = homeBasis(HOME_DIR)
+  private homeMaxZ = Infinity
+  private homeZoom = 1
   private lastHoverObject: string | null = null
   private insets: ViewInsets = { left: 0, right: 0, top: 0, bottom: 0 }
   private explicitMode: SceneInteractionMode | null = null
@@ -1728,6 +1735,17 @@ export class BreadboardScene implements IBreadboardScene {
 
   setHomeLayout(layout: CircuitLayout | null): void {
     this.homeLayout = layout
+    const m = this.m
+    if (!m) return
+    const wasHome = this.cameraAtHome(m)
+    if (this.computeHomeFraming(m) && wasHome) this.flyCamera(m, m.homePos, m.homeTarget)
+    this.wake()
+  }
+
+  setHomeView(view: HomeView): void {
+    this.home = homeBasis(view.from)
+    this.homeMaxZ = view.maxZ ?? Infinity
+    this.homeZoom = view.zoom ?? 1
     const m = this.m
     if (!m) return
     const wasHome = this.cameraAtHome(m)
@@ -3896,6 +3914,8 @@ export class BreadboardScene implements IBreadboardScene {
   private computeHomeFraming(m: Mounted): boolean {
     this.refitShadows(m, this.homeBounds()) // shadows cover the whole bench
     const b = this.homeBounds(true)
+    b.maxZ = Math.min(b.maxZ, this.homeMaxZ)
+    const { dir, fwd, right, up } = this.home
     const cx = (b.minX + b.maxX) / 2
     const cz = (b.minZ + b.maxZ) / 2
     const { tanV, tanH } = this.lens(m)
@@ -3905,17 +3925,17 @@ export class BreadboardScene implements IBreadboardScene {
         for (const z of [b.minZ, b.maxZ]) {
           const ox = x - cx
           const oz = z - cz
-          const px = ox * HOME_RIGHT.x + y * HOME_RIGHT.y + oz * HOME_RIGHT.z
-          const py = ox * HOME_UP.x + y * HOME_UP.y + oz * HOME_UP.z
-          const pf = ox * HOME_FWD.x + y * HOME_FWD.y + oz * HOME_FWD.z
+          const px = ox * right.x + y * right.y + oz * right.z
+          const py = ox * up.x + y * up.y + oz * up.z
+          const pf = ox * fwd.x + y * fwd.y + oz * fwd.z
           d = Math.max(d, Math.abs(px) / tanH - pf, Math.abs(py) / tanV - pf)
         }
       }
     }
-    d *= HOME_FIT_MARGIN
-    const hx = cx + HOME_DIR.x * d
-    const hy = HOME_DIR.y * d
-    const hz = cz + HOME_DIR.z * d
+    d *= HOME_FIT_MARGIN / this.homeZoom
+    const hx = cx + dir.x * d
+    const hy = dir.y * d
+    const hz = cz + dir.z * d
     const moved =
       Math.abs(hx - m.homePos.x) > 1e-3 ||
       Math.abs(hy - m.homePos.y) > 1e-3 ||

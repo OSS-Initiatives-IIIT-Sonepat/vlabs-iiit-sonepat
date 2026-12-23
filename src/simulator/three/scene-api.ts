@@ -211,6 +211,17 @@ export interface IBreadboardScene {
    * current one, so a circuit that grows step by step never moves the camera.
    */
   setHomeLayout?(layout: CircuitLayout | null): void
+  /** OPTIONAL (additive): look at the bench from another side than the standard 3/4 view. */
+  setHomeView?(view: HomeView): void
+}
+
+export interface HomeView {
+  /** from the bench towards the camera, any length */
+  from: { x: number; y: number; z: number }
+  /** plan depth to keep in the picture; what lies in front of it may run out */
+  maxZ?: number
+  /** above 1 comes closer than the distance that shows everything */
+  zoom?: number
 }
 
 export interface ViewInsets {
