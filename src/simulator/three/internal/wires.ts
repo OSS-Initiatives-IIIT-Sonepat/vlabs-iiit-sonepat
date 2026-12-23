@@ -61,14 +61,14 @@ export const TERMINAL_TOP_Y = 0.7
 
 /** Jumper-wire palette used when a wire has no (valid) explicit color. */
 const PALETTE = [
-  '#d6453a', // red
-  '#2e62d9', // blue
-  '#2fa84f', // green
-  '#e8b73a', // yellow
-  '#8e44ad', // purple
-  '#e07b2f', // orange
+  '#a92a23', // red
+  '#2450a8', // blue
+  '#23793f', // green
+  '#d8a21f', // yellow
+  '#6d3c88', // purple
+  '#c75f1e', // orange
   '#1fb1a9', // teal
-  '#33353a', // black
+  '#212327', // black
   '#9aa0a8', // grey
   '#d44f9e', // pink
 ]
@@ -84,17 +84,17 @@ const HEX_RE = /^#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/
  * kit. Explicit hex strings still pass through untouched.
  */
 const PVC_NAMES: Record<string, string> = {
-  red: '#c23b32',
-  blue: '#2e62d9',
-  green: '#2fa84f',
-  yellow: '#e8b73a',
-  orange: '#e07b2f',
-  purple: '#8e44ad',
-  violet: '#8e44ad',
+  red: '#a92a23',
+  blue: '#2450a8',
+  green: '#23793f',
+  yellow: '#d8a21f',
+  orange: '#c75f1e',
+  purple: '#6d3c88',
+  violet: '#6d3c88',
   teal: '#1fb1a9',
   cyan: '#1fb1a9',
-  black: '#33353a',
-  white: '#e6e3da',
+  black: '#212327',
+  white: '#dbd7ca',
   gray: '#9aa0a8',
   grey: '#9aa0a8',
   brown: '#8a5a33',
@@ -569,6 +569,56 @@ function routedCurve(
   return new THREE.CatmullRomCurve3(pts, false, 'centripetal')
 }
 
+/**
+ * A hand-bent wire: the planned path with a slight waver. It fades out at the
+ * ends, so the wire still meets its holes, and it follows from the endpoints,
+ * so a preview and the committed wire waver alike.
+ */
+class HandBent extends THREE.Curve<THREE.Vector3> {
+  private readonly phase: number
+  private readonly waves: number
+  private readonly size: number
+  constructor(private readonly path: THREE.Curve<THREE.Vector3>) {
+    super()
+    const a = path.getPoint(0)
+    const b = path.getPoint(1)
+    const run = Math.hypot(b.x - a.x, b.z - a.z)
+    this.phase = (a.x * 12.9898 + a.z * 78.233 + b.x * 37.719 + b.z * 4.581) % (Math.PI * 2)
+    this.waves = 1.5 + run / 9
+    this.size = Math.min(WAVER, run * 0.012)
+  }
+  override getPoint(t: number, target = new THREE.Vector3()): THREE.Vector3 {
+    this.path.getPoint(t, target)
+    const s = this.size * Math.sin(Math.PI * t) ** 2
+    const w = t * this.waves * Math.PI * 2 + this.phase
+    target.x += s * Math.sin(w)
+    target.z += s * Math.sin(w * 0.73 + 1.3)
+    target.y += s * 0.6 * Math.sin(w * 1.31 + 2.1)
+    return target
+  }
+}
+/** farthest a wire strays from its planned path (plan units) */
+const WAVER = 0.09
+/** sides of the round tube */
+const TUBE_SIDES = 12
+
+/**
+ * Shade baked into the insulation: the underside and the last bit above the
+ * board get less light than the back of the wire. Without it a wire reads as
+ * one flat stroke of colour.
+ */
+export function shadeWire(geo: THREE.BufferGeometry): void {
+  const pos = geo.getAttribute('position')
+  const nor = geo.getAttribute('normal')
+  const shade = new Float32Array(pos.count * 3)
+  for (let i = 0; i < pos.count; i++) {
+    const up = THREE.MathUtils.smoothstep(nor.getY(i), -0.9, 0.7)
+    const high = THREE.MathUtils.smoothstep(pos.getY(i), 0, 1.5)
+    shade.fill((0.42 + 0.58 * up) * (0.72 + 0.28 * high), i * 3, i * 3 + 3)
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(shade, 3))
+}
+
 function routedTube(
   waypoints: readonly RoutePoint[],
   ya: number,
@@ -577,7 +627,7 @@ function routedTube(
   radius: number,
 ): THREE.TubeGeometry {
   const segments = Math.max(16, Math.min(96, Math.round((run + 6) * 2)))
-  return new THREE.TubeGeometry(routedCurve(waypoints, ya, yb), segments, radius, 8, false)
+  return new THREE.TubeGeometry(new HandBent(routedCurve(waypoints, ya, yb)), segments, radius, TUBE_SIDES, false)
 }
 
 /**
@@ -596,7 +646,7 @@ export function wireGeometry(
     return routedTube(rec.route.waypoints, rec.ya, rec.yb, run, radius)
   }
   const segments = Math.max(12, Math.min(64, Math.round((run + 4) * 1.5)))
-  return new THREE.TubeGeometry(wireCurve(a, b), segments, radius, 8, false)
+  return new THREE.TubeGeometry(new HandBent(wireCurve(a, b)), segments, radius, TUBE_SIDES, false)
 }
 
 // ---------------------------------------------------------------------------
@@ -630,7 +680,7 @@ export function previewWireGeometry(
     }
   }
   const segments = Math.max(12, Math.min(64, Math.round((run + 4) * 1.5)))
-  return new THREE.TubeGeometry(wireCurve(a, b), segments, radius, 8, false)
+  return new THREE.TubeGeometry(new HandBent(wireCurve(a, b)), segments, radius, TUBE_SIDES, false)
 }
 
 /**

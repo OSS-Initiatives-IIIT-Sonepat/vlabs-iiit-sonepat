@@ -33,6 +33,7 @@ export function BenchStill({ circuit }: { circuit: Circuit }) {
     scene.setViewOnly(true);
     scene.setRenderMode("performance");
     scene.setHomeView(VIEW);
+    scene.setPhotoLook(true);
     const host = hostRef.current!;
     scene.mount(host);
     sceneRef.current = scene;

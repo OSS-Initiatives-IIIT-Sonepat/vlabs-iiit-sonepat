@@ -32,6 +32,8 @@ export function applyPhotoLook(
   scene: THREE.Scene,
   key: THREE.DirectionalLight,
   fill: THREE.DirectionalLight,
+  /** without a table, the page itself catches the shadows */
+  shadowOnPage: boolean,
 ): PhotoLook {
   const room = new RoomEnvironment()
   const pmrem = new THREE.PMREMGenerator(renderer)
@@ -50,8 +52,23 @@ export function applyPhotoLook(
   key.shadow.mapSize.set(size, size)
   renderer.toneMappingExposure = PHOTO.exposure
 
+  const page = new THREE.Mesh(
+    new THREE.PlaneGeometry(600, 600),
+    new THREE.ShadowMaterial({ color: 0x2b2620, opacity: 0.22 }),
+  )
+  if (shadowOnPage) {
+    page.rotation.x = -Math.PI / 2
+    page.position.y = -1.2 // under the board's slab
+    page.receiveShadow = true
+    page.raycast = () => {}
+    scene.add(page)
+  }
+
   return {
     dispose() {
+      scene.remove(page)
+      page.geometry.dispose()
+      page.material.dispose()
       scene.environment = null
       light.dispose()
     },

@@ -76,6 +76,7 @@ import {
   routedComponentPose,
   routedComponentSignature,
   routedWireSignature,
+  shadeWire,
   wireColorFor,
   wireGeometry,
 } from './internal/wires'
@@ -164,6 +165,8 @@ const HOME_MAX_Y = 3.2
 const HOME_FIT_MARGIN = 1.05
 const MIN_HOME_DISTANCE = 20
 const WIRE_RADIUS = 0.16
+/** plastic sleeve where a wire plugs onto an instrument's post */
+const BOOT_LEN = 0.75
 const PREVIEW_RADIUS = 0.07
 const SELECT_EMISSIVE = 0x2f6bff
 const SELECT_INTENSITY = 0.55
@@ -1067,7 +1070,7 @@ export class BreadboardScene implements IBreadboardScene {
       this.table = makeTable(renderer.capabilities.getMaxAnisotropy())
       scene.add(this.table.object)
     }
-    if (this.photo) this.photoLook = applyPhotoLook(renderer, scene, keyLight, fillLight)
+    if (this.photo) this.photoLook = applyPhotoLook(renderer, scene, keyLight, fillLight, !this.withTable)
 
     this.holeIndex.rebuild(boardConfig)
     const board = buildBoard(renderer.capabilities.getMaxAnisotropy(), boardConfig)
@@ -2226,10 +2229,9 @@ export class BreadboardScene implements IBreadboardScene {
     // disposes it with the wire — shared cached materials would break both.
     const material = new THREE.MeshPhysicalMaterial({
       color: wireColorFor(wire),
-      roughness: 0.4,
+      vertexColors: true, // shadeWire
+      roughness: 0.46,
       metalness: 0.0,
-      clearcoat: 0.15,
-      clearcoatRoughness: 0.35,
     })
     // PERF (perf/hotspots.md B1): one wire = ONE insulation draw. The two end
     // caps share the tube's material and never move relative to it, so they
@@ -2246,11 +2248,12 @@ export class BreadboardScene implements IBreadboardScene {
       // WIRE_TIP_LEN up and a bare tinned pin runs down into the socket;
       // terminal-post ends keep the classic insulated cap at the post top
       const stripped = p.y === 0
-      const cap = m.capGeo.clone()
-      const s = WIRE_RADIUS * 1.15
-      cap.scale(s, s, s)
-      cap.translate(p.x, stripped ? WIRE_TIP_LEN : p.y, p.z)
-      insulationParts.push(cap)
+      // insulation cut square above a hole; a moulded boot on a post
+      const end = stripped
+        ? new THREE.CylinderGeometry(WIRE_RADIUS, WIRE_RADIUS, 0.04, 12)
+        : new THREE.CylinderGeometry(WIRE_RADIUS * 1.15, WIRE_RADIUS * 1.9, BOOT_LEN, 14)
+      end.translate(p.x, stripped ? WIRE_TIP_LEN : p.y + BOOT_LEN / 2 - 0.05, p.z)
+      insulationParts.push(end)
       if (stripped) {
         const pin = m.tipGeo.clone()
         pin.translate(p.x, (WIRE_TIP_LEN - WIRE_TIP_SINK) / 2, p.z)
@@ -2263,13 +2266,16 @@ export class BreadboardScene implements IBreadboardScene {
     if (mergedTube) {
       for (const g of insulationParts) g.dispose() // copied into the merge
       geo = mergedTube
+      shadeWire(geo)
       const tube = new THREE.Mesh(geo, material)
-      tube.castShadow = true // cast only — wires never receive
+      tube.castShadow = true
+      tube.receiveShadow = true // from the wires that cross above
       group.add(tube)
     } else {
       // defensive fallback (tube/sphere attribute sets always match, so this
       // is unreachable in practice): legacy per-piece meshes, shared cap geo
       geo = tubeGeo
+      material.vertexColors = false
       for (let i = 1; i < insulationParts.length; i++) insulationParts[i].dispose()
       const tube = new THREE.Mesh(tubeGeo, material)
       tube.castShadow = true

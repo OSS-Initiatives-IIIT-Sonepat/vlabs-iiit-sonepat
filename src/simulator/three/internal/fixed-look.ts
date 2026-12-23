@@ -76,7 +76,7 @@ export function setTransmission(m: THREE.MeshPhysicalMaterial, transmission: num
   m.userData.transmission = transmission
   const seeThrough = !glassIsReal
   m.transmission = seeThrough ? 0 : transmission
-  m.opacity = seeThrough ? 1 - 0.35 * transmission : 1
+  m.opacity = seeThrough ? 1 - 0.12 * transmission : 1
   if (m.transparent !== seeThrough) {
     m.transparent = seeThrough
     m.needsUpdate = true
