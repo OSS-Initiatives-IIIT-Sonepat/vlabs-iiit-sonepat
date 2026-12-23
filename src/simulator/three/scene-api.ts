@@ -213,6 +213,10 @@ export interface IBreadboardScene {
   setHomeLayout?(layout: CircuitLayout | null): void
   /** OPTIONAL (additive): look at the bench from another side than the standard 3/4 view. */
   setHomeView?(view: HomeView): void
+  /** OPTIONAL (additive): stand the bench on a wooden table, on plain white. Call before mount. */
+  setTable?(on: boolean): void
+  /** OPTIONAL (additive): light the bench like a product photo. Call before mount. */
+  setPhotoLook?(on: boolean): void
 }
 
 export interface HomeView {

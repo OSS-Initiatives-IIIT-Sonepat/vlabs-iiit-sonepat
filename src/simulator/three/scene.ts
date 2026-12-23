@@ -59,6 +59,8 @@ import type {
 } from './scene-api'
 import { looksSame } from './internal/telemetry-diff'
 import { installFixedLook, useRealGlass } from './internal/fixed-look'
+import { makeTable, type Table } from './internal/table'
+import { PHOTO, applyPhotoLook, type PhotoLook } from './internal/photo-look'
 import { buildBoard, type BoardBuild } from './internal/board'
 import { SpawnFX, type PuffRect } from './internal/spawn-fx'
 import { HoleIndex } from './internal/hole-index'
@@ -607,6 +609,8 @@ function prefersReducedMotion(): boolean {
 
 /** VLabs /labs stage clear color — warm off-white lab backdrop. */
 const STAGE_COLOR = 0xf7f6f3
+/** around the table */
+const TABLE_STAGE_COLOR = 0xffffff
 
 /**
  * Cheap shadow casting for dynamic objects: opaque meshes cast into the ONE
@@ -923,6 +927,10 @@ export class BreadboardScene implements IBreadboardScene {
   private home = homeBasis(HOME_DIR)
   private homeMaxZ = Infinity
   private homeZoom = 1
+  private withTable = false
+  private table: Table | null = null
+  private photo = false
+  private photoLook: PhotoLook | null = null
   private lastHoverObject: string | null = null
   private insets: ViewInsets = { left: 0, right: 0, top: 0, bottom: 0 }
   private explicitMode: SceneInteractionMode | null = null
@@ -982,7 +990,7 @@ export class BreadboardScene implements IBreadboardScene {
     container.appendChild(renderer.domElement)
 
     const scene = new THREE.Scene()
-    scene.background = new THREE.Color(STAGE_COLOR)
+    scene.background = new THREE.Color(this.withTable ? TABLE_STAGE_COLOR : STAGE_COLOR)
 
     installFixedLook()
     useRealGlass(false, scene)
@@ -1055,6 +1063,11 @@ export class BreadboardScene implements IBreadboardScene {
     const fillLight = new THREE.DirectionalLight(FILL_COLOR, FILL_INTENSITY)
     fillLight.position.set(-35, 40, -30)
     scene.add(skyLight, keyLight, keyLight.target, fillLight)
+    if (this.withTable) {
+      this.table = makeTable(renderer.capabilities.getMaxAnisotropy())
+      scene.add(this.table.object)
+    }
+    if (this.photo) this.photoLook = applyPhotoLook(renderer, scene, keyLight, fillLight)
 
     this.holeIndex.rebuild(boardConfig)
     const board = buildBoard(renderer.capabilities.getMaxAnisotropy(), boardConfig)
@@ -1624,6 +1637,10 @@ export class BreadboardScene implements IBreadboardScene {
     m.board.dispose()
 
     m.scene.clear()
+    this.table?.dispose()
+    this.table = null
+    this.photoLook?.dispose()
+    this.photoLook = null
     m.renderer.dispose()
     m.renderer.domElement.remove()
     m.container.style.cursor = ''
@@ -1740,6 +1757,14 @@ export class BreadboardScene implements IBreadboardScene {
     const wasHome = this.cameraAtHome(m)
     if (this.computeHomeFraming(m) && wasHome) this.flyCamera(m, m.homePos, m.homeTarget)
     this.wake()
+  }
+
+  setTable(on: boolean): void {
+    this.withTable = on
+  }
+
+  setPhotoLook(on: boolean): void {
+    this.photo = on
   }
 
   setHomeView(view: HomeView): void {
@@ -2383,8 +2408,8 @@ export class BreadboardScene implements IBreadboardScene {
   private syncLook(m: Mounted): void {
     const fixed = m.scene.environment === null
     m.skyLight.visible = fixed
-    m.keyLight.intensity = fixed ? FIXED_KEY_INTENSITY : KEY_INTENSITY
-    useRealGlass(!fixed, m.scene)
+    m.keyLight.intensity = fixed ? FIXED_KEY_INTENSITY : this.photo ? PHOTO.keyIntensity : KEY_INTENSITY
+    useRealGlass(!fixed && !this.photo, m.scene) // real glass draws the scene twice
   }
 
   // ------------------------------------------------------------------ ghost
@@ -3912,7 +3937,9 @@ export class BreadboardScene implements IBreadboardScene {
    * board, not a landscape-tuned crop. Returns true when home moved.
    */
   private computeHomeFraming(m: Mounted): boolean {
-    this.refitShadows(m, this.homeBounds()) // shadows cover the whole bench
+    const bench = this.homeBounds()
+    this.table?.fit(bench)
+    this.refitShadows(m, bench) // shadows cover the whole bench
     const b = this.homeBounds(true)
     b.maxZ = Math.min(b.maxZ, this.homeMaxZ)
     const { dir, fwd, right, up } = this.home
@@ -3965,7 +3992,8 @@ export class BreadboardScene implements IBreadboardScene {
     // +3 margin: leaning wires/tall parts at the rim still land in the map
     const r = Math.hypot(b.maxX - b.minX, b.maxZ - b.minZ) / 2 + 3
     const d = Math.max(60, r * 1.6)
-    m.keyLight.position.set(cx + KEY_DIR.x * d, KEY_DIR.y * d, cz + KEY_DIR.z * d)
+    const dir = this.photo ? PHOTO.keyDir : KEY_DIR
+    m.keyLight.position.set(cx + dir.x * d, dir.y * d, cz + dir.z * d)
     m.keyLight.target.position.set(cx, 0, cz)
     m.keyLight.target.updateMatrixWorld()
     const cam = m.keyLight.shadow.camera

@@ -195,6 +195,8 @@ export function BenchScene({
     scene.setViewOnly(true);
     scene.setRenderMode("performance");
     scene.setInsets(preview ? NO_INSETS : INSETS);
+    scene.setTable(!preview);
+    scene.setPhotoLook(!preview);
     const host = hostRef.current!;
     scene.mount(host);
     sceneRef.current = scene;
