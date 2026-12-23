@@ -8,13 +8,14 @@ import {
  *
  * Circuit topology:
  *
- *          ┌── RD ──┬──────(A ID)──────┐
+ *          ┌── RD ──┬──────────────────┐
  *          │        D                  │ +
  *   VGS ───┼──── G─┤ M1          (V VDS)  VDD
  *   (V VGS)│        S                  │ −
  *          └────────┴──────── GND ─────┘
  *
- *   ID is read on a series ammeter; VDS and VGS on voltmeters to ground.
+ * ID is read as the voltage across RD (ID = VRD / 100 Ω); VDS and VGS on
+ * voltmeters to ground.
  */
 
 const W = 440;
@@ -57,12 +58,12 @@ const m1 = (highlight?: boolean): SchematicElement => ({
   label: "2N7000",
   highlight,
 });
-const amId = (label: string, highlight?: boolean): SchematicElement => ({
-  type: "ammeter",
+/** The meter across RD: ID = VRD / RD. */
+const vmRd = (label: string, highlight?: boolean): SchematicElement => ({
+  type: "voltmeter",
   id: "DMM_ID",
-  x: 300,
-  y: 40,
-  rotation: 90,
+  x: 285,
+  y: 70,
   label,
   highlight,
 });
@@ -85,7 +86,7 @@ const vmVgs = (label: string, highlight?: boolean): SchematicElement => ({
 const gnd: SchematicElement = { type: "ground", id: "GND", x: 250, y: 250 };
 
 // ── Wires ─────────────────────────────────────────────────────
-// Drain supply: VDD (+) → top rail → RD (meter-less until step 7)
+// Drain supply: VDD (+) → top rail → RD
 const wireTop: SchematicElement = {
   type: "wire",
   id: "w_top",
@@ -95,22 +96,50 @@ const wireTop: SchematicElement = {
     { x: 210, y: 40 },
   ],
 };
-const wireTopVdd: SchematicElement = {
+/** The rail before RD is wired to it. */
+const wireRail: SchematicElement = {
   type: "wire",
-  id: "w_top_vdd",
+  id: "w_rail",
   points: [
     { x: 400, y: 115 },
     { x: 400, y: 40 },
-    { x: 324, y: 40 },
+    { x: 250, y: 40 },
   ],
 };
-const wireTopRd: SchematicElement = {
+const railEnd: SchematicElement = {
+  type: "junction",
+  id: "j_top_end",
+  x: 250,
+  y: 40,
+};
+const wireVrdTop: SchematicElement = {
   type: "wire",
-  id: "w_top_rd",
+  id: "w_vrd_top",
   points: [
-    { x: 276, y: 40 },
-    { x: 210, y: 40 },
+    { x: 285, y: 40 },
+    { x: 285, y: 46 },
   ],
+};
+const wireVrdBot: SchematicElement = {
+  type: "wire",
+  id: "w_vrd_bot",
+  points: [
+    { x: 285, y: 94 },
+    { x: 285, y: 104 },
+    { x: 210, y: 104 },
+  ],
+};
+const juncVrdTop: SchematicElement = {
+  type: "junction",
+  id: "j_vrd_top",
+  x: 285,
+  y: 40,
+};
+const juncVrdBot: SchematicElement = {
+  type: "junction",
+  id: "j_vrd_bot",
+  x: 210,
+  y: 104,
 };
 const wireVddGnd: SchematicElement = {
   type: "wire",
@@ -161,8 +190,8 @@ const wireVdsD: SchematicElement = {
   type: "wire",
   id: "w_vds_d",
   points: [
-    { x: 210, y: 110 },
-    { x: 300, y: 110 },
+    { x: 210, y: 116 },
+    { x: 300, y: 116 },
     { x: 300, y: 151 },
   ],
 };
@@ -208,7 +237,7 @@ const juncDrain: SchematicElement = {
   type: "junction",
   id: "j_drain",
   x: 210,
-  y: 110,
+  y: 116,
 };
 const juncVdsGnd: SchematicElement = {
   type: "junction",
@@ -276,9 +305,12 @@ const measured = (
   } = {},
 ): SchematicElement[] => [
   vdd(vddValue, hl.vdd),
-  wireTopVdd,
-  amId(meters.id, hl.id),
-  wireTopRd,
+  wireTop,
+  vmRd(meters.id, hl.id),
+  wireVrdTop,
+  wireVrdBot,
+  juncVrdTop,
+  juncVrdBot,
   wireVddGnd,
   gnd,
   juncGnd,
@@ -324,28 +356,26 @@ export const step02: SchematicData = {
   height: H,
   elements: [
     vdd("0-15 V", true),
-    { ...wireTop, highlight: true },
-    { type: "junction", id: "j_top_end", x: 210, y: 40 },
+    { ...wireRail, highlight: true },
+    railEnd,
     { ...wireVddGnd, highlight: true },
     gnd,
   ],
 };
 
-/** Step 3: Add drain resistor RD and MOSFET */
+/** Step 3: Drain resistor and MOSFET share the drain column; no jumpers yet */
 export const step03: SchematicData = {
   width: W,
   height: H,
   elements: [
     vdd("0-15 V"),
-    wireTop,
+    wireRail,
+    railEnd,
     wireVddGnd,
     gnd,
-    juncGnd,
-    // NEW
     rd(true),
     { ...wireRdDrain, highlight: true },
     m1(true),
-    { ...wireSrcGnd, highlight: true },
   ],
 };
 
@@ -354,9 +384,27 @@ export const step04: SchematicData = {
   width: W,
   height: H,
   elements: [
-    ...drainLoop("0-15 V"),
-    // NEW
-    ...gateLoop("0-5 V", true),
+    vdd("0-15 V"),
+    wireRail,
+    railEnd,
+    wireVddGnd,
+    gnd,
+    juncGnd,
+    rd(),
+    wireRdDrain,
+    m1(),
+    vgs("0-5 V", true),
+    { ...wireVgsGate, highlight: true },
+    {
+      type: "wire",
+      id: "w_vgs_gnd",
+      points: [
+        { x: 60, y: 210 },
+        { x: 60, y: 250 },
+        { x: 250, y: 250 },
+      ],
+      highlight: true,
+    },
   ],
 };
 
@@ -390,7 +438,7 @@ export const step07: SchematicData = {
     ...measured(
       "0-15 V",
       "0-5 V",
-      { id: "ID", vds: "VDS", vgs: "VGS" },
+      { id: "VRD", vds: "VDS", vgs: "VGS" },
       { id: true, vds: true, vgsMeter: true },
     ),
   ],
@@ -404,7 +452,7 @@ export const step08: SchematicData = {
     ...measured(
       "10 V",
       "0 V",
-      { id: "ID ≈ 0", vds: "VDS ≈ VDD", vgs: "VGS = 0" },
+      { id: "VRD ≈ 0", vds: "VDS ≈ VDD", vgs: "VGS = 0" },
       { vgs: true },
     ),
     caption("lbl_cutoff", "Cut-off: VGS < Vth → ID ≈ 0"),
@@ -419,7 +467,7 @@ export const step09: SchematicData = {
     ...measured(
       "sweep",
       "3,4,5 V",
-      { id: "ID", vds: "VDS", vgs: "VGS" },
+      { id: "VRD", vds: "VDS", vgs: "VGS" },
       { vdd: true, id: true, vds: true },
     ),
     caption("lbl_drain_char", "Drain: ID vs VDS at const VGS"),
@@ -434,7 +482,7 @@ export const step10: SchematicData = {
     ...measured(
       "10 V",
       "sweep",
-      { id: "ID", vds: "VDS", vgs: "VGS" },
+      { id: "VRD", vds: "VDS", vgs: "VGS" },
       { vgs: true, id: true, vgsMeter: true },
     ),
     caption("lbl_transfer", "Transfer: ID vs VGS → find Vth, gm"),

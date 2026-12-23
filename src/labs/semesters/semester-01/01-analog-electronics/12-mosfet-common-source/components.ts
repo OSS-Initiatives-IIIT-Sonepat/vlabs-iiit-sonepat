@@ -3,13 +3,13 @@ import { type ComponentInstance } from "@/labs/types";
 /**
  * MOSFET common source amplifier (2N7000).
  *
- * 2N7000 flat face front, legs S-G-D at cols 10-11-12 (row c).
- *   R_G  (100 kΩ) cols 8-11 : col 8 ← V_GG (+), other end on the gate
- *   R_D  (1 kΩ)   cols 9-12 : col 9 ← V_DD through the I_D ammeter, other end on the drain
- *   C_out (1 µF)  cols 12-13: + on the drain, − on the output column 13
- *   R_L  (10 kΩ)  cols 13-16: output → col 16 → GND
- *   C_in (1 µF)   cols 5-6  : + jumpered to the gate, − to the function generator
- *   source col 10 → GND
+ * 2N7000 flat face front, legs S-G-D at cols 26-27-28 (row c).
+ *   R_G  (100 kΩ) cols 24-27 : col 24 ← V_GG (+), other end on the gate
+ *   R_D  (1 kΩ)   cols 25-28 : col 25 ← V_DD through the I_D ammeter, other end on the drain
+ *   C_out (1 µF)  cols 28-29: + on the drain, − on the output column 29
+ *   R_L  (10 kΩ)  cols 29-32: output → col 32 → GND
+ *   C_in (1 µF)   cols 21-22  : + jumpered to the gate, − to the function generator
+ *   source col 26 → GND
  * Both supplies return to the top GND rail.
  */
 export const components: ComponentInstance[] = [
@@ -32,17 +32,17 @@ export const components: ComponentInstance[] = [
     label: "V_GG",
     mountedAt: { board: "bb", col: 1, row: "b" },
     terminals: [
-      { board: "bb", col: 8, row: "b" },
+      { board: "bb", col: 24, row: "b" },
       { board: "bb", rail: "gnd_top", col: 4 },
     ],
   },
   {
     id: "am_d",
     type: "ammeter",
-    mountedAt: { board: "bb", col: 30, row: "a" },
+    mountedAt: { board: "bb", col: 46, row: "a" },
     probes: [
-      { board: "bb", rail: "vcc_top", col: 9 },
-      { board: "bb", col: 9, row: "a" },
+      { board: "bb", rail: "vcc_top", col: 25 },
+      { board: "bb", col: 25, row: "a" },
     ],
   },
   {
@@ -50,8 +50,8 @@ export const components: ComponentInstance[] = [
     type: "voltmeter",
     mountedAt: { board: "bb", col: 1, row: "e" },
     probes: [
-      { board: "bb", col: 11, row: "d" },
-      { board: "bb", col: 10, row: "d" },
+      { board: "bb", col: 27, row: "d" },
+      { board: "bb", col: 26, row: "d" },
     ],
   },
   {
@@ -59,8 +59,8 @@ export const components: ComponentInstance[] = [
     type: "voltmeter",
     mountedAt: { board: "bb", col: 1, row: "h" },
     probes: [
-      { board: "bb", col: 12, row: "e" },
-      { board: "bb", col: 10, row: "e" },
+      { board: "bb", col: 28, row: "e" },
+      { board: "bb", col: 26, row: "e" },
     ],
   },
   {
@@ -68,53 +68,53 @@ export const components: ComponentInstance[] = [
     type: "function-generator",
     mountedAt: { board: "bb", col: 1, row: "g" },
     probes: [
-      { board: "bb", col: 6, row: "a" },
-      { board: "bb", rail: "gnd_top", col: 6 },
+      { board: "bb", col: 22, row: "a" },
+      { board: "bb", rail: "gnd_top", col: 22 },
     ],
   },
   {
     id: "cro",
     type: "oscilloscope",
-    mountedAt: { board: "bb", col: 20, row: "e" },
+    mountedAt: { board: "bb", col: 36, row: "e" },
     probes: [
-      { board: "bb", col: 13, row: "b" },
-      { board: "bb", rail: "gnd_top", col: 14 },
+      { board: "bb", col: 29, row: "b" },
+      { board: "bb", rail: "gnd_top", col: 30 },
     ],
   },
 
   // --- Active device ---
-  { id: "m1", type: "n-mosfet", mountedAt: { board: "bb", col: 11, row: "c" } },
+  { id: "m1", type: "n-mosfet", mountedAt: { board: "bb", col: 27, row: "c" } },
 
   // --- Passives ---
   {
     id: "r_g",
     type: "resistor",
     ohms: 100000,
-    mountedAt: { board: "bb", col: 8, row: "a" },
+    mountedAt: { board: "bb", col: 24, row: "a" },
   },
   {
     id: "r_d",
     type: "resistor",
     ohms: 1000,
-    mountedAt: { board: "bb", col: 9, row: "b" },
+    mountedAt: { board: "bb", col: 25, row: "b" },
   },
   {
     id: "r_l",
     type: "resistor",
     ohms: 10000,
-    mountedAt: { board: "bb", col: 13, row: "a" },
+    mountedAt: { board: "bb", col: 29, row: "a" },
   },
   {
     id: "c_in",
     type: "capacitor",
     capacitance: 1,
-    mountedAt: { board: "bb", col: 5, row: "c" },
+    mountedAt: { board: "bb", col: 21, row: "c" },
   },
   {
     id: "c_out",
     type: "capacitor",
     capacitance: 1,
-    mountedAt: { board: "bb", col: 12, row: "d" },
+    mountedAt: { board: "bb", col: 28, row: "d" },
   },
 
   // --- Wires ---
@@ -123,7 +123,7 @@ export const components: ComponentInstance[] = [
     type: "wire",
     color: "black",
     from: { ic: "m1", pin: "S" },
-    to: { board: "bb", rail: "gnd_top", col: 10 },
+    to: { board: "bb", rail: "gnd_top", col: 26 },
   },
   {
     id: "w_cin_gate",
@@ -137,6 +137,6 @@ export const components: ComponentInstance[] = [
     type: "wire",
     color: "black",
     from: { component: "r_l", end: "p2" },
-    to: { board: "bb", rail: "gnd_top", col: 16 },
+    to: { board: "bb", rail: "gnd_top", col: 32 },
   },
 ];

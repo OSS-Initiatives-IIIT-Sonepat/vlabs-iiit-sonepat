@@ -7,6 +7,7 @@ import { apparatus } from "./03-apparatus";
 import { procedureSteps } from "./04-procedure";
 import { observations } from "./05-observations";
 import { conclusion } from "./06-conclusion";
+import bench from "./bench.json";
 import { components } from "./components";
 
 export const centerTappedFullWaveExperiment: ExperimentDefinition = {
@@ -16,6 +17,7 @@ export const centerTappedFullWaveExperiment: ExperimentDefinition = {
     "A 12-0-12 V secondary, two 1N4007 diodes and a 1 kΩ load. " +
     "Vdc is measured with and without a 100 µF filter.",
   components,
+  bench,
   sections: [aim, theory, apparatus, observations, conclusion],
   procedureSteps,
 };

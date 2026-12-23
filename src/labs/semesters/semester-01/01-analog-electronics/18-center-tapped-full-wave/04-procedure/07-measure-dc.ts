@@ -3,7 +3,7 @@ import { step07 as schematic } from "@/labs/schematics/semester-01/01-analog-ele
 
 export const step: SceneProcedureStep = {
   label: "Measure the DC output.",
-  body: "Clip the voltmeter from column 22 to ground. With $V_m = 16.97\\,\\mathrm{V}$ and one diode drop, $V_{dc} = 2(V_m - 0.7)/\\pi = 10.36\\,\\mathrm{V}$.",
+  body: "Clip the voltmeter from column 16 to ground. With $V_m = 16.97\\,\\mathrm{V}$ and one diode drop, $V_{dc} = 2(V_m - 0.7)/\\pi = 10.36\\,\\mathrm{V}$. The meter reads a little less, about $10.2\\,\\mathrm{V}$, because each diode only starts to conduct once its half-winding has passed $0.7\\,\\mathrm{V}$.",
   show: [
     "bb",
     "t1",
@@ -12,13 +12,11 @@ export const step: SceneProcedureStep = {
     "w_ct",
     "d1",
     "d2",
-    "w_d1_pos",
-    "w_d2_pos",
+    "w_pos",
     "r_load",
     "w_rl_gnd",
     "vm",
   ],
   highlight: "vm",
-  readings: { vm: "10.36 V" },
   schematic,
 };

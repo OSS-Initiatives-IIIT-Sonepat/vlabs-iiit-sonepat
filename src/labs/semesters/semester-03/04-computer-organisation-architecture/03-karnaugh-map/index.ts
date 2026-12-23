@@ -4,6 +4,7 @@ import { type ExperimentDefinition } from "@/labs/experiments/types";
 import { aim } from "./01-aim";
 import { theory } from "./02-theory";
 import { apparatus } from "./03-apparatus";
+import bench from "./bench.json";
 import { components } from "./components";
 import { procedureSteps } from "./04-procedure";
 import { observations } from "./05-observations";
@@ -15,6 +16,7 @@ export const karnaughMapExperiment: ExperimentDefinition = {
   description:
     "Plot a 4-variable function, group the 1s, and read F = B'C' + CD' + A'BD.",
   components,
+  bench,
   sections: [aim, theory, apparatus, observations, conclusion],
   procedureSteps,
 };

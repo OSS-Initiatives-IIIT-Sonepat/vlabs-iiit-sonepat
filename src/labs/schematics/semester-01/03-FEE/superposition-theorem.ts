@@ -74,8 +74,18 @@ const r3 = (highlight?: boolean): SchematicElement => ({
   highlight,
 });
 const gnd: SchematicElement = { type: "ground", id: "GND", x: 200, y: 240 };
-const jNode: SchematicElement = { type: "junction", id: "j_node", x: 200, y: 70 };
-const jGnd: SchematicElement = { type: "junction", id: "j_gnd", x: 200, y: 240 };
+const jNode: SchematicElement = {
+  type: "junction",
+  id: "j_node",
+  x: 200,
+  y: 70,
+};
+const jGnd: SchematicElement = {
+  type: "junction",
+  id: "j_gnd",
+  x: 200,
+  y: 240,
+};
 
 const wires: SchematicElement[] = [
   {
@@ -165,14 +175,31 @@ function fig(
   };
 }
 
-const upToR3: SchematicElement[] = [
-  ...wires,
+const upToR3: SchematicElement[] = [...wires, gnd, jGnd, jNode, r1, r2, r3()];
+
+/** A line through these points, as [x, y] pairs. */
+const line = (id: string, ...points: [number, number][]): SchematicElement => ({
+  type: "wire",
+  id,
+  points: points.map(([x, y]) => ({ x, y })),
+});
+
+/** The network with the ammeter in the load branch and the voltmeter on node N. */
+const measured: SchematicElement[] = [
+  ...wires.filter((w) => w.id !== "w_node" && w.id !== "w_r3_gnd"),
   gnd,
   jGnd,
   jNode,
   r1,
   r2,
-  r3(),
+  line("w_node_am3", [200, 70], [200, 88]),
+  { type: "ammeter", id: "AM", x: 200, y: 112, label: "I", highlight: true },
+  line("w_am3_r3", [200, 136], [200, 142]),
+  { ...r3(), x: 200, y: 172 } as SchematicElement,
+  line("w_r3_gnd", [200, 202], [200, 240]),
+  line("w_vm_top", [200, 82], [290, 82], [290, 131]),
+  { type: "voltmeter", id: "VM", x: 290, y: 155, label: "" },
+  line("w_vm_bot", [290, 179], [290, 240]),
 ];
 
 export const step01: SchematicData = {
@@ -207,21 +234,28 @@ export const step05: SchematicData = fig({}, [
   r2,
   wires[4],
 ]);
-export const step06: SchematicData = fig({}, [...upToR3.slice(0, -1), r3(true)]);
-export const step07: SchematicData = fig({}, upToR3, "Both on: I = 2.02 mA, V = 6.67 V");
+export const step06: SchematicData = fig({}, [
+  ...upToR3.slice(0, -1),
+  r3(true),
+]);
+export const step07: SchematicData = fig(
+  {},
+  measured,
+  "Both on: I = 2.02 mA, V = 6.67 V",
+);
 export const step08: SchematicData = fig(
   { v2: false },
-  upToR3,
+  measured,
   "V₁ alone: I = 1.55 mA, V = 5.12 V",
 );
 export const step09: SchematicData = fig(
   { v1: false },
-  upToR3,
+  measured,
   "V₂ alone: I = 0.47 mA, V = 1.55 V",
 );
 export const step10: SchematicData = fig(
   {},
-  upToR3,
+  measured,
   "1.55 + 0.47 = 2.02 mA    5.12 + 1.55 = 6.67 V",
 );
 

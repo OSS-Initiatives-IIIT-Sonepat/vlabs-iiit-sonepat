@@ -14,6 +14,7 @@
     "format": "prettier --write .",
     "test:coverage": "vitest run --coverage",
     "new-lab": "node scripts/new-lab.mjs",
+    "sync:simulator": "node scripts/sync-simulator.mjs",
     "search:index": "tsx scripts/build-search-index.ts",
     "predev": "npm run search:index",
     "prebuild": "npm run search:index"

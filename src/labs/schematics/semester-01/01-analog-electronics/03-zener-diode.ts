@@ -315,7 +315,6 @@ export const step08: SchematicData = {
     { type: "ammeter", id: "AMM", ...AMM, rotation: 90, label: "mA" },
     wireAmmR1,
     { type: "resistor", id: "R1", ...R1, label: "R₁", value: "470 Ω" },
-    wireR1Zd,
     // NEW — reversed: rotation 180 flips anode/cathode
     {
       type: "zener",

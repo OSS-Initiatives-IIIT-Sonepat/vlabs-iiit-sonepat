@@ -1,8 +1,10 @@
 import { type SceneProcedureStep } from "@/labs/experiments/types";
 
+import { stages } from "../components";
+
 export const step: SceneProcedureStep = {
   label: "Wire the NOT gate for select complement",
-  body: "Wire NOT gate (74HC04, pin 1→2): connect the select input S to pin 1. The complement S' appears on pin 2. This single NOT gate is the only active logic element solely dedicated to the control path. Verify that S' correctly toggles opposite to S by probing with a multimeter at this stage — when S = HIGH (+5 V), pin 2 should read LOW (≈0 V).",
-  show: ["bb", "not1"],
+  body: "Insert the 74HC04 and power it: pin 14 → +5 V, pin 7 → GND. Connect the select input S to pin 1. The complement S' appears on pin 2: it is LOW when S is HIGH and HIGH when S is LOW.",
+  show: stages[1],
   highlight: "not1",
 };

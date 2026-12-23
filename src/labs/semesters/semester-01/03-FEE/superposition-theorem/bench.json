@@ -1,0 +1,40 @@
+{
+  "symbols": {
+    "V1": "psu1",
+    "V2": "psu2",
+    "AM": "am3",
+    "VM": "vm3"
+  },
+  "steps": [
+    {},
+    {
+      "set": {
+        "psu1": {
+          "voltage": 9
+        }
+      }
+    },
+    {
+      "set": {
+        "psu2": {
+          "voltage": 6
+        }
+      }
+    },
+    {},
+    {},
+    {},
+    {
+      "read": true
+    },
+    {
+      "read": true
+    },
+    {
+      "read": true
+    },
+    {
+      "read": true
+    }
+  ]
+}

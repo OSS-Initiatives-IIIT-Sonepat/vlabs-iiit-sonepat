@@ -4,12 +4,10 @@ import dynamic from "next/dynamic";
 import { useState } from "react";
 
 import { ALL_CIRCUITS } from "@/labs/circuits/index";
-import { resolveFinalCircuitStepIndex } from "@/labs/resolve-circuit-step-index";
 import { type Circuit } from "@/labs/types";
 
 // Hero sidebar — curated intro set only (order is authored).
 const HERO_PREVIEW_CIRCUIT_IDS = [
-  "half-adder",
   "full-adder",
   "half-subtractor",
   "full-subtractor",
@@ -26,8 +24,8 @@ const HERO_PREVIEW_CIRCUITS = HERO_PREVIEW_CIRCUIT_IDS.flatMap((id) => {
   return circuit ? [circuit] : [];
 });
 
-const LabSceneCanvas = dynamic(
-  () => import("@/labs/LabScene").then((m) => m.LabSceneCanvas),
+const BenchStill = dynamic(
+  () => import("@/labs/bench/BenchStill").then((m) => m.BenchStill),
   { ssr: false },
 );
 
@@ -39,7 +37,7 @@ function BreadboardThumb({ id }: { id: string }) {
     <span className="block h-[48px] w-full overflow-hidden rounded-[3px] bg-[#eceae6]">
       <img
         alt=""
-        className="h-full w-full origin-center scale-150 object-cover"
+        className="h-full w-full object-cover"
         src={`/hero-thumbs/${id}.jpg`}
       />
     </span>
@@ -49,8 +47,9 @@ function BreadboardThumb({ id }: { id: string }) {
 function gatesSummary(circuit: Circuit): string {
   const counts: Record<string, number> = {};
   for (const c of circuit.components) {
-    if (c.type.endsWith("-gate")) {
-      const label = c.type.replace("-gate", "").toUpperCase();
+    const gate = /^([a-z]+)-(gate|hex|quad)$/.exec(c.type);
+    if (gate) {
+      const label = gate[1].toUpperCase();
       counts[label] = (counts[label] ?? 0) + 1;
     }
   }
@@ -66,7 +65,6 @@ export function HeroPreview() {
   const active =
     HERO_PREVIEW_CIRCUITS.find((circuit) => circuit.id === activeId) ??
     HERO_PREVIEW_CIRCUITS[0];
-  const finalStepIndex = resolveFinalCircuitStepIndex(active);
 
   return (
     <div className="grid h-[420px] w-full grid-cols-[116px_1px_1fr] overflow-hidden rounded-[20px] border-[1.5px] border-[#e8e4e0] bg-white shadow-[0_40px_100px_rgba(0,0,0,0.12),inset_0_0_0_1px_rgba(0,0,0,0.04)]">
@@ -105,17 +103,13 @@ export function HeroPreview() {
 
       <div className="relative flex min-h-0 min-w-0 flex-col overflow-hidden bg-[#f7f6f3]">
         <div className="min-h-0 flex-1">
-          <LabSceneCanvas
-            activeStepIndex={finalStepIndex}
-            circuit={active}
-            showControlsHint={false}
-          />
+          <BenchStill circuit={active} />
         </div>
-        <div className="pointer-events-none absolute bottom-0 left-0 right-0 bg-[linear-gradient(to_top,rgba(247,246,243,0.95),transparent)] px-5 py-3.5">
-          <p className="m-0 font-[-apple-system,BlinkMacSystemFont,sans-serif] text-[10px] font-semibold uppercase tracking-[0.10em] text-[#6a6460]">
+        <div className="pointer-events-none absolute bottom-3 left-3 rounded-[10px] bg-white/95 px-3.5 py-2.5 shadow-[0_2px_12px_rgba(0,0,0,0.10)]">
+          <p className="m-0 font-[-apple-system,BlinkMacSystemFont,sans-serif] text-[10px] font-semibold uppercase tracking-[0.10em] text-[#1a1816]">
             {active.title}
           </p>
-          <p className="mb-0 mt-[3px] font-[-apple-system,BlinkMacSystemFont,sans-serif] text-[10px] text-[#b0aaa4]">
+          <p className="mb-0 mt-[3px] font-[-apple-system,BlinkMacSystemFont,sans-serif] text-[10px] text-[#6a6460] empty:hidden">
             {gatesSummary(active)}
           </p>
         </div>

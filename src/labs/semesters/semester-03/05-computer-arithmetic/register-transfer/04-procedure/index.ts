@@ -54,12 +54,12 @@ const copy = [
   ],
   [
     "Draw the hardware",
-    "The control circuit sends P to the load input of R2. P is now 1, and the clock from the signal generator is still low, so Load stays off.",
+    "The control circuit sends P to the load input of R2. P is now 1, and the clock switch is still low, so Load stays off.",
     "w_p_gate",
   ],
   [
     "Mark the clock edge",
-    "Load stays 1 across one rising clock. The generator steps to that edge, Load lights, and R2's lamps copy 1 1 0 1.",
+    "Load stays 1 across one rising clock. Move the clock switch to 1: Load lights, and R2's lamps copy 1 1 0 1.",
     "led_loadled",
   ],
 ] as const;

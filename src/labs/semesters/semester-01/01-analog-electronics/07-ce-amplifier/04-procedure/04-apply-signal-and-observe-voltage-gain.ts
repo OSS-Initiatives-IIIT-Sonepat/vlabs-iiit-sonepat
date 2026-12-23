@@ -26,5 +26,4 @@ export const step: SceneProcedureStep = {
     "fg1",
     "cro",
   ],
-  readings: { psu: "12.00 V", fg1: "1.000 kHz sine" },
 };

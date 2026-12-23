@@ -83,7 +83,7 @@ const wSpan = wire("w_span", [
 const wBb = wire("w_bb", [
   [50, 120],
   [50, 100],
-  [110, 100],
+  [80, 100],
 ]);
 const wBbGnd = wire("w_bb_gnd", [
   [50, 180],
@@ -164,7 +164,7 @@ const base = (v: string, meters: boolean): SchematicElement[] => {
       junction("j_be", 224, 250),
     );
   } else {
-    els.push(wBb, junction("j_gnd", 140, 250));
+    els.push(wBb, junction("t_bb", 80, 100), junction("j_gnd", 140, 250));
   }
   return els;
 };
@@ -250,9 +250,9 @@ export const step04 = sheet(
   "VBB returns to the emitter",
 );
 export const step05 = sheet(
-  "Input point, IB = 40 µA",
+  "Input point, IB ≈ 41 µA",
   base("4.69 V", true),
-  "VBE = 0.69 V",
+  "VBE ≈ 0.61 V while the collector is open",
 );
 export const step06 = sheet(
   "Collector supply and IC",
@@ -281,8 +281,8 @@ export const step10 = sheet(
 );
 export const step11 = sheet(
   "Input curve at VCE = 0",
-  [...base("4.71 V", true), ...shorted()],
-  "VBE = 0.71 V at the same IB",
+  [...base("4.60 V", true), ...shorted()],
+  "VBE = 0.60 V at the same IB",
 );
 export const step12 = sheet(
   "β, ri and ro",

@@ -11,10 +11,10 @@ import { type ComponentInstance } from "@/labs/types";
  *   R_C1 cols 3-6  (VCC through the I_C ammeter at col 3)
  *   emitter col 8 → GND jumper
  *
- * Phase B, q_b legs C-B-E at cols 19-20-21:
- *   R1   cols 17-20 (VCC jumper at col 17)   R2 cols 20-23 (GND jumper)
- *   R_C2 cols 16-19 (VCC through the I_C ammeter at col 16)
- *   R_E  cols 21-24 (GND jumper)
+ * Phase B, q_b legs C-B-E at cols 31-32-33:
+ *   R1   cols 29-32 (VCC jumper at col 29)   R2 cols 32-35 (GND jumper)
+ *   R_C2 cols 28-31 (VCC through the I_C ammeter at col 28)
+ *   R_E  cols 33-36 (GND jumper)
  */
 export const components: ComponentInstance[] = [
   { id: "bb", type: "breadboard" },
@@ -80,36 +80,36 @@ export const components: ComponentInstance[] = [
   },
 
   // ── Phase B: voltage-divider bias ─────────────────────────────
-  { id: "q_b", type: "npn-bjt", mountedAt: { board: "bb", col: 20, row: "e" } },
+  { id: "q_b", type: "npn-bjt", mountedAt: { board: "bb", col: 32, row: "e" } },
   {
     id: "r1",
     type: "resistor",
     ohms: 100000,
-    mountedAt: { board: "bb", col: 17, row: "a" },
+    mountedAt: { board: "bb", col: 29, row: "a" },
   },
   {
     id: "r2",
     type: "resistor",
     ohms: 10000,
-    mountedAt: { board: "bb", col: 20, row: "c" },
+    mountedAt: { board: "bb", col: 32, row: "c" },
   },
   {
     id: "r_c2",
     type: "resistor",
     ohms: 4700,
-    mountedAt: { board: "bb", col: 16, row: "b" },
+    mountedAt: { board: "bb", col: 28, row: "b" },
   },
   {
     id: "r_e",
     type: "resistor",
     ohms: 1000,
-    mountedAt: { board: "bb", col: 21, row: "a" },
+    mountedAt: { board: "bb", col: 33, row: "a" },
   },
   {
     id: "w_vcc_r1",
     type: "wire",
     color: "red",
-    from: { board: "bb", rail: "vcc_top", col: 17 },
+    from: { board: "bb", rail: "vcc_top", col: 29 },
     to: { component: "r1", end: "p1" },
   },
   {
@@ -117,14 +117,14 @@ export const components: ComponentInstance[] = [
     type: "wire",
     color: "black",
     from: { component: "r2", end: "p2" },
-    to: { board: "bb", rail: "gnd_top", col: 23 },
+    to: { board: "bb", rail: "gnd_top", col: 35 },
   },
   {
     id: "w_re_gnd",
     type: "wire",
     color: "black",
     from: { component: "r_e", end: "p2" },
-    to: { board: "bb", rail: "gnd_top", col: 24 },
+    to: { board: "bb", rail: "gnd_top", col: 36 },
   },
   {
     id: "dmm_b",
@@ -132,8 +132,8 @@ export const components: ComponentInstance[] = [
     label: "I_C (B)",
     mountedAt: { board: "bb", col: 1, row: "d" },
     probes: [
-      { board: "bb", rail: "vcc_top", col: 16 },
-      { board: "bb", col: 16, row: "a" },
+      { board: "bb", rail: "vcc_top", col: 28 },
+      { board: "bb", col: 28, row: "a" },
     ],
   },
   {
@@ -142,8 +142,8 @@ export const components: ComponentInstance[] = [
     label: "V_CE (B)",
     mountedAt: { board: "bb", col: 1, row: "e" },
     probes: [
-      { board: "bb", col: 19, row: "a" },
-      { board: "bb", col: 21, row: "c" },
+      { board: "bb", col: 31, row: "a" },
+      { board: "bb", col: 33, row: "c" },
     ],
   },
 ];

@@ -18,13 +18,5 @@ export const step: SceneProcedureStep = {
     "vm_ce",
   ],
   highlight: "am_ic",
-  readings: {
-    psu_b: "6.70 V",
-    am_ib: "60 µA",
-    vm_be: "0.70 V",
-    psu_c: "5.00 V",
-    am_ic: "6.15 mA",
-    vm_ce: "5.00 V",
-  },
   schematic,
 };

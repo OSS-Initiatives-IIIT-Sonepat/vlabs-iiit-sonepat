@@ -255,7 +255,17 @@ describe("4-bit Ripple Carry Adder — representative test vectors", () => {
     B1: 0 | 1,
     B0: 0 | 1,
   ) =>
-    simulate(FullAdderRippleCircuit, { A0, B0, A1, B1, A2, B2, A3, B3 }).ledOn;
+    simulate(FullAdderRippleCircuit, {
+      A0,
+      B0,
+      A1,
+      B1,
+      A2,
+      B2,
+      A3,
+      B3,
+      Cin: 0,
+    }).ledOn;
 
   it("0000+0000 = 00000", () => {
     const l = run(0, 0, 0, 0, 0, 0, 0, 0);

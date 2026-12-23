@@ -1,39 +1,11 @@
 import { type SceneProcedureStep } from "@/labs/experiments/types";
 
+import { stages } from "../components";
+
 export const step: SceneProcedureStep = {
   label: "Test: A=1, B=0 → GT=1.",
   body: "Set A=1, B=0. XNOR(1,0)=0 → yellow OFF. AND1(1, NOT0=1)=1 → red LED ON. AND2(NOT1=0, 0)=0 → green OFF. A > B.",
-  show: [
-    "bb",
-    "xnor1",
-    "not1",
-    "and1",
-    "not2",
-    "and2",
-    "w_a_xnor",
-    "w_a_and1",
-    "w_a_not2",
-    "w_b_xnor",
-    "w_b_not1",
-    "w_b_and2",
-    "w_notb_and1",
-    "w_nota_and2",
-    "r_eq",
-    "r_gt",
-    "r_lt",
-    "led_eq",
-    "led_gt",
-    "led_lt",
-    "w_xnor_req",
-    "w_req_led",
-    "w_eq_gnd",
-    "w_and1_rgt",
-    "w_rgt_led",
-    "w_gt_gnd",
-    "w_and2_rlt",
-    "w_rlt_led",
-    "w_lt_gnd",
-  ],
+  show: stages[6],
   highlight: "led_gt",
   activeInputs: {
     A: 1,

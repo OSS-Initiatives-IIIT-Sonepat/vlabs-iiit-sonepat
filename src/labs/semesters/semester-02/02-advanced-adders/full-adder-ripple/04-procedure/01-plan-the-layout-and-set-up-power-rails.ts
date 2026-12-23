@@ -1,7 +1,9 @@
 import { type SceneProcedureStep } from "@/labs/experiments/types";
 
+import { stages } from "../components";
+
 export const step: SceneProcedureStep = {
   label: "Plan the layout and set up power rails",
-  body: "Use two breadboards side by side to accommodate all five ICs and the wiring. Assign one breadboard to the lower two Full Adder stages (FA0, FA1) and the other to FA2, FA3, and the output LEDs. Connect the 5 V supply to the power rails of both breadboards and link the ground rails together with a jumper. Place bypass capacitors (100 nF) on each IC. Set up eight input switches for A[3:0] and B[3:0] on the first breadboard.",
-  show: ["bb"],
+  body: "Five ICs hold all four full adders: two 74HC86 (XOR), two 74HC08 (AND) and one 74HC32 (OR). Bit 0 uses gate 1 of every IC, bit 1 uses gate 2, and so on. Connect the 5 V supply to the top rails and link the top +5 V rail to the bottom one. The input panel has a switch for each bit of A and B, and one for the carry-in.",
+  show: stages[0],
 };

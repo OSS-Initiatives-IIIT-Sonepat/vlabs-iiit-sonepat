@@ -3,7 +3,7 @@ import { step06 as schematic } from "@/labs/schematics/semester-01/03-FEE/parall
 
 export const step: SceneProcedureStep = {
   label: "Measure below resonance.",
-  body: "Set the generator to $3.00\\,\\mathrm{kHz}$. The line current is $7.13\\,\\mathrm{mA}$ peak-to-peak. Below $f_0$ the tank is inductive, so the current lags the voltage.",
+  body: "Set the generator to $3.00\\,\\mathrm{kHz}$. The line current is $7.13\\,\\mathrm{mA}$. Below $f_0$ the tank is inductive, so the current lags the voltage.",
   show: [
     "bb",
     "r1",

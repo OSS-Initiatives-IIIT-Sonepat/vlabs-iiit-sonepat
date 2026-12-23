@@ -1,0 +1,30 @@
+{
+  "symbols": {
+    "VS": "psu",
+    "RL": ["rl100", "rl47", "rl220"]
+  },
+  "steps": [
+    {},
+    {
+      "set": {
+        "psu": {
+          "voltage": 9
+        }
+      }
+    },
+    {},
+    {},
+    {
+      "read": true
+    },
+    {
+      "read": true
+    },
+    {
+      "read": true
+    },
+    {
+      "read": true
+    }
+  ]
+}

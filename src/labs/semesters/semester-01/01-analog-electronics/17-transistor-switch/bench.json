@@ -1,0 +1,39 @@
+{
+  "parts": {
+    "q1": {
+      "params": {
+        "model": "custom",
+        "gain": 200
+      }
+    }
+  },
+  "symbols": {
+    "VCC": "psu",
+    "VIN": "psu",
+    "RB": ["rb_10k", "rb_1m"],
+    "VM": "vm_ce",
+    "VBE": "vm_be"
+  },
+  "steps": [
+    {},
+    {
+      "set": {
+        "psu": {
+          "voltage": 5
+        }
+      }
+    },
+    {
+      "read": true
+    },
+    {
+      "read": true
+    },
+    {
+      "read": true
+    },
+    {
+      "read": true
+    }
+  ]
+}

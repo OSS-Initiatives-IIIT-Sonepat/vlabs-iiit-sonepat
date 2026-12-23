@@ -17,10 +17,4 @@ export const step: SceneProcedureStep = {
     "scope_hp",
   ],
   highlight: "scope_hp",
-  readings: {
-    fg_lp: "Output off",
-    scope_lp: "No signal",
-    fg_hp: "1.59 kHz, 2 Vpp",
-    scope_hp: "Vo ≈ 1.41 Vpp (−3 dB), leads 45°",
-  },
 };

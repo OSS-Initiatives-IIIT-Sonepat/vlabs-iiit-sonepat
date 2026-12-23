@@ -21,8 +21,4 @@ export const step: SceneProcedureStep = {
     "scope_inv",
   ],
   highlight: "scope_inv",
-  readings: {
-    fg_inv: "1 kHz, 3 Vpp",
-    scope_inv: "Vo clipped at about ±10.5 V",
-  },
 };

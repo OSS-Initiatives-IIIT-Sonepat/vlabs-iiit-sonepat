@@ -2,7 +2,7 @@ import { type SceneProcedureStep } from "@/labs/experiments/types";
 
 export const step: SceneProcedureStep = {
   label: "Insert R_C (4.7 kΩ) and the I_C ammeter.",
-  body: "Insert R_C from col 8 to the collector strip (col 11), row b. Set a second DMM to DC mA and connect it **in series** from the +V_CC rail (+ lead) to col 8 (− lead). All collector current now passes through this meter.",
+  body: "Insert R_C from col 26 to the collector strip (col 29), row b. Set a second DMM to DC mA and connect it **in series** from the +V_CC rail (+ lead) to col 26 (− lead). All collector current now passes through this meter.",
   show: [
     "bb",
     "psu",

@@ -1,0 +1,93 @@
+{
+  "parts": {
+    "fg": {
+      "params": {
+        "resistance": 1
+      }
+    },
+    "vm_c": {
+      "params": {
+        "mode": "AC V"
+      }
+    }
+  },
+  "symbols": {
+    "L": "l1",
+    "C": "c1",
+    "R": "r1",
+    "CH1": "scope",
+    "VM": "vm_c"
+  },
+  "steps": [
+    {},
+    {
+      "set": {
+        "fg": {
+          "frequency": 1000,
+          "amplitude": 1
+        },
+        "scope": {
+          "timePerDiv": 0.0002
+        }
+      },
+      "read": true
+    },
+    {
+      "set": {
+        "fg": {
+          "frequency": 3000,
+          "amplitude": 1
+        },
+        "scope": {
+          "timePerDiv": 0.0001
+        }
+      },
+      "read": true
+    },
+    {
+      "set": {
+        "fg": {
+          "frequency": 5030,
+          "amplitude": 1
+        },
+        "scope": {
+          "timePerDiv": 5e-5
+        }
+      },
+      "read": true
+    },
+    {
+      "read": true
+    },
+    {
+      "set": {
+        "fg": {
+          "frequency": 4300,
+          "amplitude": 1
+        }
+      },
+      "read": true
+    },
+    {
+      "set": {
+        "fg": {
+          "frequency": 5890,
+          "amplitude": 1
+        }
+      },
+      "read": true
+    },
+    {
+      "set": {
+        "fg": {
+          "frequency": 10000,
+          "amplitude": 1
+        },
+        "scope": {
+          "timePerDiv": 2e-5
+        }
+      },
+      "read": true
+    }
+  ]
+}

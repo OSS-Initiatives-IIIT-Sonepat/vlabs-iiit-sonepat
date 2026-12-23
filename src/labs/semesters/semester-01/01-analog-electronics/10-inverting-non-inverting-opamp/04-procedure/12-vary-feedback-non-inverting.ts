@@ -32,8 +32,4 @@ export const step: SceneProcedureStep = {
     "scope_non",
   ],
   highlight: "r_f_non",
-  readings: {
-    fg_non: "1 kHz, 1 Vpp",
-    scope_non: "Rf = 47 kΩ: Vo ≈ 5.7 Vpp; Rf = 22 kΩ: Vo ≈ 3.2 Vpp (in phase)",
-  },
 };

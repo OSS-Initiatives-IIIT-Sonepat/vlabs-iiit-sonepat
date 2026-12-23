@@ -7,6 +7,7 @@ import { apparatus } from "./03-apparatus";
 import { procedureSteps } from "./04-procedure";
 import { observations } from "./05-observations";
 import { conclusion } from "./06-conclusion";
+import bench from "./bench.json";
 import { components } from "./components";
 
 const OUTPUTS = ["Y0", "Y1", "Y2", "Y3", "Y4", "Y5", "Y6", "Y7"];
@@ -25,6 +26,7 @@ export const decoder3to8IcExperiment: ExperimentDefinition = {
     })),
   },
   components,
+  bench,
   sections: [aim, theory, apparatus, observations, conclusion],
   procedureSteps,
 };

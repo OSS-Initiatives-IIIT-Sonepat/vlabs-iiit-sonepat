@@ -11,7 +11,7 @@ export const observations: LabSection = {
     headers: ["Parameter", "Without Filter (C1)", "With Filter (C1)"],
     rows: [
       ["Peak input voltage $V_m$", "12 V", "12 V"],
-      ["Measured $V_{dc}$ across $R_L$", "3.6 V", "10.4 V"],
+      ["Measured $V_{dc}$ across $R_L$", "3.5 V", "10.4 V"],
       ["Theoretical $V_{dc}$", "3.82 V", "\u2248 $V_m - V_\\gamma$"],
       ["Ripple observed", "High (half-cycle pulses)", "Low (smoothed)"],
     ],

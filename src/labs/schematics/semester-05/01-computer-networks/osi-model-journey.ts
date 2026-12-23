@@ -1,7 +1,4 @@
-import type {
-  SchematicData,
-  SchematicElement,
-} from "@/labs/CircuitSchematic";
+import type { SchematicData, SchematicElement } from "@/labs/CircuitSchematic";
 
 /**
  * The textbook OSI figure: two hosts, two intermediate nodes, and the
@@ -167,7 +164,13 @@ function nodes(hot?: OsiLayerKey): SchematicElement[] {
   for (const col of COLS) {
     if (col.host) continue;
     els.push(
-      { type: "label", id: `title-${col.id}`, x: col.x, y: 16, text: "Intermediate" },
+      {
+        type: "label",
+        id: `title-${col.id}`,
+        x: col.x,
+        y: 16,
+        text: "Intermediate",
+      },
       { type: "label", id: `title2-${col.id}`, x: col.x, y: 30, text: "node" },
       {
         type: "terminal",

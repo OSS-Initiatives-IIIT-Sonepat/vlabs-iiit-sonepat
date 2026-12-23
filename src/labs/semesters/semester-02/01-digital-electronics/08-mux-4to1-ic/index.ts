@@ -7,6 +7,7 @@ import { apparatus } from "./03-apparatus";
 import { procedureSteps } from "./04-procedure";
 import { observations } from "./05-observations";
 import { conclusion } from "./06-conclusion";
+import bench from "./bench.json";
 import { components } from "./components";
 
 export const multiplexer4to1Experiment: ExperimentDefinition = {
@@ -15,6 +16,7 @@ export const multiplexer4to1Experiment: ExperimentDefinition = {
   description:
     "Verify a 4:1 multiplexer (74HC153): the select lines S1 S0 route one of four data inputs to the output Y.",
   components,
+  bench,
   sections: [aim, theory, apparatus, observations, conclusion],
   procedureSteps,
   // Data inputs fixed at I0=0, I1=1, I2=1, I3=0  →  Y = S1 XOR S0

@@ -7,6 +7,7 @@ import { apparatus } from "./03-apparatus";
 import { procedureSteps } from "./04-procedure";
 import { observations } from "./05-observations";
 import { conclusion } from "./06-conclusion";
+import bench from "./bench.json";
 import { components } from "./components";
 
 export const exp01StudyBasicComponentsExperiment: ExperimentDefinition = {
@@ -15,6 +16,7 @@ export const exp01StudyBasicComponentsExperiment: ExperimentDefinition = {
   description:
     "Get familiar with the CRO, multimeter, function generator, regulated power supply, bread board, and active and passive components.",
   components,
+  bench,
   sections: [aim, theory, apparatus, observations, conclusion],
   procedureSteps,
 };

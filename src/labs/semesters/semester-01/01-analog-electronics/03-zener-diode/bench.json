@@ -1,0 +1,46 @@
+{
+  "parts": {
+    "dmm": {
+      "params": {
+        "mode": "DC A"
+      }
+    }
+  },
+  "symbols": {
+    "ZD": ["zener_fwd", "zener_rev"],
+    "AMM": "dmm",
+    "VM": ["vm_fwd", "vm_rev"]
+  },
+  "steps": [
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {
+      "set": {
+        "psu": {
+          "voltage": 2
+        }
+      },
+      "read": true
+    },
+    {
+      "set": {
+        "psu": {
+          "voltage": 0
+        }
+      }
+    },
+    {},
+    {
+      "set": {
+        "psu": {
+          "voltage": 10
+        }
+      },
+      "read": true
+    }
+  ]
+}

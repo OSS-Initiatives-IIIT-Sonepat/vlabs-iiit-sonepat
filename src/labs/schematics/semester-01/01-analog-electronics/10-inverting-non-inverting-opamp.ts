@@ -275,7 +275,7 @@ const vinNi = (highlight?: boolean): SchematicElement => ({
   id: "VIN_NI",
   ...VIN_NI,
   label: "Vin",
-  value: "0.5 V",
+  value: "1 Vpp",
   highlight,
 });
 const r1Ni = (highlight?: boolean): SchematicElement => ({
@@ -405,267 +405,155 @@ export const step02: SchematicData = {
   ],
 };
 
-/** Step 3: Inverting amplifier — Rin */
-export const step03: SchematicData = {
+/** The inverting amplifier without its instruments. */
+const invertingParts = (
+  rf = "100 kΩ",
+  highlight?: boolean,
+): SchematicElement[] => [
+  u1(),
+  gnd,
+  wireOpPlusGnd,
+  rin(highlight),
+  { ...wireRinOp, highlight },
+  juncInvMinus,
+  { ...wireRfTop, highlight },
+  { ...rfInv(highlight), value: rf } as SchematicElement,
+  { ...wireRfOut, highlight },
+  {
+    type: "wire",
+    id: "w_out_pin",
+    points: [
+      { x: 220, y: 140 },
+      { x: 240, y: 140 },
+    ],
+    highlight,
+  },
+];
+const sheet = (...elements: SchematicElement[]): SchematicData => ({
   width: W,
   height: H,
-  elements: [
-    titleI("INVERTING"),
-    u1(),
-    gnd,
-    wireOpPlusGnd,
-    // NEW
-    rin(true),
-    { ...wireRinOp, highlight: true },
-  ],
-};
+  elements,
+});
+const note = (id: string, x: number, text: string): SchematicElement => ({
+  type: "label",
+  id,
+  x,
+  y: 285,
+  text,
+});
 
-/** Step 4: Inverting amplifier — Rf feedback */
-export const step04: SchematicData = {
-  width: W,
-  height: H,
-  elements: [
-    titleI("INVERTING"),
-    u1(),
-    gnd,
-    wireOpPlusGnd,
-    rin(),
-    wireRinOp,
-    juncInvMinus,
-    // NEW
-    { ...wireRfTop, highlight: true },
-    rfInv(true),
-    { ...wireRfOut, highlight: true },
-    juncInvOut,
-    { ...wireOutI, highlight: true },
-    probeI("Vout", true),
-  ],
-};
+/** Step 3: Pin 3 to ground; the supply pins are not part of the symbol */
+export const step03 = sheet(
+  titleI("INVERTING"),
+  u1(undefined, true),
+  gnd,
+  { ...wireOpPlusGnd, highlight: true },
+  note("lbl_power", 150, "Pin 7: +12 V   Pin 4: −12 V"),
+);
 
-/** Step 5: Inverting — add input source */
-export const step05: SchematicData = {
-  width: W,
-  height: H,
-  elements: [
-    titleI("INVERTING"),
-    u1(),
-    gnd,
-    wireOpPlusGnd,
-    juncGnd,
-    rin(),
-    wireRinOp,
-    juncInvMinus,
-    wireRfTop,
-    rfInv(),
-    wireRfOut,
-    juncInvOut,
-    wireOutI,
-    probeI("Vout"),
-    // NEW
-    vinI("0.5 Vpp", true),
-    { ...wireVinRin, highlight: true },
-    { ...wireVinGndI, highlight: true },
-  ],
-};
+/** Step 4: Rin and Rf */
+export const step04 = sheet(
+  titleI("INVERTING"),
+  ...invertingParts("100 kΩ", true),
+);
 
-/** Step 6: Inverting — measure gain */
-export const step06: SchematicData = {
-  width: W,
-  height: H,
-  elements: [
-    titleI("INVERTING: Av = −Rf/Rin = −10"),
-    u1(),
-    gnd,
-    wireOpPlusGnd,
-    juncGnd,
-    rin(),
-    wireRinOp,
-    juncInvMinus,
-    wireRfTop,
-    rfInv(),
-    wireRfOut,
-    juncInvOut,
-    wireOutI,
-    vinI("0.5 V"),
-    wireVinRin,
-    wireVinGndI,
-    probeI("Vout = −5 V", true),
-    {
-      type: "label",
-      id: "lbl_phase",
-      x: 150,
-      y: 285,
-      text: "180° phase inversion",
-    },
-  ],
-};
+/** Step 5: Generator and oscilloscope */
+export const step05 = sheet(
+  titleI("INVERTING"),
+  ...inverting({ vin: "0 V" }).map((el) =>
+    ["VIN_I", "pr_out_inv", "w_vin_rin", "w_vin_gnd_i", "w_out_i"].includes(
+      el.id,
+    )
+      ? ({ ...el, highlight: true } as SchematicElement)
+      : el,
+  ),
+);
 
-/** Step 7: Inverting — observe saturation */
-export const step07: SchematicData = {
-  width: W,
-  height: H,
-  elements: [
-    titleI("INVERTING — Saturation test"),
-    u1(),
-    gnd,
-    wireOpPlusGnd,
-    juncGnd,
-    rin(),
-    wireRinOp,
-    juncInvMinus,
-    wireRfTop,
-    rfInv(),
-    wireRfOut,
-    juncInvOut,
-    wireOutI,
-    vinI("2 Vpp", true),
-    wireVinRin,
-    wireVinGndI,
-    probeI("Clipped!"),
-    {
-      type: "label",
-      id: "lbl_sat",
-      x: 150,
-      y: 285,
-      text: "Output clips at ±10.5 V (rail)",
-    },
-  ],
-};
+/** Step 6: Measure the gain */
+export const step06 = sheet(
+  titleI("INVERTING: Av = −Rf/Rin = −10"),
+  ...inverting({ vin: "1 Vpp", probe: "10 Vpp" }),
+  note("lbl_phase", 150, "180° phase inversion"),
+);
 
-/** Step 8: Non-inverting — place op-amp + V+ connection */
-export const step08: SchematicData = {
-  width: W,
-  height: H,
-  elements: [
-    titleI("INVERTING"),
-    ...inverting(),
-    // NEW — Non-inverting
-    titleNi("NON-INVERTING"),
-    u2(true),
-    vinNi(true),
-    { ...wireVinPlus, highlight: true },
-    wireVinGndNi,
-    gndNiIn,
-  ],
-};
+/** Step 7: Saturation */
+export const step07 = sheet(
+  titleI("INVERTING: saturation"),
+  ...inverting({ vin: "3 Vpp", probe: "Clipped" }),
+  note("lbl_sat", 150, "Output clips at about ±10.5 V"),
+);
 
-/** Step 9: Non-inverting — R1 to ground */
-export const step09: SchematicData = {
-  width: W,
-  height: H,
-  elements: [
-    titleI("INVERTING"),
-    ...inverting(),
-    titleNi("NON-INVERTING"),
-    ...niInput,
-    // NEW
-    r1Ni(true),
-    { ...wireR1Fb, highlight: true },
-    { ...wireR1Gnd, highlight: true },
-    gndNiR1,
-    { ...wireMinusFb, highlight: true },
-  ],
-};
+/** Step 8: Other values of Rf */
+export const step08 = sheet(
+  titleI("INVERTING: Av = −Rf/Rin"),
+  ...inverting({ vin: "1 Vpp" }).map((el) =>
+    el.id === "RF_INV"
+      ? ({ ...el, value: "47 k, 22 kΩ", highlight: true } as SchematicElement)
+      : el,
+  ),
+);
 
-/** Step 10: Non-inverting — Rf feedback */
-export const step10: SchematicData = {
-  width: W,
-  height: H,
-  elements: [
-    titleI("INVERTING"),
-    ...inverting(),
-    titleNi("NON-INVERTING"),
-    ...niInput,
-    ...niR1,
-    // NEW
-    { ...wireFbRf, highlight: true },
-    juncNiMinus,
-    rfNi("100 kΩ", true),
-    { ...wireRfNiOut, highlight: true },
-    juncNiOut,
-    { ...wireOutNi, highlight: true },
-    {
-      type: "probe",
-      id: "pr_out_ni",
-      x: 550,
-      y: 140,
-      label: "Vout",
-      highlight: true,
-    },
-  ],
-};
+/** Step 9: The second LM741 */
+export const step09 = sheet(
+  titleI("INVERTING"),
+  ...inverting({ vin: "0 V" }),
+  titleNi("NON-INVERTING"),
+  u2(true),
+  note("lbl_power", 450, "Pin 7: +12 V   Pin 4: −12 V"),
+);
 
-/** Step 11: Non-inverting — measure gain */
-export const step11: SchematicData = {
-  width: W,
-  height: H,
-  elements: [
-    titleI("INVERTING: Av = −10"),
-    ...inverting(),
-    titleNi("NON-INV: Av = 1+Rf/R1 = +11"),
-    ...niInput,
-    ...niR1,
-    wireFbRf,
-    juncNiMinus,
-    rfNi(),
-    wireRfNiOut,
-    juncNiOut,
-    wireOutNi,
-    {
-      type: "probe",
-      id: "pr_out_ni",
-      x: 550,
-      y: 140,
-      label: "Vout=+5.5V",
-      highlight: true,
-    },
-    {
-      type: "label",
-      id: "lbl_nophase",
-      x: 450,
-      y: 285,
-      text: "No phase inversion",
-    },
-  ],
-};
+/** Step 10: R1 and Rf */
+export const step10 = sheet(
+  titleI("INVERTING"),
+  ...inverting({ vin: "0 V" }),
+  titleNi("NON-INVERTING"),
+  u2(),
+  r1Ni(true),
+  { ...wireR1Fb, highlight: true },
+  { ...wireR1Gnd, highlight: true },
+  gndNiR1,
+  { ...wireMinusFb, highlight: true },
+  { ...wireFbRf, highlight: true },
+  juncNiMinus,
+  rfNi("100 kΩ", true),
+  { ...wireRfNiOut, highlight: true },
+  juncNiOut,
+  {
+    type: "wire",
+    id: "w_out_ni_pin",
+    points: [
+      { x: 510, y: 140 },
+      { x: 530, y: 140 },
+    ],
+    highlight: true,
+  },
+);
 
-/** Step 12: Vary Rf in non-inverting */
-export const step12: SchematicData = {
-  width: W,
-  height: H,
-  elements: [
-    titleI("INVERTING"),
-    ...inverting(),
-    titleNi("NON-INVERTING"),
-    ...nonInverting("vary", "Vout", true),
-    {
-      type: "label",
-      id: "lbl_vary",
-      x: 450,
-      y: 285,
-      text: "Rf = 47k, 100k, 220k → Av varies",
-    },
-  ],
-};
+/** Step 11: Measure the gain */
+export const step11 = sheet(
+  titleI("INVERTING"),
+  ...inverting({ vin: "0 V" }),
+  titleNi("NON-INV: Av = 1+Rf/R1 = +11"),
+  ...nonInverting("100 kΩ", "11 Vpp"),
+  note("lbl_nophase", 450, "No phase inversion"),
+);
 
-/** Step 13: Calculate error */
-export const step13: SchematicData = {
-  width: W,
-  height: H,
-  elements: [
-    titleI("INVERTING: Av = −10"),
-    ...inverting({ vin: "0.5 V", probe: "−4.97 V" }),
-    titleNi("NON-INV: Av = +11"),
-    ...nonInverting("100 kΩ", "+5.48 V"),
-    {
-      type: "label",
-      id: "lbl_err",
-      x: 310,
-      y: 285,
-      text: "Error% = |Measured − Ideal| / Ideal × 100",
-    },
-  ],
-};
+/** Step 12: Other values of Rf */
+export const step12 = sheet(
+  titleI("INVERTING"),
+  ...inverting({ vin: "0 V" }),
+  titleNi("NON-INV: Av = 1+Rf/R1"),
+  ...nonInverting("47 k, 22 kΩ", "Vout", true),
+);
+
+/** Step 13: Calculate the error */
+export const step13 = sheet(
+  titleI("INVERTING: Av = −10"),
+  ...inverting({ vin: "1 Vpp", probe: "Vout" }),
+  titleNi("NON-INV: Av = +11"),
+  ...nonInverting("100 kΩ", "Vout"),
+  note("lbl_err", 310, "Error% = |Measured − Ideal| / Ideal × 100"),
+);
 
 /** Indexed array */
 export const opampInvertingNonInvertingStepSchematics: SchematicData[] = [

@@ -1,3 +1,5 @@
+import { type BenchConfig } from "./bench/types";
+
 // ── Rows / columns ────────────────────────────────────────────────────────
 export type Row = "a" | "b" | "c" | "d" | "e" | "f" | "g" | "h" | "i" | "j";
 
@@ -30,13 +32,7 @@ export type XfmrPin = {
 export type DevPin = { dev: string; pin: string };
 
 export type PinRef =
-  | TiePin
-  | RailPin
-  | IcPin
-  | PassivePin
-  | LedPin
-  | XfmrPin
-  | DevPin;
+  TiePin | RailPin | IcPin | PassivePin | LedPin | XfmrPin | DevPin;
 
 // ── Component instances ───────────────────────────────────────────────────
 // Every physical component placed on the breadboard.
@@ -99,6 +95,8 @@ export type ComponentInstance =
       type: "diode";
       model?: "1N4148" | "1N4007";
       mountedAt: MountPoint;
+      /** Cathode at `mountedAt`, anode three columns to the right. Bench labs only. */
+      flip?: boolean;
     } // signal diode (default) or rectifier
   | { id: string; type: "zener"; vz: number; mountedAt: MountPoint } // Zener diode
 
@@ -352,6 +350,14 @@ export type ComponentInstance =
       /** Probe wire target holes — resolved to Vector3 by LabScene */
       probes?: [PinRef, PinRef];
     }
+  // Input switches of a digital trainer; `leads` starts with the ground lead.
+  | {
+      id: string;
+      type: "logic-switches";
+      labels: string[];
+      leads: PinRef[];
+      colors: WireColor[];
+    }
   | { id: string; type: "push-button"; mountedAt: MountPoint }
   | { id: string; type: "switch"; mountedAt: MountPoint }
   | {
@@ -407,6 +413,8 @@ export type ComponentInstance =
   | {
       id: string;
       type: "function-generator";
+      /** What the learner knows it as, if not a function generator. */
+      label?: string;
       mountedAt: MountPoint;
       /** Output wire targets [OUT, GND] — resolved to Vector3 by LabScene */
       probes?: [PinRef, PinRef];
@@ -470,4 +478,6 @@ export type Circuit = {
   components: ComponentInstance[];
   steps: Step[];
   truthTable?: TruthTable;
+  /** Set when the circuit engine drives this lab (see labs/bench). */
+  bench?: BenchConfig;
 };

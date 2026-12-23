@@ -2150,8 +2150,22 @@ function PushButton({
       {highlight && <SelectionRect hw={30} hh={18} />}
       <line x1={-30} y1={0} x2={-14} y2={0} {...sp} />
       <line x1={14} y1={0} x2={30} y2={0} {...sp} />
-      <circle cx={-12} cy={0} r={2.4} fill={SYMBOL_BODY} stroke={SYMBOL_STROKE} strokeWidth={SW} />
-      <circle cx={12} cy={0} r={2.4} fill={SYMBOL_BODY} stroke={SYMBOL_STROKE} strokeWidth={SW} />
+      <circle
+        cx={-12}
+        cy={0}
+        r={2.4}
+        fill={SYMBOL_BODY}
+        stroke={SYMBOL_STROKE}
+        strokeWidth={SW}
+      />
+      <circle
+        cx={12}
+        cy={0}
+        r={2.4}
+        fill={SYMBOL_BODY}
+        stroke={SYMBOL_STROKE}
+        strokeWidth={SW}
+      />
       {/* Contact bar held above the terminals, and the plunger. */}
       <line x1={-15} y1={-7} x2={15} y2={-7} {...sp} />
       <line x1={0} y1={-7} x2={0} y2={-15} {...sp} />
@@ -2159,7 +2173,13 @@ function PushButton({
       <Pin x={-30} y={0} />
       <Pin x={30} y={0} />
       {label && (
-        <SymText rotation={rotation} x={0} y={16} textAnchor="middle" fontSize={9.5}>
+        <SymText
+          rotation={rotation}
+          x={0}
+          y={16}
+          textAnchor="middle"
+          fontSize={9.5}
+        >
           {label}
         </SymText>
       )}
@@ -2190,16 +2210,36 @@ function Crystal({
       <line x1={9} y1={0} x2={24} y2={0} {...sp} />
       <line x1={-9} y1={-9} x2={-9} y2={9} {...sp} />
       <line x1={9} y1={-9} x2={9} y2={9} {...sp} />
-      <rect x={-5} y={-7} width={10} height={14} fill={SYMBOL_BODY} stroke={SYMBOL_STROKE} strokeWidth={SW} />
+      <rect
+        x={-5}
+        y={-7}
+        width={10}
+        height={14}
+        fill={SYMBOL_BODY}
+        stroke={SYMBOL_STROKE}
+        strokeWidth={SW}
+      />
       <Pin x={-24} y={0} />
       <Pin x={24} y={0} />
       {label && (
-        <SymText rotation={rotation} x={0} y={-14} textAnchor="middle" fontSize={10}>
+        <SymText
+          rotation={rotation}
+          x={0}
+          y={-14}
+          textAnchor="middle"
+          fontSize={10}
+        >
           {label}
         </SymText>
       )}
       {value && (
-        <SymText rotation={rotation} x={0} y={22} textAnchor="middle" fontSize={9}>
+        <SymText
+          rotation={rotation}
+          x={0}
+          y={22}
+          textAnchor="middle"
+          fontSize={9}
+        >
           {value}
         </SymText>
       )}
@@ -2212,9 +2252,24 @@ function Supply({ x, y, label }: { x: number; y: number; label?: string }) {
   return (
     <g transform={`translate(${x},${y})`}>
       <line x1={0} y1={0} x2={0} y2={-10} {...sp} />
-      <line x1={-10} y1={-10} x2={10} y2={-10} stroke={SYMBOL_STROKE} strokeWidth={2} strokeLinecap="round" />
+      <line
+        x1={-10}
+        y1={-10}
+        x2={10}
+        y2={-10}
+        stroke={SYMBOL_STROKE}
+        strokeWidth={2}
+        strokeLinecap="round"
+      />
       {label && (
-        <text x={0} y={-15} textAnchor="middle" fontSize={9.5} fontWeight={600} fill={SYMBOL_STROKE}>
+        <text
+          x={0}
+          y={-15}
+          textAnchor="middle"
+          fontSize={9.5}
+          fontWeight={600}
+          fill={SYMBOL_STROKE}
+        >
           {label}
         </text>
       )}
@@ -3758,12 +3813,12 @@ export function CircuitSchematic({
                   chipHeight(el.left.length, el.right.length) / 2,
                 ] as [number, number])
               : el.type === "block" ||
-            el.type === "decision" ||
-            el.type === "terminal"
-              ? ([el.w / 2, el.h / 2] as [number, number])
-              : el.type === "memword"
-                ? ([108, 14, 108] as [number, number, number])
-                : SYMBOL_BOUNDS[el.type];
+                  el.type === "decision" ||
+                  el.type === "terminal"
+                ? ([el.w / 2, el.h / 2] as [number, number])
+                : el.type === "memword"
+                  ? ([108, 14, 108] as [number, number, number])
+                  : SYMBOL_BOUNDS[el.type];
           const link = bounds && linkElement ? linkElement(el) : null;
           const motion = (
             <SchematicMotion.Provider value={entering.has(el.id)}>

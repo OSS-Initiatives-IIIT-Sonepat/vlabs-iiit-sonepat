@@ -185,7 +185,6 @@ export const step04: SchematicData = {
     { type: "ammeter", id: "AMM", ...AMM, rotation: 90, label: "mA" },
     wireAmmR1,
     { type: "resistor", id: "R1", ...R1, label: "R₁", value: "1 kΩ" },
-    wireR1D1,
     // NEW — forward: anode on top, cathode to ground
     {
       type: "diode",
@@ -210,7 +209,7 @@ export const step05: SchematicData = {
     { type: "ammeter", id: "AMM", ...AMM, rotation: 90, label: "mA" },
     wireAmmR1,
     { type: "resistor", id: "R1", ...R1, label: "R₁", value: "1 kΩ" },
-    wireR1D1,
+    { ...wireR1D1, highlight: true },
     { type: "diode", id: "D1", ...D1, rotation: 90, label: "D₁ (fwd)" },
     // NEW
     { ...wireD1Down, highlight: true },
@@ -293,7 +292,6 @@ export const step08: SchematicData = {
     { type: "ammeter", id: "AMM", ...AMM, rotation: 90, label: "mA" },
     wireAmmR1,
     { type: "resistor", id: "R1", ...R1, label: "R₁", value: "1 kΩ" },
-    wireR1D1,
     // NEW — reversed: rotation 180 flips anode/cathode
     {
       type: "diode",
@@ -318,7 +316,7 @@ export const step09: SchematicData = {
     { type: "ammeter", id: "AMM", ...AMM, rotation: 90, label: "mA" },
     wireAmmR1,
     { type: "resistor", id: "R1", ...R1, label: "R₁", value: "1 kΩ" },
-    wireR1D1,
+    { ...wireR1D1, highlight: true },
     { type: "diode", id: "D1", ...D1, rotation: 270, label: "D₁ (rev)" },
     // NEW
     { ...wireD1Down, highlight: true },

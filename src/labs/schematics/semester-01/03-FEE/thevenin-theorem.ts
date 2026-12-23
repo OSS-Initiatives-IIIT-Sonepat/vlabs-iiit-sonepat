@@ -139,11 +139,23 @@ const wRlTop: SchematicElement = {
   type: "wire",
   id: "w_rl_top",
   points: [
-    { x: 250, y: 50 },
+    { x: 306, y: 50 },
     { x: 310, y: 50 },
     { x: 310, y: 100 },
   ],
 };
+/** The ammeter between node A and the load. */
+const loadMeter: SchematicElement[] = [
+  {
+    type: "wire",
+    id: "w_a_am",
+    points: [
+      { x: 250, y: 50 },
+      { x: 258, y: 50 },
+    ],
+  },
+  { type: "ammeter", id: "AM", x: 282, y: 50, rotation: 90, label: "I_L" },
+];
 const wRlBot: SchematicElement = {
   type: "wire",
   id: "w_rl_bot",
@@ -154,14 +166,41 @@ const wRlBot: SchematicElement = {
   ],
 };
 
-const jNode: SchematicElement = { type: "junction", id: "j_node", x: 190, y: 50 };
-const jGnd: SchematicElement = { type: "junction", id: "j_gnd", x: 120, y: 210 };
+const jNode: SchematicElement = {
+  type: "junction",
+  id: "j_node",
+  x: 190,
+  y: 50,
+};
+const jGnd: SchematicElement = {
+  type: "junction",
+  id: "j_gnd",
+  x: 120,
+  y: 210,
+};
 const jB: SchematicElement = { type: "junction", id: "j_b", x: 190, y: 210 };
 const jA: SchematicElement = { type: "junction", id: "j_a", x: 250, y: 50 };
-const jLoad: SchematicElement = { type: "junction", id: "j_load", x: 250, y: 210 };
+const jLoad: SchematicElement = {
+  type: "junction",
+  id: "j_load",
+  x: 250,
+  y: 210,
+};
 
-const lblA: SchematicElement = { type: "label", id: "lbl_a", x: 228, y: 38, text: "A" };
-const lblB: SchematicElement = { type: "label", id: "lbl_b", x: 228, y: 198, text: "B" };
+const lblA: SchematicElement = {
+  type: "label",
+  id: "lbl_a",
+  x: 228,
+  y: 38,
+  text: "A",
+};
+const lblB: SchematicElement = {
+  type: "label",
+  id: "lbl_b",
+  x: 228,
+  y: 198,
+  text: "B",
+};
 const cap = (text: string): SchematicElement => ({
   type: "label",
   id: "lbl",
@@ -239,7 +278,11 @@ export const step04: SchematicData = {
     lblB,
   ],
 };
-export const step05: SchematicData = original("live", [vm("Vth"), ...meter], "Vth = 6.19 V");
+export const step05: SchematicData = original(
+  "live",
+  [vm("Vth"), ...meter],
+  "Vth = 6.19 V",
+);
 export const step06: SchematicData = original(
   "short",
   [vm("Rth"), ...meter],
@@ -247,12 +290,30 @@ export const step06: SchematicData = original(
 );
 export const step07: SchematicData = original(
   "live",
-  [vm(""), ...meter, jA, wRlTop, rl("3.3 kΩ", true), wRlBot, jLoad],
+  [
+    vm(""),
+    ...meter,
+    jA,
+    ...loadMeter,
+    wRlTop,
+    rl("3.3 kΩ", true),
+    wRlBot,
+    jLoad,
+  ],
   "VL = 5.12 V, IL = 1.55 mA",
 );
 export const step08: SchematicData = original(
   "live",
-  [vm(""), ...meter, jA, wRlTop, rl("4.7 kΩ", true), wRlBot, jLoad],
+  [
+    vm(""),
+    ...meter,
+    jA,
+    ...loadMeter,
+    wRlTop,
+    rl("4.7 kΩ", true),
+    wRlBot,
+    jLoad,
+  ],
   "VL = 5.40 V, IL = 1.15 mA",
 );
 
@@ -306,9 +367,37 @@ function equivalent(load: string, caption: string): SchematicData {
         type: "wire",
         id: "w2",
         points: [
-          { x: 190, y: 60 },
+          { x: 246, y: 60 },
           { x: 260, y: 60 },
           { x: 260, y: 90 },
+        ],
+      },
+      {
+        type: "wire",
+        id: "w_rth_am",
+        points: [
+          { x: 190, y: 60 },
+          { x: 198, y: 60 },
+        ],
+      },
+      { type: "ammeter", id: "AM", x: 222, y: 60, rotation: 90, label: "I_L" },
+      {
+        type: "wire",
+        id: "w_vm_top",
+        points: [
+          { x: 260, y: 60 },
+          { x: 325, y: 60 },
+          { x: 325, y: 96 },
+        ],
+      },
+      { type: "voltmeter", id: "VM", x: 325, y: 120, label: "" },
+      {
+        type: "wire",
+        id: "w_vm_bot",
+        points: [
+          { x: 325, y: 144 },
+          { x: 325, y: 200 },
+          { x: 260, y: 200 },
         ],
       },
       {
@@ -335,8 +424,14 @@ function equivalent(load: string, caption: string): SchematicData {
   };
 }
 
-export const step09: SchematicData = equivalent("3.3 kΩ", "Same load: 5.12 V, 1.55 mA");
-export const step10: SchematicData = equivalent("4.7 kΩ", "Same load: 5.40 V, 1.15 mA");
+export const step09: SchematicData = equivalent(
+  "3.3 kΩ",
+  "Same load: 5.12 V, 1.55 mA",
+);
+export const step10: SchematicData = equivalent(
+  "4.7 kΩ",
+  "Same load: 5.40 V, 1.15 mA",
+);
 
 export const theoryDiagram = step09;
 

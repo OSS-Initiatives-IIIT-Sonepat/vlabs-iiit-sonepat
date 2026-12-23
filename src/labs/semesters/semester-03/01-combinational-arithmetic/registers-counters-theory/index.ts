@@ -6,6 +6,7 @@ import { theory } from "./02-theory";
 import { apparatus } from "./03-apparatus";
 import { observations } from "./05-observations";
 import { conclusion } from "./06-conclusion";
+import bench from "./bench.json";
 import { components } from "./components";
 import { procedureSteps } from "./04-procedure";
 
@@ -15,6 +16,7 @@ export const registersCountersTheoryExperiment: ExperimentDefinition = {
   description:
     "Build registers and counters from flip-flops, and step a shift register and a binary counter on a clock.",
   components,
+  bench,
   sections: [aim, theory, apparatus, observations, conclusion],
   procedureSteps,
 };

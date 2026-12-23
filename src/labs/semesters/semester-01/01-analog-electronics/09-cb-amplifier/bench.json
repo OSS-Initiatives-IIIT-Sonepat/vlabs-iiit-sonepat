@@ -1,0 +1,59 @@
+{
+  "parts": {
+    "cro": {
+      "params": {
+        "timePerDiv": 0.0002,
+        "coupling": "AC"
+      }
+    },
+    "q1": {
+      "params": {
+        "model": "custom",
+        "gain": 200,
+        "early": 100
+      }
+    }
+  },
+  "symbols": {
+    "VCC": "psu",
+    "VEE": "psu_ee",
+    "RE": "r_e",
+    "RC": "r_c",
+    "AM_E": "am_e",
+    "AM_C": "am_c",
+    "CIN": "c_in",
+    "VIN": "fg1",
+    "pr_out": "cro",
+    "VEB": "vm_eb",
+    "VCB": "vm_cb"
+  },
+  "steps": [
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {
+      "set": {
+        "psu": {
+          "voltage": 9
+        },
+        "psu_ee": {
+          "voltage": 1.7
+        }
+      },
+      "read": true
+    },
+    {},
+    {
+      "set": {
+        "fg1": {
+          "frequency": 1000,
+          "amplitude": 0.01
+        }
+      },
+      "read": true
+    }
+  ]
+}

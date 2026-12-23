@@ -7,6 +7,7 @@ import { apparatus } from "./03-apparatus";
 import { procedureSteps } from "./04-procedure";
 import { observations } from "./05-observations";
 import { conclusion } from "./06-conclusion";
+import bench from "./bench.json";
 import { components } from "./components";
 
 const INPUTS = ["I7", "I6", "I5", "I4", "I3", "I2", "I1", "I0"];
@@ -41,6 +42,7 @@ export const priorityEncoder8to3IcExperiment: ExperimentDefinition = {
     rows: [singleActive(null), ...[0, 1, 2, 3, 4, 5, 6, 7].map(singleActive)],
   },
   components,
+  bench,
   sections: [aim, theory, apparatus, observations, conclusion],
   procedureSteps,
 };

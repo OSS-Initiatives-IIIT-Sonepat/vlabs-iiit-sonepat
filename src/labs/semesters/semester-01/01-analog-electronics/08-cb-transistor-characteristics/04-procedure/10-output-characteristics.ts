@@ -18,11 +18,4 @@ export const step: SceneProcedureStep = {
     "vm_cb",
   ],
   highlight: "am_ic",
-  supplyVoltage: 5.0,
-  readings: {
-    dmm: "0.667 V",
-    am_ie: "4.00 mA",
-    vm_cb: "5.00 V",
-    am_ic: "3.97 mA",
-  },
 };

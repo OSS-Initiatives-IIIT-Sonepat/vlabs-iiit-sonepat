@@ -1,18 +1,11 @@
 import { type SceneProcedureStep } from "@/labs/experiments/types";
 
+import { stages } from "../components";
+
 export const step: SceneProcedureStep = {
   label: "Wire the four data inputs.",
-  body: "Red wire: col 1 row a → xor1 pin A (B3). Blue wire: col 1 row b → xor1 pin B (B2). Red wire: col 2 row a → xor2 pin A (B1). Blue wire: col 2 row b → xor2 pin B (B0). Connect DIP switch outputs to these four column positions.",
-  show: [
-    "bb",
-    "xor1",
-    "xor2",
-    "xor3",
-    "w_b3_xor1",
-    "w_b2_xor1",
-    "w_b1_xor2",
-    "w_b0_xor2",
-  ],
+  body: "The four data bits enter at columns 2 (B3), 3 (B2), 4 (B1) and 5 (B0). B3 goes to pin 1 and B2 to pin 2 of xor1. B1 goes to pin 1 and B0 to pin 2 of xor2. The input panel has one switch for each bit.",
+  show: stages[4],
   activeInputs: {
     B3: 0,
     B2: 0,

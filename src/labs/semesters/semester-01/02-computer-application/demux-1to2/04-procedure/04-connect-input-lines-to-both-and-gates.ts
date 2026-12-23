@@ -1,19 +1,11 @@
 import { type SceneProcedureStep } from "@/labs/experiments/types";
 
+import { stages } from "../components";
+
 export const step: SceneProcedureStep = {
   label: "Connect input lines to both AND gates",
-  body: "Verify that data input I reaches both AND gate inputs (pin 1 of AND1 and pin 4 of AND2) via separate wires from the same switch. Select S must reach NOT gate input (pin 1 of 74HC04) and directly to AND2 pin 5. S' from NOT output (pin 2) connects only to AND1 pin 2. Confirm all unused IC inputs are tied to GND.",
-  show: [
-    "bb",
-    "not1",
-    "and1",
-    "and2",
-    "w_s_not",
-    "w_ns_and1",
-    "w_i_and1",
-    "w_i_and2",
-    "w_s_and2",
-  ],
+  body: "Data input I goes to both AND gates: pin 1 and pin 4 of the 74HC08. S' (74HC04 pin 2) goes to pin 2. The select S goes to the NOT gate and also straight to pin 5. With S = 0 and I = 1 only the green LED (Y0) lights.",
+  show: stages[3],
   activeInputs: {
     S: 0,
     I: 1,

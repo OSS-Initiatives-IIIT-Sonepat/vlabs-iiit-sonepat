@@ -58,41 +58,20 @@ const chips: ComponentInstance[] = GATES.flatMap((g): ComponentInstance[] => [
   },
 ]);
 
-// Inputs: A = tie column 1, B = tie column 2 (rows a–e). A column has five
-// holes, so the last gates take A and B from the previous IC's input strip.
-const ROWS = ["a", "b", "c", "d", "e"] as const;
-const inputWires: ComponentInstance[] = [];
-{
-  let a = 0;
-  let b = 0;
-  GATES.forEach((g, i) => {
-    const prev = GATES[i - 1];
-    inputWires.push({
-      id: wireAId(g.key),
-      type: "wire",
-      color: "red",
-      from:
-        a < ROWS.length
-          ? { board: BB, col: 1, row: ROWS[a] }
-          : { ic: icId(prev.key), pin: "A:2" },
-      to: { ic: icId(g.key), pin: "A" },
-    });
-    a++;
-    if (g.twoInput) {
-      inputWires.push({
-        id: wireBId(g.key),
-        type: "wire",
-        color: "blue",
-        from:
-          b < ROWS.length
-            ? { board: BB, col: 2, row: ROWS[b] }
-            : { ic: icId(prev.key), pin: "B:2" },
-        to: { ic: icId(g.key), pin: "B" },
-      });
-      b++;
-    }
-  });
-}
+// Inputs: A = tie column 1, B = tie column 2. Each IC hands them on to the
+// next one, so the wires stay short and no input column runs out of holes.
+const inputWires: ComponentInstance[] = (["A", "B"] as const).flatMap((pin) => {
+  const users = GATES.filter((g) => pin === "A" || g.twoInput);
+  return users.map((g, i): ComponentInstance => ({
+    id: pin === "A" ? wireAId(g.key) : wireBId(g.key),
+    type: "wire",
+    color: pin === "A" ? "red" : "blue",
+    from: i
+      ? { ic: icId(users[i - 1].key), pin }
+      : { board: BB, col: pin === "A" ? 1 : 2, row: "a" },
+    to: { ic: icId(g.key), pin },
+  }));
+});
 
 // Indicator right of each IC: 330 Ω at cols +7…+10, LED anode in the
 // resistor's col +10 strip, cathode at +11.

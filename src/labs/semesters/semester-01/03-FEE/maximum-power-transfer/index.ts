@@ -7,6 +7,7 @@ import { apparatus } from "./03-apparatus";
 import { procedureSteps } from "./04-procedure";
 import { observations } from "./05-observations";
 import { conclusion } from "./06-conclusion";
+import bench from "./bench.json";
 import { components } from "./components";
 
 export const maximumPowerTransferExperiment: ExperimentDefinition = {
@@ -16,6 +17,7 @@ export const maximumPowerTransferExperiment: ExperimentDefinition = {
     "A 9 V source with Rs = 100 Ω feeds 47 Ω, 100 Ω and 220 Ω loads. " +
     "Load power is greatest when RL equals Rs.",
   components,
+  bench,
   sections: [aim, theory, apparatus, observations, conclusion],
   procedureSteps,
 };

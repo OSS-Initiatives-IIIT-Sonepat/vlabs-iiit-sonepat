@@ -1,8 +1,11 @@
 import { type SceneProcedureStep } from "@/labs/experiments/types";
 
+import { stages } from "../components";
+
 export const step: SceneProcedureStep = {
   label: "Build and wire FA0 (bit 0, LSB)",
-  body: "Implement the Full Adder for bit 0: XOR gate 1 computes P0 = A0⊕B0; XOR gate 2 computes S0 = P0⊕C0 (with C0 tied to GND, since there is no carry into the LSB). AND gate 1 computes A0·B0; AND gate 2 computes P0·C0 = 0 (for C0=0 this is always 0). OR gate produces C1 = A0·B0 + P0·C0 = A0·B0. Connect the green LED for S0. Note C1 output — this feeds FA1.",
-  show: ["bb", "xor1", "and1", "xor2", "and2", "or1"],
-  highlight: "xor1",
+  body: "Insert the five ICs, notch to the right, and power each: pin 14 → +5 V, pin 7 → GND. Bit 0 uses gate 1 of each: the first XOR makes P0 = A0⊕B0 and the second makes S0 = P0⊕C0. The first AND makes A0·B0, the second makes P0·C0, and the OR gate adds them into C1 = A0·B0 + P0·C0. Keep the carry-in C0 at 0. Connect the green LED for S0.",
+  show: stages[1],
+  highlight: "xor_p",
+  activeInputs: { A0: 1, B0: 0, Cin: 0 },
 };

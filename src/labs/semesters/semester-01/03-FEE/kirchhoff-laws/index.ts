@@ -6,6 +6,7 @@ import { theory } from "./02-theory";
 import { apparatus } from "./03-apparatus";
 import { observations } from "./05-observations";
 import { conclusion } from "./06-conclusion";
+import bench from "./bench.json";
 import { components } from "./components";
 import { procedureSteps } from "./04-procedure";
 
@@ -18,6 +19,7 @@ export const kirchhoffLawsExperiment: ExperimentDefinition = {
     "R3 (3.3 k$\\Omega$) connects node A to GND. " +
     "Voltmeter probes verify voltage drops around each loop.",
   components,
+  bench,
   sections: [aim, theory, apparatus, observations, conclusion],
   procedureSteps,
 };

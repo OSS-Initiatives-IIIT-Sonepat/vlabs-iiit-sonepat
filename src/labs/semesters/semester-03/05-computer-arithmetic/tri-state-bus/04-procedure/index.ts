@@ -28,7 +28,7 @@ const copy = [
   ],
   [
     "One bus line",
-    "The four outputs are wired together. That junction is the bus line for bit 0. The lamp shows whatever is driving it.",
+    "The four outputs are wired together. That junction is the bus line for bit 0. The decoder works the four enables, so only one output can drive the line, and the lamp shows it.",
     "led_bus",
   ],
   [
@@ -59,14 +59,14 @@ const copy = [
 ] as const;
 
 const inputs: Record<string, 0 | 1>[] = [
-  { e: 1, s1: 0, s0: 0 },
-  { e: 1, s1: 0, s0: 0 },
-  { e: 1, s1: 0, s0: 0 },
-  { e: 1, s1: 1, s0: 0 },
-  { e: 0, s1: 0, s0: 0 },
-  { e: 0, s1: 0, s0: 1 },
-  { e: 0, s1: 1, s0: 0 },
-  { e: 0, s1: 1, s0: 1 },
+  { ebar: 1, s1: 0, s0: 0 },
+  { ebar: 1, s1: 0, s0: 0 },
+  { ebar: 1, s1: 0, s0: 0 },
+  { ebar: 1, s1: 1, s0: 0 },
+  { ebar: 0, s1: 0, s0: 0 },
+  { ebar: 0, s1: 0, s0: 1 },
+  { ebar: 0, s1: 1, s0: 0 },
+  { ebar: 0, s1: 1, s0: 1 },
 ];
 
 export const procedureSteps: SceneProcedureStep[] = copy.map(

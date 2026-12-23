@@ -7,7 +7,7 @@ export const apparatus: ApparatusSection = {
   items: [
     {
       name: "Breadboard",
-      specification: "Long solderless breadboard, 60 columns",
+      specification: "Solderless breadboard, 830 points",
       quantity: "1",
     },
     {

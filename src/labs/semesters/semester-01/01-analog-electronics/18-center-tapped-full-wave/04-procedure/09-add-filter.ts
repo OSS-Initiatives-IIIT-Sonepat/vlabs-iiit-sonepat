@@ -3,7 +3,7 @@ import { step09 as schematic } from "@/labs/schematics/semester-01/01-analog-ele
 
 export const step: SceneProcedureStep = {
   label: "Add the filter capacitor.",
-  body: "Place $100\\,\\mu\\mathrm{F}$ at columns 26 and 27, positive toward column 22, and return column 27 to ground. The DC voltage rises to $15.75\\,\\mathrm{V}$ and the ripple falls to $1.04\\,\\mathrm{V}$ peak-to-peak.",
+  body: "Place $100\\,\\mu\\mathrm{F}$ in row e with its positive lead in column 16 and its negative lead in column 17, and return column 17 to ground. The DC voltage rises to about $15.6\\,\\mathrm{V}$ and the ripple falls to about $1.3\\,\\mathrm{V}$ peak-to-peak.",
   show: [
     "bb",
     "t1",
@@ -12,17 +12,14 @@ export const step: SceneProcedureStep = {
     "w_ct",
     "d1",
     "d2",
-    "w_d1_pos",
-    "w_d2_pos",
+    "w_pos",
     "r_load",
     "w_rl_gnd",
     "c1",
-    "w_pos_c",
     "w_c_gnd",
     "vm",
     "scope",
   ],
   highlight: "c1",
-  readings: { vm: "15.75 V", scope: "1.04 Vpp ripple" },
   schematic,
 };

@@ -4,6 +4,7 @@ import { type ExperimentDefinition } from "@/labs/experiments/types";
 import { aim } from "./01-aim";
 import { theory } from "./02-theory";
 import { apparatus } from "./03-apparatus";
+import bench from "./bench.json";
 import { components } from "./components";
 import { procedureSteps } from "./04-procedure";
 import { observations } from "./05-observations";
@@ -15,6 +16,7 @@ export const flipFlopSynthesisExperiment: ExperimentDefinition = {
   description:
     "Derive SR and JK characteristic equations, build the excitation table, and wire a JK flip-flop as a D flip-flop.",
   components,
+  bench,
   sections: [aim, theory, apparatus, observations, conclusion],
   procedureSteps,
 };

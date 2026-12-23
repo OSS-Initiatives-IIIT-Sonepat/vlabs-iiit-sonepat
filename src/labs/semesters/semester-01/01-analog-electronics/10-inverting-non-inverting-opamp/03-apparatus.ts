@@ -40,7 +40,7 @@ export const apparatus: Section = {
     {
       name: "Breadboard",
       specification:
-        "Solderless, 60-column long breadboard with power rails. Quantity: 1",
+        "Solderless, 830-point breadboard with power rails. Quantity: 1",
     },
     {
       name: "Connecting wires and probe leads",

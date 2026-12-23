@@ -1,9 +1,11 @@
 import { type SceneProcedureStep } from "@/labs/experiments/types";
 
+import { stages } from "../components";
+
 export const step: SceneProcedureStep = {
   label: "Tie MR_bar HIGH and wire CLK.",
-  body: "Connect a red wire from the VCC rail to pin MR_bar (col 3, row e) — this disables reset. Connect an orange wire from col 1, row a to the CLK pin (col 4, row f). Connect your push-button between VCC and the CLK input node for manual clocking.",
-  show: ["bb", "reg8", "w_mr_high", "w_clk_reg8"],
+  body: "Connect a red wire from the +5 V rail to pin 1 (MR_bar): this switches the reset off. Connect an orange wire from column 1 to pin 11 (CLK). The clock comes from the CLK switch of the input panel; moving it from 0 to 1 is one rising edge.",
+  show: stages[2],
   activeInputs: {
     CLK: 0,
   },

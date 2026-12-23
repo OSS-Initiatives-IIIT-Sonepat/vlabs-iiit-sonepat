@@ -7,6 +7,7 @@ import { apparatus } from "./03-apparatus";
 import { procedureSteps } from "./04-procedure";
 import { observations } from "./05-observations";
 import { conclusion } from "./06-conclusion";
+import bench from "./bench.json";
 import { components } from "./components";
 
 export const parallelRlcResonanceExperiment: ExperimentDefinition = {
@@ -16,6 +17,7 @@ export const parallelRlcResonanceExperiment: ExperimentDefinition = {
     "R, L and C in parallel across a 2 V source. The line current is a minimum at f0. " +
     "Q is found for two resistors and two capacitors.",
   components,
+  bench,
   sections: [aim, theory, apparatus, observations, conclusion],
   procedureSteps,
 };

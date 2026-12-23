@@ -178,7 +178,7 @@ const sheet = (
 
 export const step01 = sheet(
   "Low-Pass: R in series, C to ground",
-  [...filter("lp", { hlNet: true, instruments: true, source: "off" })],
+  [...filter("lp", { hlNet: true })],
   "fc = 1 / (2πRC) ≈ 1.59 kHz",
 );
 export const step02 = sheet(

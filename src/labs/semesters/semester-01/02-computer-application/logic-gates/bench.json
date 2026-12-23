@@ -1,0 +1,27 @@
+{
+  "symbols": {
+    "NOT": "not1",
+    "XOR": "xor1",
+    "XNOR": "not1",
+    "AND": "and1",
+    "OR": "or1",
+    "NAND": "nand1",
+    "NOR": "nor1"
+  },
+  "steps": [
+    {},
+    {},
+    {
+      "read": true
+    },
+    {
+      "read": true
+    },
+    {
+      "read": true
+    },
+    {
+      "read": true
+    }
+  ]
+}

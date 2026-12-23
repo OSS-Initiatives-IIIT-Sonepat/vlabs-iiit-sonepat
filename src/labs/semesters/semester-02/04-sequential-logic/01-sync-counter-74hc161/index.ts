@@ -7,6 +7,7 @@ import { apparatus } from "./03-apparatus";
 import { procedureSteps } from "./04-procedure";
 import { observations } from "./05-observations";
 import { conclusion } from "./06-conclusion";
+import bench from "./bench.json";
 import { components } from "./components";
 
 export const syncCounter74hc161Experiment: ExperimentDefinition = {
@@ -15,6 +16,7 @@ export const syncCounter74hc161Experiment: ExperimentDefinition = {
   description:
     "The 74HC161 4-bit synchronous counter clocked at 1 Hz: verify the MOD-16 sequence, the ripple-carry output and the asynchronous clear, then make a decade counter with a NAND gate driving the synchronous load input.",
   components,
+  bench,
   sections: [aim, theory, apparatus, observations, conclusion],
   procedureSteps,
 };

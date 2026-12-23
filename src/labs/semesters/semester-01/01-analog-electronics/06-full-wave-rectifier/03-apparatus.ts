@@ -7,8 +7,7 @@ export const apparatus: LabSection = {
   items: [
     {
       name: "AC source (simulated)",
-      specification:
-        "12 V RMS secondary equivalent (rendered as a generic supply stand-in)",
+      specification: "12 V RMS secondary equivalent, 50 Hz",
       quantity: "1",
     },
     {

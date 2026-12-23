@@ -7,7 +7,7 @@ export const apparatus: LabSection = {
   items: [
     {
       name: "Long breadboard",
-      specification: "60 columns, with power rails",
+      specification: "830 points, with power rails",
       quantity: "1",
     },
     { name: "XOR gate IC", specification: "74HC86", quantity: "1" },

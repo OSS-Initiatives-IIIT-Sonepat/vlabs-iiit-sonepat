@@ -7,6 +7,7 @@ import { apparatus } from "./03-apparatus";
 import { procedureSteps } from "./04-procedure";
 import { observations } from "./05-observations";
 import { conclusion } from "./06-conclusion";
+import bench from "./bench.json";
 import { components } from "./components";
 
 export const zenerVoltageRegulatorExperiment: ExperimentDefinition = {
@@ -15,6 +16,7 @@ export const zenerVoltageRegulatorExperiment: ExperimentDefinition = {
   description:
     "Study how a reverse-biased 5.1 V Zener diode with a series resistor holds the output voltage nearly constant for changes in input voltage (line regulation) and load (load regulation).",
   components,
+  bench,
   sections: [aim, theory, apparatus, observations, conclusion],
   procedureSteps,
 };

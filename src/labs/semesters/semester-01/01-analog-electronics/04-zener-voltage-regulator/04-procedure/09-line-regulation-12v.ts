@@ -13,12 +13,9 @@ export const step: SceneProcedureStep = {
     "w_rs_dz",
     "w_dz_gnd",
     "rl1",
-    "w_dz_rl1",
     "w_rl1_gnd",
     "dmm",
   ],
   highlight: "dmm",
-  supplyVoltage: 12,
-  readings: { dmm: "5.10 V" },
   schematic,
 };

@@ -1,4 +1,7 @@
-import { type SchematicData } from "@/labs/CircuitSchematic";
+import {
+  type SchematicData,
+  type SchematicElement,
+} from "@/labs/CircuitSchematic";
 
 /*
  * Study of Basic Components — progressive 2D schematics
@@ -245,56 +248,26 @@ export const step05: SchematicData = {
   ],
 };
 
-/** Step 6: Multimeter usage */
+/** Step 6: Multimeter usage: DC volts, across R1 of the LED circuit */
 export const step06: SchematicData = {
   width: W,
   height: H,
   elements: [
-    { type: "label", id: "title", x: 200, y: 20, text: "Step 6: Multimeter" },
-    { type: "vsource", id: "vcc", x: 60, y: 120, label: "Vs" },
-    { type: "resistor", id: "R1", x: 180, y: 60, label: "R" },
     {
-      type: "ammeter",
-      id: "A1",
-      x: 300,
-      y: 60,
-      rotation: 90,
-      label: "A",
-      highlight: true,
+      type: "label",
+      id: "title",
+      x: 200,
+      y: 20,
+      text: "Step 6: Multimeter",
     },
-    {
-      type: "wire",
-      id: "w1",
-      points: [
-        { x: 60, y: 90 },
-        { x: 60, y: 60 },
-        { x: 150, y: 60 },
-      ],
-    },
-    {
-      type: "wire",
-      id: "w2",
-      points: [
-        { x: 210, y: 60 },
-        { x: 276, y: 60 },
-      ],
-    },
-    {
-      type: "wire",
-      id: "w3",
-      points: [
-        { x: 324, y: 60 },
-        { x: 350, y: 60 },
-        { x: 350, y: 180 },
-        { x: 60, y: 180 },
-        { x: 60, y: 150 },
-      ],
-    },
+    ...step05.elements
+      .filter((el) => el.type !== "label")
+      .map((el) => ({ ...el, highlight: false }) as SchematicElement),
     {
       type: "voltmeter",
       id: "V1",
-      x: 180,
-      y: 120,
+      x: 160,
+      y: 130,
       rotation: 90,
       label: "V",
       highlight: true,
@@ -303,28 +276,28 @@ export const step06: SchematicData = {
       type: "wire",
       id: "wv1",
       points: [
-        { x: 120, y: 60 },
-        { x: 120, y: 120 },
-        { x: 156, y: 120 },
+        { x: 130, y: 80 },
+        { x: 130, y: 130 },
+        { x: 136, y: 130 },
       ],
     },
-    { type: "junction", id: "j1", x: 120, y: 60 },
     {
       type: "wire",
       id: "wv2",
       points: [
-        { x: 240, y: 60 },
-        { x: 240, y: 120 },
-        { x: 204, y: 120 },
+        { x: 190, y: 80 },
+        { x: 190, y: 130 },
+        { x: 184, y: 130 },
       ],
     },
-    { type: "junction", id: "j2", x: 240, y: 60 },
+    { type: "junction", id: "j1", x: 130, y: 80 },
+    { type: "junction", id: "j2", x: 190, y: 80 },
     {
       type: "label",
       id: "desc1",
       x: 200,
-      y: 220,
-      text: "V: parallel, A: series",
+      y: 260,
+      text: "Volts: in parallel with R1. I = V / 330 Ω",
     },
   ],
 };
@@ -412,7 +385,7 @@ export const step08: SchematicData = {
         { x: 140, y: 80 },
       ],
     },
-    { type: "resistor", id: "R1", x: 170, y: 80, label: "R" },
+    { type: "resistor", id: "R2", x: 170, y: 80, label: "R2" },
     {
       type: "wire",
       id: "w2",

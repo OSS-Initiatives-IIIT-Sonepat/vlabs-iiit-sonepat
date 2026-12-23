@@ -18,7 +18,4 @@ export const step: SceneProcedureStep = {
     "dmm",
   ],
   highlight: "dmm",
-  supplyVoltage: 5.0,
-  readings: { dmm: "2.9 V" },
-  ledBrightness: { led1: 0.6 },
 };

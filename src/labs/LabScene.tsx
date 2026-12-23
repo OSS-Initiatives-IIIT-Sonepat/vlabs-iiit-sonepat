@@ -26,10 +26,7 @@ import { buildEsp32DevkitStandalone } from "@/components/dev-boards/esp32-devkit
 import { buildNamedPartStandalone } from "@/components/dev-boards/named-parts";
 import { UNO_PORTS } from "@/components/dev-boards/arduino-uno";
 import { ESP_PORTS } from "@/components/dev-boards/esp32-devkit";
-import {
-  buildBattery9v,
-  buildUsbPower,
-} from "@/components/dev-boards/power";
+import { buildBattery9v, buildUsbPower } from "@/components/dev-boards/power";
 import {
   buildCrystal,
   buildDipChip,
@@ -221,7 +218,12 @@ function resolvePin(
     if (inst.type === "dip-mcu") {
       // "P1.0" is the hole next to the leg, "P1.0:2" the one after it.
       const [name, reach] = ip.pin.split(":");
-      const h = dipHole(inst.chip, inst.mountedAt.col, name, Number(reach ?? 1));
+      const h = dipHole(
+        inst.chip,
+        inst.mountedAt.col,
+        name,
+        Number(reach ?? 1),
+      );
       return hole(h.col, h.row, cols);
     }
     return resolveIcPin(
@@ -852,7 +854,9 @@ function buildInstance(
       const { col, row, board } = inst.mountedAt;
       const cols = colsForBoardId(board, all);
       const g = buildCrystal(inst.mhz);
-      g.position.copy(hole(col, row, cols)).add(new THREE.Vector3(PITCH / 2, 0, 0));
+      g.position
+        .copy(hole(col, row, cols))
+        .add(new THREE.Vector3(PITCH / 2, 0, 0));
       return g;
     }
 
@@ -1531,7 +1535,9 @@ export function LabSceneCanvas({
       controls.minDistance = 0.35;
       // A dev board beside the breadboard makes the bench wider than a plain
       // breadboard: let the framed view pull back far enough to fit it.
-      const benchWide = circuit.components.some((c) => FRAMED_TYPES.has(c.type));
+      const benchWide = circuit.components.some((c) =>
+        FRAMED_TYPES.has(c.type),
+      );
       controls.maxDistance = wide ? 70 : benchWide ? 40 : 20;
       controls.maxPolarAngle = Math.PI * 0.48;
       controls.minPolarAngle = Math.PI * 0.05;
@@ -1922,8 +1928,7 @@ export function LabSceneCanvas({
           // The sidebar covers the left of a wide canvas: fit the boards in
           // the part to its right and centre them there.
           const widthPx = canvasRef.current?.clientWidth ?? 0;
-          const inset =
-            widthPx >= 1024 ? SIDEBAR_INSET_PX / widthPx : 0;
+          const inset = widthPx >= 1024 ? SIDEBAR_INSET_PX / widthPx : 0;
           const dir = HOME_POS.clone().sub(HOME_TARGET).normalize();
           const { pos, target } = fitBoxInView(cam, union, dir, inset);
           animateCameraTo(pos, target, 800);

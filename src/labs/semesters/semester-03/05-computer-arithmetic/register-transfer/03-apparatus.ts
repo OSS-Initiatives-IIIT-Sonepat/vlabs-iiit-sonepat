@@ -21,7 +21,7 @@ export const apparatus: ApparatusSection = {
       specification: "P AND clock, the load of R2",
       quantity: "1",
     },
-    { name: "Function generator", specification: "The clock", quantity: "1" },
+    { name: "Logic switch", specification: "The clock", quantity: "1" },
     {
       name: "LED",
       specification: "330 Ω, four red for R1, four green for R2, one for Load",

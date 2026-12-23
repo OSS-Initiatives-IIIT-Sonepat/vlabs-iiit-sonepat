@@ -3,7 +3,7 @@ import { step06 as schematic } from "@/labs/schematics/semester-01/01-analog-ele
 
 export const step: SceneProcedureStep = {
   label: "Place the load.",
-  body: "Insert $R_L = 1\\,\\mathrm{k}\\Omega$ in row c from column 22 to column 25, and return column 25 to the ground rail. The centre tap is already on that rail.",
+  body: "Insert $R_L = 1\\,\\mathrm{k}\\Omega$ in row c from column 16 to column 19, and return column 19 to the ground rail. The centre tap is already on that rail.",
   show: [
     "bb",
     "t1",
@@ -12,8 +12,7 @@ export const step: SceneProcedureStep = {
     "w_ct",
     "d1",
     "d2",
-    "w_d1_pos",
-    "w_d2_pos",
+    "w_pos",
     "r_load",
     "w_rl_gnd",
   ],

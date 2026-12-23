@@ -3,7 +3,7 @@ import { step01 as schematic } from "@/labs/schematics/semester-01/03-FEE/parall
 
 export const step: SceneProcedureStep = {
   label: "Place the breadboard.",
-  body: "Place the breadboard. The tank will be $R = 1\\,\\mathrm{k}\\Omega$, $L = 10\\,\\mathrm{mH}$ and $C = 0.1\\,\\mu\\mathrm{F}$ in parallel, driven at $2\\,\\mathrm{V}$ peak-to-peak.",
+  body: "Place the breadboard. The tank will be $R = 1\\,\\mathrm{k}\\Omega$, $L = 10\\,\\mathrm{mH}$ and $C = 0.1\\,\\mu\\mathrm{F}$ in parallel, driven at $2\\,\\mathrm{V}$ RMS.",
   show: ["bb"],
   schematic,
 };

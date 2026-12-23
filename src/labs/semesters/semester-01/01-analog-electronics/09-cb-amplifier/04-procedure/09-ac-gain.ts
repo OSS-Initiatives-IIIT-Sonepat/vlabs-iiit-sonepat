@@ -2,7 +2,7 @@ import { type SceneProcedureStep } from "@/labs/experiments/types";
 
 export const step: SceneProcedureStep = {
   label: "Apply the AC signal and measure the voltage gain.",
-  body: "Connect the function generator output to col 21 and its ground to the GND rail. Set 1 kHz, 20 mV peak-to-peak. Connect the CRO (AC coupling) to the collector (col 11). The output is **in phase** with the input and much larger: $A_v = V_{out}/V_{in} \\approx g_m R_C = (I_C/V_T) R_C \\approx (0.99\\text{ mA}/26\\text{ mV}) \\times 4.7\\text{ k}\\Omega \\approx 180$ (lower in practice because of the source resistance).",
+  body: "Connect the function generator output to col 39 and its ground to the GND rail. Set 1 kHz, 20 mV peak-to-peak. Connect the CRO (AC coupling) to the collector (col 29). The output is **in phase** with the input and much larger: $A_v = V_{out}/V_{in} \\approx g_m R_C = (I_C/V_T) R_C \\approx (0.99\\text{ mA}/26\\text{ mV}) \\times 4.7\\text{ k}\\Omega \\approx 180$ . The measured gain is only about 60, because the 50 Ω generator drives an input resistance of just $r_e \\approx 26\\,\\Omega$ and two thirds of its signal is lost before the emitter.",
   show: [
     "bb",
     "psu",
@@ -20,5 +20,4 @@ export const step: SceneProcedureStep = {
     "fg1",
     "cro",
   ],
-  readings: { psu: "9.00 V", psu_ee: "1.70 V", fg1: "1.000 kHz sine" },
 };

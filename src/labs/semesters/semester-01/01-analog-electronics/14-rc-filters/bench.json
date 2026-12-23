@@ -1,0 +1,118 @@
+{
+  "parts": {
+    "fg_lp": {
+      "params": {
+        "resistance": 1
+      }
+    },
+    "fg_hp": {
+      "params": {
+        "resistance": 1
+      }
+    }
+  },
+  "symbols": {
+    "lp_R": "r_lp",
+    "lp_C": "c_lp",
+    "lp_FG": "fg_lp",
+    "lp_CH1": "scope_lp",
+    "hp_R": "r_hp",
+    "hp_C": "c_hp",
+    "hp_FG": "fg_hp",
+    "hp_CH1": "scope_hp"
+  },
+  "steps": [
+    {},
+    {
+      "set": {
+        "fg_lp": {
+          "frequency": 100,
+          "amplitude": 1
+        },
+        "scope_lp": {
+          "timePerDiv": 0.002
+        }
+      },
+      "read": true
+    },
+    {
+      "set": {
+        "fg_lp": {
+          "frequency": 1000,
+          "amplitude": 1
+        },
+        "scope_lp": {
+          "timePerDiv": 0.0002
+        }
+      },
+      "read": true
+    },
+    {
+      "set": {
+        "fg_lp": {
+          "frequency": 1590,
+          "amplitude": 1
+        },
+        "scope_lp": {
+          "timePerDiv": 0.0001
+        }
+      },
+      "read": true
+    },
+    {
+      "set": {
+        "fg_lp": {
+          "frequency": 10000,
+          "amplitude": 1
+        },
+        "scope_lp": {
+          "timePerDiv": 2e-5
+        }
+      },
+      "read": true
+    },
+    {
+      "set": {
+        "fg_lp": {
+          "amplitude": 0
+        }
+      }
+    },
+    {
+      "set": {
+        "fg_hp": {
+          "frequency": 100,
+          "amplitude": 1
+        },
+        "scope_hp": {
+          "timePerDiv": 0.002
+        }
+      },
+      "read": true
+    },
+    {
+      "set": {
+        "fg_hp": {
+          "frequency": 1590,
+          "amplitude": 1
+        },
+        "scope_hp": {
+          "timePerDiv": 0.0001
+        }
+      },
+      "read": true
+    },
+    {
+      "set": {
+        "fg_hp": {
+          "frequency": 10000,
+          "amplitude": 1
+        },
+        "scope_hp": {
+          "timePerDiv": 2e-5
+        }
+      },
+      "read": true
+    }
+  ]
+}

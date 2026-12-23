@@ -1,7 +1,7 @@
 // Shared gate table: one source of truth for components.ts and procedure steps.
 // Layout: wide breadboard (100 cols). Each gate gets a 13-column unit: the IC
 // (7 cols) followed by its indicator (330 Ω at cols +7…+10, LED at +10/+11) and
-// one free column. Inputs A / B are tie columns 1 and 2, wired to every IC.
+// one free column. Inputs A / B are tie columns 1 and 2, handed on from IC to IC.
 
 export const GATES = [
   {

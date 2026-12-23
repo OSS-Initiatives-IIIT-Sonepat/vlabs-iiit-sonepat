@@ -1,0 +1,38 @@
+{
+  "symbols": {
+    "D1": ["d1", "d1_rev"],
+    "VM": ["vm1", "vm1_rev"]
+  },
+  "steps": [
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {
+      "set": {
+        "psu": {
+          "voltage": 1
+        }
+      },
+      "read": true
+    },
+    {
+      "set": {
+        "psu": {
+          "voltage": 0
+        }
+      }
+    },
+    {},
+    {
+      "set": {
+        "psu": {
+          "voltage": 10
+        }
+      },
+      "read": true
+    }
+  ]
+}
