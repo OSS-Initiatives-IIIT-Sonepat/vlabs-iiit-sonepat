@@ -1,3 +1,5 @@
+import { type BenchLab } from "@/labs/experiments/bench-lab";
+import { type ModelLab } from "@/labs/model/model-lab";
 import { type LabContent } from "@/labs/lab-content.types";
 
 import { type ExperimentDefinition } from "@/labs/experiments/types";
@@ -1069,6 +1071,74 @@ import {
   ArpMacAddressContent,
   arpMacAddressExperiment,
 } from "./semester-05/01-computer-networks/arp-mac-address";
+import { rcDifferentiatorIntegratorLab } from "./semester-01/01-analog-electronics/20-rc-differentiator-integrator";
+import { opampDifferentiatorIntegratorLab } from "./semester-01/01-analog-electronics/21-opamp-differentiator-integrator";
+import { schmittTriggerLab } from "./semester-01/01-analog-electronics/22-schmitt-trigger";
+import { timer555AstableLab } from "./semester-01/01-analog-electronics/23-555-astable";
+import { timer555MonostableLab } from "./semester-01/01-analog-electronics/24-555-monostable";
+import { activeFiltersLab } from "./semester-01/01-analog-electronics/25-active-filters";
+import { nChannelJfetLab } from "./semester-01/01-analog-electronics/26-n-channel-jfet";
+import { pChannelJfetLab } from "./semester-01/01-analog-electronics/27-p-channel-jfet";
+import { gummelPlotLab } from "./semester-01/01-analog-electronics/28-gummel-plot";
+import { oscilloscopeFunctionGeneratorLab } from "./semester-01/01-analog-electronics/29-oscilloscope-function-generator";
+import { csAmplifierFrequencyResponseLab } from "./semester-01/01-analog-electronics/30-cs-amplifier-frequency-response";
+import { rectifiersCapacitorFiltersLab } from "./semester-01/01-analog-electronics/rectifiers-capacitor-filters";
+import { ohmsLawLab } from "./semester-01/03-FEE/ohms-law";
+import { familiarisationCapacitorLab } from "./semester-01/03-FEE/familiarisation-capacitor";
+import { familiarisationInductorLab } from "./semester-01/03-FEE/familiarisation-inductor";
+import { familiarisationResistorLab } from "./semester-01/03-FEE/familiarisation-resistor";
+import { millmanTheoremLab } from "./semester-01/03-FEE/millman-theorem";
+import { reciprocityTheoremLab } from "./semester-01/03-FEE/reciprocity-theorem";
+import { tellegenTheoremLab } from "./semester-01/03-FEE/tellegen-theorem";
+import { compensationTheoremLab } from "./semester-01/03-FEE/compensation-theorem";
+import { twoPortNetworkLab } from "./semester-01/03-FEE/two-port-network";
+import { blackBoxLab } from "./semester-01/03-FEE/black-box";
+import { threePhasePowerLab } from "./semester-01/03-FEE/three-phase-power";
+import { logicFamiliesLab } from "./semester-02/01-digital-electronics/logic-families";
+import { decoderFunctionsLab } from "./semester-02/01-digital-electronics/decoder-functions";
+import { serialAdderLab } from "./semester-02/02-advanced-adders/serial-adder";
+import { finiteStateMachinesLab } from "./semester-02/04-sequential-logic/03-finite-state-machines";
+import { synchronousFsmDesignLab } from "./semester-02/04-sequential-logic/04-synchronous-fsm-design";
+import { magnitudeComparator4BitLab } from "./semester-02/05-digital-logic-design/magnitude-comparator-4bit";
+import { universalShiftRegisterLab } from "./semester-02/05-digital-logic-design/universal-shift-register";
+import { ringJohnsonCounterLab } from "./semester-02/05-digital-logic-design/ring-johnson-counter";
+import { maxwellBridgeLab } from "./semester-02/06-electrical-measurements/01-maxwell-bridge";
+import { hayBridgeLab } from "./semester-02/06-electrical-measurements/02-hay-bridge";
+import { owenBridgeLab } from "./semester-02/06-electrical-measurements/03-owen-bridge";
+import { andersonBridgeLab } from "./semester-02/06-electrical-measurements/04-anderson-bridge";
+import { qMeterLab } from "./semester-02/06-electrical-measurements/05-q-meter";
+import { scheringBridgeLab } from "./semester-02/06-electrical-measurements/06-schering-bridge";
+import { deSautyBridgeLab } from "./semester-02/06-electrical-measurements/07-de-sauty-bridge";
+import { wienSeriesBridgeLab } from "./semester-02/06-electrical-measurements/08-wien-series-bridge";
+import { careyFosterBridgeLab } from "./semester-02/06-electrical-measurements/09-carey-foster-bridge";
+import { kelvinDoubleBridgeLab } from "./semester-02/06-electrical-measurements/10-kelvin-double-bridge";
+import { megohmBridgeLab } from "./semester-02/06-electrical-measurements/11-megohm-bridge";
+import { wienRobinsonBridgeLab } from "./semester-02/06-electrical-measurements/12-wien-robinson-bridge";
+import { samplingTheoremLab } from "./semester-04/05-signals-dsp/01-sampling-theorem";
+import { quantizationLab } from "./semester-04/05-signals-dsp/02-quantization";
+import { compandingLab } from "./semester-04/05-signals-dsp/03-companding";
+import { ltiPropertiesLab } from "./semester-04/05-signals-dsp/04-lti-properties";
+import { convolutionSystemsLab } from "./semester-04/05-signals-dsp/05-convolution-systems";
+import { dftIdftLab } from "./semester-04/05-signals-dsp/06-dft-idft";
+import { transformPropertiesLab } from "./semester-04/05-signals-dsp/07-transform-properties";
+import { firLowpassHighpassLab } from "./semester-04/05-signals-dsp/08-fir-lowpass-highpass";
+import { firBandpassBandstopLab } from "./semester-04/05-signals-dsp/09-fir-bandpass-bandstop";
+import { iirFilterLab } from "./semester-04/05-signals-dsp/10-iir-filter";
+import { fourierCoefficientsLab } from "./semester-04/05-signals-dsp/11-fourier-coefficients";
+import { carrierConcentrationLab } from "./semester-05/02-semiconductor-devices/01-carrier-concentration";
+import { pnJunctionDepletionLab } from "./semester-05/02-semiconductor-devices/02-pn-junction-depletion";
+import { mosBandDiagramLab } from "./semester-05/02-semiconductor-devices/03-mos-band-diagram";
+import { mosCvLab } from "./semester-05/02-semiconductor-devices/04-mos-cv";
+import { requirementsLab } from "./semester-05/03-software-engineering/01-requirements";
+import { projectMetricsLab } from "./semester-05/03-software-engineering/02-project-metrics";
+import { useCaseLab } from "./semester-05/03-software-engineering/03-use-case";
+import { erModellingLab } from "./semester-05/03-software-engineering/04-er-modelling";
+import { domainClassesLab } from "./semester-05/03-software-engineering/05-domain-classes";
+import { statechartActivityLab } from "./semester-05/03-software-engineering/06-statechart-activity";
+import { classSequenceLab } from "./semester-05/03-software-engineering/07-class-sequence";
+import { dataFlowLab } from "./semester-05/03-software-engineering/08-data-flow";
+import { testCoverageLab } from "./semester-05/03-software-engineering/09-test-coverage";
+import { testSuitesLab } from "./semester-05/03-software-engineering/10-test-suites";
 
 export type SemesterExperimentEntry = {
   experiment: ExperimentDefinition;
@@ -1108,6 +1178,10 @@ function fromBuilt(
   return { experiment, circuit, content, tags };
 }
 
+/** A lab written with benchLab or modelLab brings its own tags. */
+const fromLab = ({ experiment, circuit, content, tags }: BenchLab | ModelLab) =>
+  fromBuilt(experiment, circuit, content, tags);
+
 export const SEMESTER_SUBJECTS: readonly SemesterSubjectCatalog[] = [
   {
     semesterId: "semester-01",
@@ -1115,7 +1189,7 @@ export const SEMESTER_SUBJECTS: readonly SemesterSubjectCatalog[] = [
     subjectId: "01-analog-electronics",
     subjectLabel: "Analog Electronics",
     subjectDescription:
-      "Study the bench equipment, diode and transistor characteristics, rectifiers, MOSFET stages, and op-amp circuits.",
+      "Study the bench equipment, diode and transistor characteristics, rectifiers, MOSFET stages, op-amp circuits, active filters, and 555 timers.",
     defaultCircuitId: "study-basic-components",
     experiments: [
       fromBuilt(
@@ -1259,6 +1333,18 @@ export const SEMESTER_SUBJECTS: readonly SemesterSubjectCatalog[] = [
         TransistorSwitchContent,
         ["bjt", "bc547", "switch", "saturation", "cut-off", "led driver"],
       ),
+      fromLab(rcDifferentiatorIntegratorLab),
+      fromLab(opampDifferentiatorIntegratorLab),
+      fromLab(schmittTriggerLab),
+      fromLab(timer555AstableLab),
+      fromLab(timer555MonostableLab),
+      fromLab(activeFiltersLab),
+      fromLab(nChannelJfetLab),
+      fromLab(pChannelJfetLab),
+      fromLab(gummelPlotLab),
+      fromLab(oscilloscopeFunctionGeneratorLab),
+      fromLab(csAmplifierFrequencyResponseLab),
+      fromLab(rectifiersCapacitorFiltersLab),
     ],
   },
   {
@@ -1405,6 +1491,17 @@ export const SEMESTER_SUBJECTS: readonly SemesterSubjectCatalog[] = [
         TransformerOcScContent,
         ["transformer", "open circuit", "short circuit", "efficiency"],
       ),
+      fromLab(ohmsLawLab),
+      fromLab(familiarisationCapacitorLab),
+      fromLab(familiarisationInductorLab),
+      fromLab(familiarisationResistorLab),
+      fromLab(millmanTheoremLab),
+      fromLab(reciprocityTheoremLab),
+      fromLab(tellegenTheoremLab),
+      fromLab(compensationTheoremLab),
+      fromLab(twoPortNetworkLab),
+      fromLab(blackBoxLab),
+      fromLab(threePhasePowerLab),
     ],
   },
   {
@@ -1565,6 +1662,8 @@ export const SEMESTER_SUBJECTS: readonly SemesterSubjectCatalog[] = [
         "sequential",
         "set reset",
       ]),
+      fromLab(logicFamiliesLab),
+      fromLab(decoderFunctionsLab),
     ],
   },
   {
@@ -1573,8 +1672,8 @@ export const SEMESTER_SUBJECTS: readonly SemesterSubjectCatalog[] = [
     subjectId: "02-advanced-adders",
     subjectLabel: "Advanced Adder Circuits",
     subjectDescription:
-      "Timing-focused adder labs. The 4-bit ripple-carry adder is listed under Semester 3, C.O.A.",
-    defaultCircuitId: "half-adder-revisit",
+      "Add two numbers bit by bit with one full adder and shift registers. The 4-bit ripple-carry adder is listed under Semester 3, C.O.A.",
+    defaultCircuitId: "serial-adder",
     experiments: [
       // fromBuilt(
       //   halfAdderRevisitExperiment,
@@ -1595,6 +1694,7 @@ export const SEMESTER_SUBJECTS: readonly SemesterSubjectCatalog[] = [
       //   FullAdderRippleContent,
       //   ["ripple carry", "4-bit adder", "carry propagation", "alu", "delay"],
       // ),
+      fromLab(serialAdderLab),
     ],
   },
   {
@@ -1671,6 +1771,8 @@ export const SEMESTER_SUBJECTS: readonly SemesterSubjectCatalog[] = [
           "sequential",
         ],
       ),
+      fromLab(finiteStateMachinesLab),
+      fromLab(synchronousFsmDesignLab),
     ],
   },
   {
@@ -1698,20 +1800,46 @@ export const SEMESTER_SUBJECTS: readonly SemesterSubjectCatalog[] = [
         digitalComparatorExperiment,
         DigitalComparatorCircuit,
         DigitalComparatorContent,
-        ["comparator", "4-bit", "magnitude", "xnor", "combinational"],
+        ["comparator", "1-bit", "magnitude", "xnor", "combinational"],
       ),
       fromBuilt(
         shiftRegisterExperiment,
         ShiftRegisterCircuit,
         ShiftRegisterContent,
         [
-          "shift register",
-          "sipo",
+          "register",
+          "pipo",
           "74hc273",
-          "serial to parallel",
+          "parallel load",
           "sequential",
         ],
       ),
+      fromLab(magnitudeComparator4BitLab),
+      fromLab(universalShiftRegisterLab),
+      fromLab(ringJohnsonCounterLab),
+    ],
+  },
+  {
+    semesterId: "semester-2",
+    semesterLabel: "Semester 2",
+    subjectId: "06-electrical-measurements",
+    subjectLabel: "Electrical Measurements",
+    subjectDescription:
+      "Measure resistance, inductance, capacitance and frequency with twelve bridges and meters, from the Kelvin double bridge to the Q-meter.",
+    defaultCircuitId: "maxwell-bridge",
+    experiments: [
+      fromLab(maxwellBridgeLab),
+      fromLab(hayBridgeLab),
+      fromLab(owenBridgeLab),
+      fromLab(andersonBridgeLab),
+      fromLab(qMeterLab),
+      fromLab(scheringBridgeLab),
+      fromLab(deSautyBridgeLab),
+      fromLab(wienSeriesBridgeLab),
+      fromLab(careyFosterBridgeLab),
+      fromLab(kelvinDoubleBridgeLab),
+      fromLab(megohmBridgeLab),
+      fromLab(wienRobinsonBridgeLab),
     ],
   },
   {
@@ -2686,6 +2814,28 @@ export const SEMESTER_SUBJECTS: readonly SemesterSubjectCatalog[] = [
     ],
   },
   {
+    semesterId: "semester-4",
+    semesterLabel: "Semester 4",
+    subjectId: "05-signals-dsp",
+    subjectLabel: "Signals & DSP",
+    subjectDescription:
+      "Sample, quantize, transform and filter signals: sampling theorem, DFT, convolution, and FIR and IIR filter design.",
+    defaultCircuitId: "sampling-theorem",
+    experiments: [
+      fromLab(samplingTheoremLab),
+      fromLab(quantizationLab),
+      fromLab(compandingLab),
+      fromLab(ltiPropertiesLab),
+      fromLab(convolutionSystemsLab),
+      fromLab(dftIdftLab),
+      fromLab(transformPropertiesLab),
+      fromLab(firLowpassHighpassLab),
+      fromLab(firBandpassBandstopLab),
+      fromLab(iirFilterLab),
+      fromLab(fourierCoefficientsLab),
+    ],
+  },
+  {
     semesterId: "semester-5",
     semesterLabel: "Semester 5",
     subjectId: "01-computer-networks",
@@ -2926,6 +3076,42 @@ export const SEMESTER_SUBJECTS: readonly SemesterSubjectCatalog[] = [
           "gateway",
         ],
       ),
+    ],
+  },
+  {
+    semesterId: "semester-5",
+    semesterLabel: "Semester 5",
+    subjectId: "02-semiconductor-devices",
+    subjectLabel: "Semiconductor Devices",
+    subjectDescription:
+      "Look inside the devices: carrier concentration, the depletion region of a junction, and the MOS capacitor.",
+    defaultCircuitId: "fermi-level-carrier-concentration",
+    experiments: [
+      fromLab(carrierConcentrationLab),
+      fromLab(pnJunctionDepletionLab),
+      fromLab(mosBandDiagramLab),
+      fromLab(mosCvLab),
+    ],
+  },
+  {
+    semesterId: "semester-5",
+    semesterLabel: "Semester 5",
+    subjectId: "03-software-engineering",
+    subjectLabel: "Software Engineering",
+    subjectDescription:
+      "Take a library system from its problem statement to its tests: requirements, estimates, UML, E-R and data flow diagrams, coverage and test suites.",
+    defaultCircuitId: "identifying-requirements",
+    experiments: [
+      fromLab(requirementsLab),
+      fromLab(projectMetricsLab),
+      fromLab(useCaseLab),
+      fromLab(erModellingLab),
+      fromLab(domainClassesLab),
+      fromLab(statechartActivityLab),
+      fromLab(classSequenceLab),
+      fromLab(dataFlowLab),
+      fromLab(testCoverageLab),
+      fromLab(testSuitesLab),
     ],
   },
 ];

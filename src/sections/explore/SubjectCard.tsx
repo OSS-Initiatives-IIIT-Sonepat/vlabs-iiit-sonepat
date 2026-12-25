@@ -14,6 +14,10 @@ const ENABLED_SUBJECTS = new Set([
   "01-analog-electronics",
   "03-FEE",
   "01-digital-electronics",
+  "02-advanced-adders",
+  "04-sequential-logic",
+  "05-digital-logic-design",
+  "06-electrical-measurements",
   "01-combinational-arithmetic",
   "03-programming-fundamentals",
   "04-computer-organisation-architecture",
@@ -26,6 +30,9 @@ const ENABLED_SUBJECTS = new Set([
   "03-microprocessors-and-microcontrollers",
   "01-computer-networks",
   "04-embedded-systems",
+  "05-signals-dsp",
+  "02-semiconductor-devices",
+  "03-software-engineering",
 ]);
 
 type Props = {

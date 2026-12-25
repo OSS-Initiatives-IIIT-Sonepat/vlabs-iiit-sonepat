@@ -59,7 +59,7 @@ export const decoderFunctionsLab = benchLab({
         ["", "Y1", "Y2", "Y3", "Y4", "Y5", "Y6", "Y7"],
       ),
       flag("psu", 95, 170, "+5 V"),
-      line(95, 170, 120, 170),
+      link("w_g1", 120, 170, 95, 170),
       link("w_g2a", 120, 190, 95, 190, 95, 230),
       link("w_g2b", 120, 210, 95, 210),
       gnd(95, 230),

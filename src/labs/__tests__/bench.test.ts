@@ -11,9 +11,14 @@ import { getEntry } from "@/simulator/model/catalog";
 import { validateLayout } from "@/simulator/model/validate";
 
 import lamps from "./bench-lamps.json";
+import { BENCH_LABS } from "./helpers/bench-labs";
 import { compare } from "./helpers/netlist";
 
-const LABS = SEMESTER_CIRCUITS.filter((c) => c.bench);
+/** These carry their expectations with them; see bench-labs-*.test.ts. */
+const OWN_CHECKS = new Set(BENCH_LABS.map((l) => l.circuit.id));
+const LABS = SEMESTER_CIRCUITS.filter(
+  (c) => c.bench && !OWN_CHECKS.has(c.id),
+);
 /** Labs built from logic ICs; the others are drawn part by part. */
 const isDigital = (c: (typeof LABS)[number]) =>
   c.components.some((x) => x.type in CHIPS);
@@ -25,6 +30,8 @@ describe("every bench lab becomes a simulator circuit", () => {
   it("covers the analog and the digital subjects", () => {
     expect(DRAWN.length).toBe(26);
     expect(DIGITAL.length).toBe(57);
+    const shown = new Set(SEMESTER_CIRCUITS.map((c) => c.id));
+    expect([...OWN_CHECKS].filter((id) => !shown.has(id))).toEqual([]);
   });
 
   it.each(LABS.map((c) => [c.id, c] as const))("%s", (_id, circuit) => {

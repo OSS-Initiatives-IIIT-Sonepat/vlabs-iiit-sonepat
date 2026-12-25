@@ -78,6 +78,10 @@ const CodeWorkbench = dynamic(
   () => import("@/labs/CodeLabPage").then((m) => m.CodeWorkbench),
   { ssr: false },
 );
+const ModelBench = dynamic(
+  () => import("@/labs/model/ModelBench").then((m) => m.ModelBench),
+  { ssr: false },
+);
 const SimLabPage = dynamic(
   () => import("@/labs/SimLabPage").then((m) => m.SimLabPage),
   { ssr: false },
@@ -877,7 +881,7 @@ function LabPageStandard({ content }: Props) {
       <div className="flex h-dvh overflow-hidden bg-[var(--color-neutral)] relative">
         {/* ── Scene area (always full screen, stable viewport so Three.js never resizes or resets on sidebar toggle) ── */}
         <div className="absolute inset-0 z-0 overflow-hidden pointer-events-auto">
-          {activeSection && (
+          {activeSection && content.scene !== "model" && (
             <SceneRenderer
               section={activeSection}
               circuit={circuit}
@@ -921,6 +925,24 @@ function LabPageStandard({ content }: Props) {
               }`}
             >
               <CodeWorkbench section={codeSection} />
+            </div>
+          )}
+
+          {/* Workbench of a model lab, beside the text card. */}
+          {content.scene === "model" && (
+            <div className="pointer-events-auto absolute inset-x-4 top-[calc(48vh+2.5rem)] bottom-4 z-[5] lg:top-[5.5rem] lg:left-[452px]">
+              <ModelBench
+                labId={content.id}
+                stepIndex={
+                  activeSection?.type === "procedure"
+                    ? procedureStepIndex
+                    : activeSection?.type === "observation" ||
+                        activeSection?.type === "conclusion"
+                      ? navItems.filter((n) => n.section.type === "procedure")
+                          .length - 1
+                      : null
+                }
+              />
             </div>
           )}
 

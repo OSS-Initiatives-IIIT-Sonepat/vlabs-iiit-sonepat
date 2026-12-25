@@ -16,13 +16,17 @@ import computerNetworks from "./computer-networks";
 import digitalLogicDesign from "./digital-logic-design";
 import embeddedSystems from "./embedded-systems";
 import digitalElectronics from "./digital-electronics";
+import electricalMeasurements from "./electrical-measurements";
 import fee from "./fee";
 import memoryIo from "./memory-io";
 import microprocessors from "./microprocessors";
 import peripheralInterfacing from "./peripheral-interfacing";
 import processorDesign from "./processor-design";
 import programmingFundamentals from "./programming-fundamentals";
+import semiconductorDevices from "./semiconductor-devices";
 import sequentialLogic from "./sequential-logic";
+import signalsDsp from "./signals-dsp";
+import softwareEngineering from "./software-engineering";
 
 // Each figure has its own state type; the card only passes it back in.
 const BUILDERS: Record<string, () => FigureDef<any>> = {
@@ -36,6 +40,7 @@ const BUILDERS: Record<string, () => FigureDef<any>> = {
   "03-combinational-logic": combinationalLogic,
   "04-sequential-logic": sequentialLogic,
   "05-digital-logic-design": digitalLogicDesign,
+  "06-electrical-measurements": electricalMeasurements,
   // Semester 3
   "01-combinational-arithmetic": combinationalArithmetic,
   "04-computer-organisation-architecture": coa,
@@ -49,8 +54,11 @@ const BUILDERS: Record<string, () => FigureDef<any>> = {
   "02-peripheral-interfacing": peripheralInterfacing,
   "03-microprocessors-and-microcontrollers": microprocessors,
   "04-embedded-systems": embeddedSystems,
+  "05-signals-dsp": signalsDsp,
   // Semester 5
   "01-computer-networks": computerNetworks,
+  "02-semiconductor-devices": semiconductorDevices,
+  "03-software-engineering": softwareEngineering,
 };
 
 const built = new Map<string, FigureDef<unknown>>();

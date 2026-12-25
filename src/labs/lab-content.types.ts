@@ -205,9 +205,10 @@ export type LabContent = {
    * dedicated scene. "8085" is the labelled 40-pin package. "osi" is the
    * laptop-to-server bench with a seven-floor stack at each end. "net" is a
    * room of network devices, described by `bench`. "kit" is the 8085
-   * trainer kit, running `trainer`.
+   * trainer kit, running `trainer`. "model" is a workbench of controls, plots
+   * and diagrams (see model/registry.ts).
    */
-  scene?: "8085" | "osi" | "net" | "kit";
+  scene?: "8085" | "osi" | "net" | "kit" | "model";
   /** The devices and cables of a "net" scene. */
   bench?: NetBench;
   /** The program, and the kit before and after it, of a "kit" scene. */
