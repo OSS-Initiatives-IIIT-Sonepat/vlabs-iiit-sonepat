@@ -21,7 +21,7 @@ export const millmanTheoremLab = benchLab({
   aim: "To verify Millman's theorem: to replace three voltage sources in parallel, each with its own series resistance, by one source $E_m$ in series with one resistance $R_m$, and to show that a load takes the same current from both.",
   theory: [
     "Millman's theorem applies to any number of branches between the same two nodes, each made of a source $E_k$ in series with a resistance $R_k$. Seen from the two nodes, they act as a single source $E_m$ in series with a single resistance $R_m$.",
-    "Each branch can be turned into a current source $E_k/R_k$ in parallel with $R_k$. Current sources in parallel add, and so do conductances. Hence $$E_m = \\frac{E_1/R_1 + E_2/R_2 + E_3/R_3}{1/R_1 + 1/R_2 + 1/R_3}$$ and $$R_m = \\frac{1}{1/R_1 + 1/R_2 + 1/R_3}$$",
+    "Each branch can be turned into a current source $E_k/R_k$ in parallel with $R_k$. Current sources in parallel add, and so do conductances. Hence $$\\boxed{E_m = \\frac{E_1/R_1 + E_2/R_2 + E_3/R_3}{1/R_1 + 1/R_2 + 1/R_3}}$$ and $$\\boxed{R_m = \\frac{1}{1/R_1 + 1/R_2 + 1/R_3}}$$",
     "With $E_1 = 9$ V, $R_1 = 1$ kΩ, $E_2 = 6$ V, $R_2 = 2.2$ kΩ, $E_3 = 5$ V and $R_3 = 4.7$ kΩ, the source currents add up to $9 + 2.727 + 1.064 = 12.79$ mA and the conductances to $1.667$ mS. So $E_m = 7.67$ V and $R_m = 600$ Ω.",
     "A load of 1 kΩ then takes $I_L = E_m / (R_m + R_L) = 7.67 / 1600 = 4.80$ mA. The theorem saves writing a set of node or mesh equations when many sources feed the same two nodes.",
   ],

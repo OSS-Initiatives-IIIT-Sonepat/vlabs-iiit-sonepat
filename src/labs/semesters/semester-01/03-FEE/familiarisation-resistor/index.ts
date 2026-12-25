@@ -13,7 +13,7 @@ export const familiarisationResistorLab = benchLab({
     "A resistor opposes the current: $V = IR$. Its power rating (often 1/4 W) says how much heat $P = I^2R$ it can give off without damage.",
     "The value is printed as coloured bands. The digits are black 0, brown 1, red 2, orange 3, yellow 4, green 5, blue 6, violet 7, grey 8, white 9. On a resistor with four bands the first two are digits, the third is the number of zeros, and the fourth is the tolerance: gold ±5%, silver ±10%.",
     "Brown, black, red, gold is 1, 0 and two zeros: 1000 Ω ±5%. Red, red, red, gold is 2200 Ω ±5%. A real 1 kΩ resistor of this kind may have anything from 950 Ω to 1050 Ω.",
-    "In series the same current flows through both resistors, and the resistances add: $$R_s = R_1 + R_2$$ In parallel both have the same voltage, and the currents add: $$R_p = \\frac{R_1R_2}{R_1 + R_2}$$ The result is always smaller than the smaller of the two.",
+    "In series the same current flows through both resistors, and the resistances add: $$\\boxed{R_s = R_1 + R_2}$$ In parallel both have the same voltage, and the currents add: $$\\boxed{R_p = \\frac{R_1R_2}{R_1 + R_2}}$$ The result is always smaller than the smaller of the two.",
     "An ohmmeter sends a small current of its own through the resistor. The circuit must therefore be switched off, and the resistor must not be held with both hands, because the body would be in parallel with it.",
   ],
   apparatus: [

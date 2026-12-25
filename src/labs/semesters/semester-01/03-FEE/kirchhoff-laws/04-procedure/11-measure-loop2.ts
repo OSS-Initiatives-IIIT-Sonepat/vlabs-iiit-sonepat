@@ -3,7 +3,7 @@ import { step11 as schematic } from "@/labs/schematics/semester-01/03-FEE/kirchh
 
 export const step: SceneProcedureStep = {
   label: "Check KVL around loop 2.",
-  body: "Add the voltmeter across R2. It reads −0.67 V, the same sign as I2. Loop 2: 6.00 − (−0.67) − 6.67 = 0.",
+  body: "Add the voltmeter across R2. It reads −0.67 V, the same sign as I2. Loop 2 is V2, R2 and R3:\n$$6.00 - (-0.67) - 6.67 = 0$$",
   show: [
     "bb",
     "psu1",

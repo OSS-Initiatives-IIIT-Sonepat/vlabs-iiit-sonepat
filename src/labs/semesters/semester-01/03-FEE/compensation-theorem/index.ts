@@ -21,7 +21,7 @@ export const compensationTheoremLab = benchLab({
   aim: "To verify the compensation theorem: when a branch that carries a current I changes its resistance by ΔR, every change in the network is the one caused by a source $V_c = I\\,\\Delta R$ in that branch, opposing I, with all other sources switched off.",
   theory: [
     "Resistances change: a part warms up, or a meter is put into a branch. The compensation theorem gives the change of the currents directly, without solving the whole network again.",
-    "Let a branch of resistance R carry the current I. If the resistance becomes $R + \\Delta R$, the current becomes $I + \\Delta I$. By superposition, the changes alone are found in the same network with all its sources off, the branch at its new value $R + \\Delta R$, and one source $$V_c = I\\,\\Delta R$$ in the branch, directed against the original current.",
+    "Let a branch of resistance R carry the current I. If the resistance becomes $R + \\Delta R$, the current becomes $I + \\Delta I$. By superposition, the changes alone are found in the same network with all its sources off, the branch at its new value $R + \\Delta R$, and one source $$\\boxed{V_c = I\\,\\Delta R}$$ in the branch, directed against the original current.",
     "Here E = 10 V feeds R1 = 1 kΩ in series and R2 = 2.2 kΩ across the line. The branch under test, R3 = 1 kΩ, sees 6.875 V behind 687.5 Ω, so $I = 6.875/1687.5 = 4.07$ mA. With ΔR = 470 Ω the current falls to $6.875/2157.5 = 3.19$ mA, a change of −0.888 mA.",
     "The theorem says the same with one step: $V_c = 4.074 \\times 0.47 = 1.915$ V, and $\\Delta I = -1.915/(687.5 + 1470) = -0.888$ mA. It holds for linear networks, and is the basis of estimating the error an ammeter makes by its own resistance.",
   ],

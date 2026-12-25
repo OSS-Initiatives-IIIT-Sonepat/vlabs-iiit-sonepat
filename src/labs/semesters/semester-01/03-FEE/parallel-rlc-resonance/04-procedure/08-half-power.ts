@@ -3,7 +3,7 @@ import { step08 as schematic } from "@/labs/schematics/semester-01/03-FEE/parall
 
 export const step: SceneProcedureStep = {
   label: "Mark the half-power frequencies.",
-  body: "The half-power currents are $\\sqrt{2} \\times 2.00 = 2.83\\,\\mathrm{mA}$. They fall at $f_1 = 4.30\\,\\mathrm{kHz}$ and $f_2 = 5.89\\,\\mathrm{kHz}$. Then $BW = 1.59\\,\\mathrm{kHz}$ and $Q = f_0 / BW = 3.16$. The meter is parked on $f_1$.",
+  body: "The half-power current is $\\sqrt{2}$ times the minimum:\n$$\\sqrt{2} \\times 2.00 = 2.83\\text{ mA}$$\nIt is reached at $f_1 = 4.30$ kHz and $f_2 = 5.89$ kHz. From these:\n$$BW = 5.89 - 4.30 = 1.59\\text{ kHz}$$\n$$Q = \\frac{f_0}{BW} = \\frac{5.03}{1.59} = 3.16$$\nThe meter is parked on $f_1$.",
   show: [
     "bb",
     "r1",

@@ -20,7 +20,7 @@ export const familiarisationInductorLab = benchLab({
   theory: [
     "An inductor is a coil of wire, often with a core of iron or ferrite. A current builds up a magnetic field, which stores the energy $\\tfrac12 LI^2$. The unit is the henry. Values run from microhenries (air coils for radio) to several henries (chokes with an iron core).",
     "Small inductors look like resistors and carry the same colour code, in microhenries. Larger ones have the value printed on them.",
-    "A voltage appears only while the current changes: $v = L\\,di/dt$. With a steady DC the coil is just a piece of wire with a small resistance. With AC it hinders the current with the reactance $$X_L = 2\\pi fL$$ At 1 kHz, 100 mH has 628 Ω.",
+    "A voltage appears only while the current changes: $v = L\\,di/dt$. With a steady DC the coil is just a piece of wire with a small resistance. With AC it hinders the current with the reactance $$\\boxed{X_L = 2\\pi fL}$$ At 1 kHz, 100 mH has 628 Ω.",
     "Coils that do not influence each other combine like resistors. In series: $L_s = L_1 + L_2$. In parallel: $$L_p = \\frac{L_1L_2}{L_1 + L_2}$$",
     "Never switch off the current of a large coil suddenly. The coil tries to keep the current flowing and produces a high voltage. A diode across the coil protects the switch.",
   ],

@@ -19,8 +19,8 @@ export const familiarisationCapacitorLab = benchLab({
   theory: [
     "A capacitor consists of two conducting plates with an insulator, the dielectric, between them. It stores the charge $Q = CV$ and the energy $\\tfrac12 CV^2$. Common types are ceramic and film capacitors (picofarads to microfarads, no polarity) and electrolytic capacitors (1 µF and more, with a marked − lead that must go to the lower voltage).",
     "Small capacitors carry a three-digit code in picofarads: 104 means 10 followed by four zeros, 100 000 pF = 0.1 µF. The code 473 is 47 nF, and 222 is 2.2 nF.",
-    "A current flows only while the voltage changes: $i = C\\,dv/dt$. With DC the current stops as soon as the capacitor is charged. With AC it flows all the time, and the capacitor acts like a resistance, the reactance $$X_C = \\frac{1}{2\\pi fC}$$ At 1 kHz, 0.1 µF has 1592 Ω.",
-    "In parallel the plate areas add, and so do the capacitances: $C_p = C_1 + C_2$. In series the same charge is on both, and the result is smaller: $$C_s = \\frac{C_1C_2}{C_1 + C_2}$$ This is the opposite of the rule for resistors.",
+    "A current flows only while the voltage changes: $i = C\\,dv/dt$. With DC the current stops as soon as the capacitor is charged. With AC it flows all the time, and the capacitor acts like a resistance, the reactance $$\\boxed{X_C = \\frac{1}{2\\pi fC}}$$ At 1 kHz, 0.1 µF has 1592 Ω.",
+    "In parallel the plate areas add, and so do the capacitances: $C_p = C_1 + C_2$. In series the same charge is on both, and the result is smaller: $$\\boxed{C_s = \\frac{C_1C_2}{C_1 + C_2}}$$ This is the opposite of the rule for resistors.",
   ],
   apparatus: [
     ["Film capacitors", "0.1 µF (code 104). Quantity: 2"],
