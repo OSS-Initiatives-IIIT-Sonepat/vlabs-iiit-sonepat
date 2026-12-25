@@ -17,6 +17,12 @@
     }
   },
   "menu": {
+    "simulationBanner": {
+      "label": "Announcement",
+      "message": "Simulation platform is now live.",
+      "visit": "Visit",
+      "close": "Close announcement"
+    },
     "nav": {
       "home": "Home",
       "blog": "Blog",
