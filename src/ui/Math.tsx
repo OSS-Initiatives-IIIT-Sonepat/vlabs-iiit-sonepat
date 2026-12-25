@@ -21,6 +21,23 @@ type Props = { text: string };
 export const VERBATIM =
   /(```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]*?\$\$|\$(?:[^$\n])+?\$)/g;
 
+/** The result to remember stands in a tinted frame. */
+export const MACROS = {
+  "\\boxed": "\\fcolorbox{royalblue}{aliceblue}{$\\displaystyle\\;#1\\;$}",
+};
+
+/** A number stays on one line with its unit, also when it ends a formula. */
+const UNIT =
+  "(?:[kM]?Ω|[mk]?V|[mµn]?A|[mµ]?W|[kM]?Hz|[mµn]?s|[mµnp]?F|m?H|dB|mS|°C)(?![A-Za-z])";
+const AFTER_NUMBER = new RegExp(`(\\d) (?=${UNIT})`, "g");
+const AFTER_MATH = new RegExp(`^ ${UNIT}[.,;:)]?`);
+
+/** The unit with which `text` goes on after the formula `math`. */
+const unitAfter = (math: string | undefined, text: string) =>
+  math?.endsWith("$") && !math.startsWith("$$") && math.length < 40
+    ? (AFTER_MATH.exec(text)?.[0] ?? "")
+    : "";
+
 /** The paragraphs of a step: one per line, but code stays in one piece. */
 export function paragraphsOf(body: string): string[] {
   return body
@@ -67,11 +84,12 @@ export function MathText({ text }: Props) {
         const html = katex.renderToString(expr, {
           displayMode: true,
           throwOnError: false,
+          macros: { ...MACROS },
         });
         nodes.push(
           <span
             key={i}
-            style={{ display: "block", margin: "10px 0", overflowX: "auto" }}
+            className="block overflow-x-auto py-1 [&_.katex-display]:!my-0"
             dangerouslySetInnerHTML={{ __html: html }}
           />,
         );
@@ -89,7 +107,13 @@ export function MathText({ text }: Props) {
           displayMode: false,
           throwOnError: false,
         });
-        nodes.push(<span key={i} dangerouslySetInnerHTML={{ __html: html }} />);
+        const unit = unitAfter(seg, parts[i + 1] ?? "");
+        nodes.push(
+          <span key={i} className={unit ? "whitespace-nowrap" : undefined}>
+            <span dangerouslySetInnerHTML={{ __html: html }} />
+            {unit}
+          </span>,
+        );
       } catch {
         nodes.push(<span key={i}>{seg}</span>);
       }
@@ -97,7 +121,10 @@ export function MathText({ text }: Props) {
     }
 
     // Plain text: handle **bold**, *italic*, and \n
-    seg.split("\n").forEach((line, li, lines) => {
+    const plain = seg
+      .slice(unitAfter(parts[i - 1], seg).length)
+      .replace(AFTER_NUMBER, "$1\u00a0");
+    plain.split("\n").forEach((line, li) => {
       if (li > 0) nodes.push(<br key={`${i}-br-${li}`} />);
 
       line.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g).forEach((chunk, ci) => {

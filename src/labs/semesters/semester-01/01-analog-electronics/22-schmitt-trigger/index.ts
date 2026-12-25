@@ -29,7 +29,7 @@ export const schmittTriggerLab = benchLab({
   theory: [
     "A comparator switches its output when the input passes a reference. With a slow or noisy input it may switch many times at one crossing. The Schmitt trigger cures this with two different levels, one for a rising input and one for a falling input.",
     "The input goes to the inverting pin. A divider $R_1$, $R_2$ brings a part of the output back to the non-inverting pin. This is positive feedback: any move of the output helps itself on, so the output is always at one of its limits, $+V_{sat}$ or $-V_{sat}$.",
-    "While the output is at $+V_{sat}$, the non-inverting pin is at the upper threshold, and the input must rise above it to switch the output. After that the pin is at the lower threshold: $$V_{UT} = +V_{sat}\\frac{R_1}{R_1 + R_2}, \\qquad V_{LT} = -V_{sat}\\frac{R_1}{R_1 + R_2}$$",
+    "While the output is at $+V_{sat}$, the non-inverting pin is at the upper threshold, and the input must rise above it to switch the output. After that the pin is at the lower threshold: $$\\boxed{\\begin{gathered} V_{UT} = +V_{sat}\\frac{R_1}{R_1 + R_2} \\\\[4pt] V_{LT} = -V_{sat}\\frac{R_1}{R_1 + R_2} \\end{gathered}}$$",
     "The gap $V_H = V_{UT} - V_{LT}$ is the hysteresis. An LM741 on ±12 V reaches about ±10.5 V. With $R_1$ = 10 kΩ and $R_2$ = 100 kΩ the thresholds are ±0.955 V and $V_H$ = 1.91 V.",
   ],
   apparatus: [

@@ -32,7 +32,7 @@ export const activeFiltersLab = benchLab({
   aim: "To build first-order and second-order active filters with an op-amp, and to measure their pass-band gain, cut-off frequency and roll-off.",
   theory: [
     "A passive RC filter loses signal and changes when a load is connected. An active filter puts an op-amp behind the RC network: the op-amp draws no current from it, drives the load, and can add gain.",
-    "The op-amp is wired as a non-inverting amplifier with $K = 1 + R_f/R_1$. A first-order filter has one RC pair. Its gain is $$|H| = \\frac{K}{\\sqrt{1 + (f/f_c)^2}}, \\qquad f_c = \\frac{1}{2\\pi RC}$$ At $f_c$ the gain is $0.707K$ (−3 dB), and beyond it falls by 20 dB per decade.",
+    "The op-amp is wired as a non-inverting amplifier with $K = 1 + R_f/R_1$. A first-order filter has one RC pair. Its gain is $$\\boxed{\\begin{gathered} |H| = \\frac{K}{\\sqrt{1 + (f/f_c)^2}} \\\\[4pt] f_c = \\frac{1}{2\\pi RC} \\end{gathered}}$$ At $f_c$ the gain is $0.707K$ (−3 dB), and beyond it falls by 20 dB per decade.",
     "A second-order filter uses two RC pairs. In the Sallen-Key circuit the first capacitor returns to the output instead of ground; this feedback keeps the gain up near $f_c$. With equal parts, $$|H| = \\frac{K}{\\sqrt{\\left(1 - (f/f_c)^2\\right)^2 + (f/(Q f_c))^2}}, \\qquad Q = \\frac{1}{3 - K}$$ Beyond $f_c$ the gain falls by 40 dB per decade. The flattest response (Butterworth) needs Q = 0.707, that is K = 1.586.",
     "Here R = 10 kΩ and C = 10 nF give $f_c$ = 1.59 kHz. $R_1$ = 10 kΩ and $R_f$ = 5.6 kΩ give K = 1.56 and Q = 0.69, close to Butterworth. Exchanging every R and C of the RC network turns the low-pass filter into a high-pass filter with the same $f_c$.",
   ],

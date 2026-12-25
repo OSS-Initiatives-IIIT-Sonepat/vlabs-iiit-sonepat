@@ -3,7 +3,7 @@ import { step12 as schematic } from "@/labs/schematics/semester-01/01-analog-ele
 
 export const step: SceneProcedureStep = {
   label: "Find ri, ro and beta.",
-  body: "Restore $V_{CE} = 5.00\\,\\mathrm{V}$ and $I_B = 40\\,\\mu\\mathrm{A}$, where $I_C = 4.10\\,\\mathrm{mA}$. Then $\\beta = 4.10\\,\\mathrm{mA} / 40\\,\\mu\\mathrm{A} = 102.5$, $r_i = 0.02\\,\\mathrm{V} / 20\\,\\mu\\mathrm{A} = 1.0\\,\\mathrm{k}\\Omega$ and $r_o = 50\\,\\mathrm{k}\\Omega$.",
+  body: "Restore $V_{CE} = 5.00$ V and $I_B = 40\\ \\mu$A, where $I_C = 4.10$ mA. Now put the readings together:\n$$\\beta = \\frac{4.10\\text{ mA}}{40\\ \\mu\\text{A}} = 102.5$$\n$$r_i = \\frac{0.02\\text{ V}}{20\\ \\mu\\text{A}} = 1.0\\text{ k}\\Omega$$\n$$r_o = \\frac{3\\text{ V}}{0.06\\text{ mA}} = 50\\text{ k}\\Omega$$",
   show: [
     "bb",
     "q1",

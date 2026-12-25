@@ -18,7 +18,7 @@ export const oscilloscopeFunctionGeneratorLab = benchLab({
   aim: "To learn the use of the function generator and the oscilloscope: to set a waveform and to measure its peak-to-peak voltage, period, frequency, DC offset and RMS value.",
   theory: [
     "An oscilloscope draws voltage against time. The vertical scale is set with VOLTS/DIV, the horizontal scale with TIME/DIV. The screen usually has 8 divisions in height and 10 in width.",
-    "The peak-to-peak voltage is the height of the trace in divisions times VOLTS/DIV. The period T is the length of one cycle in divisions times TIME/DIV, and $$f = \\frac{1}{T}$$",
+    "The peak-to-peak voltage is the height of the trace in divisions times VOLTS/DIV. The period T is the length of one cycle in divisions times TIME/DIV, and $$\\boxed{f = \\frac{1}{T}}$$",
     "The trigger starts each sweep at the same point of the wave, for example when it rises through zero. Without it the picture runs across the screen.",
     "With the coupling on DC the whole signal is shown. With AC a capacitor removes the mean value, which helps to see a small ripple on a large DC voltage.",
     "A function generator gives sine, square and triangular waves. Amplitude, frequency and DC offset can be set. Its output resistance is 50 Ω.",

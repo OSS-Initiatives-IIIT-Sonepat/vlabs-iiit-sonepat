@@ -34,7 +34,7 @@ export const timer555MonostableLab = benchLab({
   aim: "To build a monostable multivibrator (one-shot) with the NE555 timer, to trigger it, and to compare the length of its output pulse with $T = 1.1RC$.",
   theory: [
     "A monostable circuit has one stable state. At rest the output is low and the DISCH pin holds the capacitor C empty. A short negative pulse at TRIG, below $V_{CC}/3$, sets the output high and releases the capacitor.",
-    "C then charges through R towards $V_{CC}$. When it reaches $2V_{CC}/3$ the THRES comparator ends the pulse, and C is emptied at once. The time to charge from 0 to two thirds is $$T = RC\\ln 3 = 1.1\\,RC$$",
+    "C then charges through R towards $V_{CC}$. When it reaches $2V_{CC}/3$ the THRES comparator ends the pulse, and C is emptied at once. The time to charge from 0 to two thirds is $$\\boxed{T = RC\\ln 3 = 1.1\\,RC}$$",
     "The trigger must be over before the pulse ends, or the output stays high. A capacitor $C_T$ and resistor $R_T$ turn each falling edge of a square wave into a short negative spike. The diode clips the positive spike of the rising edge, which would lift the pin above the supply.",
     "With R = 100 kΩ and C = 0.1 µF, T = 11 ms. If the trigger comes every 25 ms, the output is high for 44% of the time, and a DC voltmeter shows this share of the output swing. That gives a second way to measure T.",
   ],

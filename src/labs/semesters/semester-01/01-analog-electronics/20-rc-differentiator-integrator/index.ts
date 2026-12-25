@@ -28,8 +28,8 @@ export const rcDifferentiatorIntegratorLab = benchLab({
   aim: "To study the response of RC circuits to a square wave, and to find how the time constant decides whether the circuit differentiates, integrates or just passes the wave.",
   theory: [
     "In a series RC circuit the output is taken either across R or across C. The product $\\tau = RC$ is the time constant: a sudden change dies out to 37% after one τ and is over after about five.",
-    "Differentiator: output across R. The current is $C\\,dV_C/dt$. If τ is much shorter than the half period, nearly all of the input is across C, and $$v_o \\approx RC\\,\\frac{dv_i}{dt}$$ A square wave gives a short spike at every edge. The spike is as high as the full step of the input (2 V for a wave of ±1 V).",
-    "Integrator: output across C. If τ is much longer than the half period, nearly all of the input is across R, so the current is $v_i/R$ and $$v_o \\approx \\frac{1}{RC}\\int v_i\\,dt$$ A square wave gives a triangle.",
+    "Differentiator: output across R. The current is $C\\,dV_C/dt$. If τ is much shorter than the half period, nearly all of the input is across C, and $$\\boxed{v_o \\approx RC\\,\\frac{dv_i}{dt}}$$ A square wave gives a short spike at every edge. The spike is as high as the full step of the input (2 V for a wave of ±1 V).",
+    "Integrator: output across C. If τ is much longer than the half period, nearly all of the input is across R, so the current is $v_i/R$ and $$\\boxed{v_o \\approx \\frac{1}{RC}\\int v_i\\,dt}$$ A square wave gives a triangle.",
     "Exactly, for a square wave of ±V and period T, the integrator output swings by $2V\\tanh(T/4\\tau)$ and the differentiator output by $4V/(1 + e^{-T/2\\tau})$. With R = 10 kΩ, C = 10 nF gives τ = 0.1 ms and C = 0.1 µF gives τ = 1 ms. The half period at 1 kHz is 0.5 ms, so the first suits the differentiator and the second the integrator.",
   ],
   apparatus: [

@@ -9,10 +9,18 @@ export const theory: LabSection = {
   audioPath:
     "/semesters/semester-01/01-analog-electronics/half-wave-rectifier/02-theory.mp3",
   paragraphs: [
-    "A half-wave rectifier converts an alternating current (AC) input into a pulsating direct current (DC) output by allowing current to flow through the load during only one half-cycle of the input waveform.",
-    "The diode D1 is forward biased during the positive half-cycle of the AC input, conducting and dropping roughly $0.7\\,V$ across itself (for a silicon diode). During the negative half-cycle, D1 is reverse biased and blocks conduction, so no current flows through the load $R_L$.",
-    "For a sinusoidal input with peak voltage $V_m$, the average (DC) output voltage across the load, ignoring the diode forward drop, is $V_{dc} = \\dfrac{V_m}{\\pi} \\approx 0.318\\,V_m$.",
-    "The raw rectified output still contains a large AC ripple component, since current flows only for half of each cycle. Adding a filter capacitor $C_1$ in parallel with $R_L$ charges during conduction and discharges through $R_L$ when the diode is reverse biased, smoothing the output and raising the effective $V_{dc}$ closer to $V_m$.",
-    "The ripple factor $r = \\dfrac{V_{r(rms)}}{V_{dc}}$ quantifies the residual AC content in the filtered output; a larger filter capacitance or load resistance reduces ripple by slowing the capacitor\u2019s discharge between conduction pulses.",
+    "The mains gives AC, but nearly every electronic circuit needs DC. The first step from one to the other is a diode. It conducts in one direction only, so it lets one half of each AC cycle through to the load and blocks the other.",
+    "**Positive half-cycle.** The anode of D1 is positive and the diode conducts. The load gets the input voltage, less the 0.7 V that the diode keeps for itself.",
+    "**Negative half-cycle.** The diode is reverse biased and blocks. No current flows, and the load voltage is zero. The whole input voltage now stands across the diode, so it must be rated for at least $V_m$.",
+    "**The average output.** A DC voltmeter shows the mean value over a whole cycle. Half of the cycle gives a half sine and the other half gives nothing:",
+    "$$V_{dc} = \\frac{1}{2\\pi}\\int_0^{\\pi} V_m \\sin\\theta\\, d\\theta$$",
+    "$$\\boxed{V_{dc} = \\frac{V_m}{\\pi} = 0.318\\,V_m}$$",
+    "**Example.** For a peak of $V_m = 12$ V:",
+    "$$V_{dc} = \\frac{12}{\\pi} = 3.82\\text{ V}$$",
+    "The diode drop lowers the peak to about 11.3 V, which brings the mean down to about 3.6 V. The meter shows 3.5 V.",
+    "**Adding a capacitor.** The output is still far from steady. A capacitor across the load charges to the peak while the diode conducts, and feeds the load alone while it does not. The gaps are filled, and the mean value climbs towards the peak.",
+    "**Ripple** is what remains of the up and down. The ripple factor compares it with the DC value:",
+    "$$r = \\frac{V_{r(rms)}}{V_{dc}}$$",
+    "Without a capacitor $r = 1.21$: there is more ripple than DC. A larger capacitor or a larger load resistance slows the discharge and makes the ripple smaller.",
   ],
 };

@@ -33,7 +33,7 @@ export const timer555AstableLab = benchLab({
   theory: [
     "Inside the 555, three equal resistors divide the supply into thirds. Two comparators watch the capacitor: below $V_{CC}/3$ at the TRIG pin the output is set high; above $2V_{CC}/3$ at the THRES pin it is set low. While the output is low, a transistor connects the DISCH pin to ground.",
     "In the astable circuit, C charges through $R_A + R_B$ up to $2V_{CC}/3$. The output then goes low and C discharges through $R_B$ alone into the DISCH pin, down to $V_{CC}/3$, and so on without end.",
-    "Each part of the cycle is a charge between one third and two thirds, which takes $\\ln 2 = 0.693$ time constants: $$t_H = 0.693\\,(R_A + R_B)\\,C, \\qquad t_L = 0.693\\,R_B C$$ $$f = \\frac{1.44}{(R_A + 2R_B)\\,C}, \\qquad D = \\frac{R_A + R_B}{R_A + 2R_B}$$",
+    "Each part of the cycle is a charge between one third and two thirds, which takes $\\ln 2 = 0.693$ time constants: $$t_H = 0.693\\,(R_A + R_B)\\,C, \\qquad t_L = 0.693\\,R_B C$$ $$\\boxed{\\begin{gathered} f = \\frac{1.44}{(R_A + 2R_B)\\,C} \\\\[4pt] D = \\frac{R_A + R_B}{R_A + 2R_B} \\end{gathered}}$$",
     "The supply voltage does not appear in the formula. The duty cycle is always above 50% in this circuit, because the charging path is the longer one. With $R_A$ = 10 kΩ, $R_B$ = 47 kΩ and C = 0.1 µF: f = 139 Hz and D = 55%.",
   ],
   apparatus: [

@@ -3,7 +3,7 @@ import { step08 as schematic } from "@/labs/schematics/semester-01/01-analog-ele
 
 export const step: SceneProcedureStep = {
   label: "Line regulation: set Vin = 10 V.",
-  body: "Raise Vin to 10 V and note Vout. It stays at about 5.10 V. IR = (10 - 5.1) / 330 ≈ 14.85 mA, IL = 5.10 mA, so IZ ≈ 9.75 mA. The extra input current flows through the Zener diode, not through the load.",
+  body: "Raise Vin to 10 V. Vout stays at about 5.10 V.\n$$I_R = \\frac{10 - 5.1}{330} = 14.85\\text{ mA}$$\n$$I_Z = 14.85 - 5.10 = 9.75\\text{ mA}$$\nCompare with the step before: the input current grew by 6 mA, and all of it went through the Zener diode. The load current did not change.",
   show: [
     "bb",
     "psu",

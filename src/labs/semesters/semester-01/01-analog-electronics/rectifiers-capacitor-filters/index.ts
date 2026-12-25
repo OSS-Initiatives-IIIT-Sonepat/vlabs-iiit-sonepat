@@ -26,7 +26,7 @@ export const rectifiersCapacitorFiltersLab = benchLab({
   theory: [
     "A bridge rectifier turns both halves of the AC wave the same way up. Without a filter the output rises and falls between zero and the peak 100 times in a second on a 50 Hz supply. Its ripple factor, the ratio of the AC part to the DC part, is about 0.5.",
     "A capacitor across the load charges to the peak while two of the diodes conduct. When the input falls below the capacitor voltage, all diodes turn off and the capacitor alone feeds the load until the next peak.",
-    "The voltage lost between two peaks is the ripple. For a small ripple $$V_{r(pp)} \\approx \\frac{I_L}{2fC}, \\qquad \\gamma = \\frac{V_{r(pp)}}{2\\sqrt{3}\\,V_{DC}} \\approx \\frac{1}{4\\sqrt{3}\\,f R_L C}$$ where f is the 50 Hz of the supply. Ten times the capacitance gives a tenth of the ripple, and a larger load current gives more ripple.",
+    "The voltage lost between two peaks is the ripple. For a small ripple $$\\boxed{\\begin{gathered} V_{r(pp)} \\approx \\frac{I_L}{2fC} \\\\[4pt] \\gamma = \\frac{V_{r(pp)}}{2\\sqrt{3}\\,V_{DC}} \\approx \\frac{1}{4\\sqrt{3}\\,f R_L C} \\end{gathered}}$$ where f is the 50 Hz of the supply. Ten times the capacitance gives a tenth of the ripple, and a larger load current gives more ripple.",
     "The peak is $9\\sqrt{2} = 12.7$ V less two diode drops, about 11.3 V. The diodes now conduct only for a short time near each peak and must deliver the whole charge in that time, so a large capacitor means high current pulses in the diodes.",
   ],
   apparatus: [

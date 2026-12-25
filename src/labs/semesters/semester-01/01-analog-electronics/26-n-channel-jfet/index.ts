@@ -28,7 +28,7 @@ export const nChannelJfetLab = benchLab({
   theory: [
     "A JFET is a bar of N-type silicon, the channel, between two contacts called drain and source. The gate is a P-type region along the channel. The gate junction is kept reverse biased, so almost no gate current flows; its depletion layer grows into the channel and makes it narrower. The gate VOLTAGE controls the drain current.",
     "The drain is positive with respect to the source, and the gate is negative. With $V_{GS} = 0$ the channel is widest. The current first rises with $V_{DS}$ as in a resistor (ohmic region), and levels off when $|V_{DS}|$ reaches the pinch-off voltage $V_P$. This current is called $I_{DSS}$.",
-    "In the saturation region the current follows Shockley's equation $$|I_D| = I_{DSS}\\left(1 - \\frac{|V_{GS}|}{V_P}\\right)^2$$ and it is zero for $|V_{GS}| \\ge V_P$. The current still rises slightly with $V_{DS}$, by about 1% per volt here, because the channel gets a little shorter.",
+    "In the saturation region the current follows Shockley's equation $$\\boxed{|I_D| = I_{DSS}\\left(1 - \\frac{|V_{GS}|}{V_P}\\right)^2}$$ and it is zero for $|V_{GS}| \\ge V_P$. The current still rises slightly with $V_{DS}$, by about 1% per volt here, because the channel gets a little shorter.",
     "The transconductance $g_m = \\Delta I_D/\\Delta V_{GS}$ tells how strongly the gate controls the current. It is largest at $V_{GS} = 0$, where $g_{m0} = 2I_{DSS}/V_P$.",
   ],
   apparatus: [
