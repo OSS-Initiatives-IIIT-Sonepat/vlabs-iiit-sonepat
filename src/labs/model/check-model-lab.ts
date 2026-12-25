@@ -67,6 +67,19 @@ function viewProblems(view: View): string[] {
       }),
     );
   }
+  if (view.kind === "timing") {
+    const last = view.columns.length;
+    for (const s of view.signals) {
+      const times =
+        "bus" in s
+          ? s.bus.flatMap((b) => [b.from, b.to])
+          : s.levels.map((l) => l[0]);
+      if (times.some((t, i) => t < 0 || t > last || t < (times[i - 1] ?? 0)))
+        at(`${s.name} is not in order of time`);
+    }
+    if (view.cursor !== undefined && (view.cursor < 0 || view.cursor > last))
+      at("the cursor is outside");
+  }
   if (view.kind === "table")
     for (const row of view.rows)
       if (row.length !== view.headers.length) at("a row has the wrong length");

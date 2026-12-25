@@ -1100,6 +1100,21 @@ import { careyFosterBridgeLab } from "./semester-02/06-electrical-measurements/0
 import { kelvinDoubleBridgeLab } from "./semester-02/06-electrical-measurements/10-kelvin-double-bridge";
 import { megohmBridgeLab } from "./semester-02/06-electrical-measurements/11-megohm-bridge";
 import { wienRobinsonBridgeLab } from "./semester-02/06-electrical-measurements/12-wien-robinson-bridge";
+import { architecture8085Lab } from "./semester-04/03-microprocessors-and-microcontrollers/02-architecture";
+import { addressLatch8085Lab } from "./semester-04/03-microprocessors-and-microcontrollers/03-address-latch";
+import { timingDiagram8085Lab } from "./semester-04/03-microprocessors-and-microcontrollers/04-timing-diagram";
+import { memoryInterfacing8085Lab } from "./semester-04/03-microprocessors-and-microcontrollers/05-memory-interfacing";
+import { stackSubroutine8085Lab } from "./semester-04/03-microprocessors-and-microcontrollers/06-stack-subroutine";
+import { interrupts8085Lab } from "./semester-04/03-microprocessors-and-microcontrollers/07-interrupts";
+import { serialIo8085Lab } from "./semester-04/03-microprocessors-and-microcontrollers/08-serial-io";
+import { ppi8255Lab } from "./semester-04/03-microprocessors-and-microcontrollers/09-8255-ppi";
+import { timer8254Lab } from "./semester-04/03-microprocessors-and-microcontrollers/10-8254-timer";
+import { pic8259Lab } from "./semester-04/03-microprocessors-and-microcontrollers/11-8259-pic";
+import { keypad8255Lab } from "./semester-04/03-microprocessors-and-microcontrollers/12-keypad";
+import { trafficLight8255Lab } from "./semester-04/03-microprocessors-and-microcontrollers/13-traffic-light";
+import { stepperMotor8255Lab } from "./semester-04/03-microprocessors-and-microcontrollers/14-stepper-motor";
+import { addressing8086Lab } from "./semester-04/03-microprocessors-and-microcontrollers/15-8086-addressing";
+import { timer8051Lab } from "./semester-04/03-microprocessors-and-microcontrollers/16-8051-timer";
 import { samplingTheoremLab } from "./semester-04/05-signals-dsp/01-sampling-theorem";
 import { quantizationLab } from "./semester-04/05-signals-dsp/02-quantization";
 import { compandingLab } from "./semester-04/05-signals-dsp/03-companding";
@@ -2685,7 +2700,7 @@ export const SEMESTER_SUBJECTS: readonly SemesterSubjectCatalog[] = [
     subjectId: "03-microprocessors-and-microcontrollers",
     subjectLabel: "Microprocessors and Microcontrollers",
     subjectDescription:
-      "What a microprocessor is, why the 8085 was built, and what each of its 40 pins does in a machine cycle.",
+      "The 8085 from its pins to its interrupts, the chips around it (8255, 8254, 8259), and a look at the 8086 and the 8051.",
     defaultCircuitId: "8085-pin-labelling",
     experiments: [
       fromBuilt(
@@ -2701,6 +2716,21 @@ export const SEMESTER_SUBJECTS: readonly SemesterSubjectCatalog[] = [
           "multiplexed bus",
         ],
       ),
+      fromLab(architecture8085Lab),
+      fromLab(addressLatch8085Lab),
+      fromLab(timingDiagram8085Lab),
+      fromLab(memoryInterfacing8085Lab),
+      fromLab(stackSubroutine8085Lab),
+      fromLab(interrupts8085Lab),
+      fromLab(serialIo8085Lab),
+      fromLab(ppi8255Lab),
+      fromLab(timer8254Lab),
+      fromLab(pic8259Lab),
+      fromLab(keypad8255Lab),
+      fromLab(trafficLight8255Lab),
+      fromLab(stepperMotor8255Lab),
+      fromLab(addressing8086Lab),
+      fromLab(timer8051Lab),
     ],
   },
   {

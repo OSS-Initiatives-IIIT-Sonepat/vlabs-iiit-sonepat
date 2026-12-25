@@ -80,7 +80,7 @@ export const sevenSegmentTheoryDiagram = figure(
       x: 360,
       y: 258,
       w: 280,
-      label: "Segments a to g",
+      label: "7 resistors, 330 ohm each",
     },
     {
       id: "r",
@@ -88,7 +88,7 @@ export const sevenSegmentTheoryDiagram = figure(
       x: 360,
       y: 348,
       w: 280,
-      label: "330 ohm on each segment",
+      label: "Display, segments a to g",
     },
   ],
   [

@@ -57,7 +57,7 @@ export type PlotView = {
   height?: number;
 };
 
-export type Tone = "active" | "done" | "wrong" | "faint";
+export type Tone = "active" | "done" | "wrong" | "amber" | "faint";
 export type DiagramNode = {
   id: string;
   x: number;
@@ -95,6 +95,11 @@ export type DiagramEdge = {
   toLabel?: string;
   /** Points on the way, for a line that must go round something. */
   via?: readonly Point[];
+  /** Where the line leaves and meets the nodes, for right-angled wiring. */
+  start?: Point;
+  end?: Point;
+  /** A bus, drawn thicker than a single wire. */
+  bus?: boolean;
   dashed?: boolean;
   head?: "arrow" | "triangle" | "none";
   tail?: "diamond" | "open-diamond" | "none";
@@ -107,6 +112,27 @@ export type DiagramView = {
   height: number;
   nodes: readonly DiagramNode[];
   edges: readonly DiagramEdge[];
+};
+
+/** One line of a timing diagram. Times are in columns, from 0. */
+export type Signal = {
+  name: string;
+  /** Active LOW: the name gets a bar. */
+  low?: boolean;
+  tone?: Tone;
+} & (
+  | { levels: readonly (readonly [time: number, level: 0 | 1 | "z"])[] }
+  /** Stretches with a value; between them the bus floats. */
+  | { bus: readonly { from: number; to: number; label: string }[] }
+);
+export type TimingView = {
+  kind: "timing";
+  title: string;
+  /** Clock periods, such as T1, T2, T3. */
+  columns: readonly string[];
+  signals: readonly Signal[];
+  /** The moment that the other figures show. */
+  cursor?: number;
 };
 
 export type TableView = {
@@ -124,7 +150,7 @@ export type TextView = {
   lines: readonly { text: string; tone?: Tone }[];
   mono?: boolean;
 };
-export type View = PlotView | DiagramView | TableView | TextView;
+export type View = PlotView | DiagramView | TimingView | TableView | TextView;
 
 export type Reading = {
   id: string;

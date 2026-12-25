@@ -1,143 +1,204 @@
-import { type SchematicData } from "@/labs/CircuitSchematic";
+// The flowcharts follow the programs of the labs, register by register.
 
-import {
-  flow,
-  type FlowLink,
-  type FlowNode,
-} from "@/labs/schematics/semester-03/diagram";
+import { type ChartBox, flowchart } from "@/labs/schematics/flowchart";
 
-/** A vertical flowchart. The first and last boxes are the start and the halt. */
-function algorithm(title: string, steps: string[]): SchematicData {
-  const nodes: FlowNode[] = steps.map((label, i) => ({
-    id: `s${i}`,
-    kind: i === 0 || i === steps.length - 1 ? "terminal" : "block",
-    x: 340,
-    y: 78 + i * 68,
-    w: 300,
-    h: 40,
-    label,
-  }));
-  const links: FlowLink[] = steps.slice(1).map((_, i) => ({
-    id: `a${i}`,
-    from: `s${i}`,
-    to: `s${i + 1}`,
-  }));
-  const drawn = flow(nodes, links, [
+const START: ChartBox = { text: "Start at 8100H" };
+const HALT: ChartBox = { id: "halt", text: "Halt" };
+
+export const addSub8bitTheoryDiagram = flowchart("Add, then subtract", [
+  START,
+  { text: "B ← (8000H), A ← (8001H)" },
+  { text: "A ← A + B" },
+  { text: "(8002H) ← A, the sum" },
+  { text: "B ← (8000H), C ← (8001H)" },
+  { text: "A ← B − C" },
+  { text: "(8003H) ← A, the difference" },
+  HALT,
+]);
+
+export const addSubCarryTheoryDiagram = flowchart(
+  "Sum with carry, difference with borrow",
+  [
+    START,
+    { text: "A ← NUM1 + NUM2" },
+    { text: "(8002H) ← A" },
+    { text: "(8003H) ← CY, the carry" },
+    { text: "A ← NUM1 − NUM2" },
+    { text: "(8004H) ← A, B ← 0" },
     {
-      title,
-      show: nodes.map((node) => node.id),
-      height: 100 + steps.length * 68,
+      text: "CY = 1?",
+      ask: true,
+      down: "yes",
+      jump: { to: "store", when: "no" },
     },
-  ])[0];
-  return { ...drawn, gallery: true };
-}
+    { text: "B ← 1, there was a borrow" },
+    { id: "store", text: "(8005H) ← B" },
+    HALT,
+  ],
+);
 
-export const addSub8bitTheoryDiagram = algorithm("Add, then subtract", [
-  "Start at 8100H",
-  "A ← (8000H), B ← A",
-  "A ← (8001H)",
-  "A ← A + B",
-  "(8002H) ← sum",
-  "A ← NUM1 − NUM2",
-  "(8003H) ← difference",
-  "Halt",
+export const bcdAdditionTheoryDiagram = flowchart("Packed BCD add", [
+  START,
+  { text: "B ← (8000H), A ← (8001H)" },
+  { text: "A ← A + B, in binary" },
+  { text: "DAA corrects both digits" },
+  { text: "(8002H) ← A" },
+  { text: "(8003H) ← CY, the hundreds" },
+  HALT,
 ]);
 
-export const addSubCarryTheoryDiagram = algorithm("16-bit add and subtract", [
-  "Start at 8100H",
-  "Add the low bytes",
-  "ADC adds the high bytes and CY",
-  "Store the 16-bit sum",
-  "Subtract low, then SBB high",
-  "Store the 16-bit difference",
-  "Halt",
+export const multiply8bitTheoryDiagram = flowchart("Multiply by adding", [
+  START,
+  { text: "C ← multiplier\nB ← multiplicand" },
+  { text: "HL ← 0" },
+  { id: "loop", text: "HL ← HL + B" },
+  { text: "C ← C − 1" },
+  { text: "C = 0?", ask: true, down: "yes", jump: { to: "loop", when: "no" } },
+  { text: "(8002H) ← L, (8003H) ← H" },
+  HALT,
 ]);
 
-export const bcdAdditionTheoryDiagram = algorithm("Packed BCD add", [
-  "Start at 8100H",
-  "A ← first BCD byte",
-  "A ← A + second BCD byte",
-  "DAA corrects the nibbles",
-  "(8002H) ← decimal sum",
-  "Halt",
+export const divide8bitTheoryDiagram = flowchart("Divide by subtracting", [
+  START,
+  { text: "B ← divisor" },
+  {
+    text: "B = 0?",
+    ask: true,
+    down: "no",
+    jump: { to: "error", when: "yes", rail: 1 },
+  },
+  { text: "A ← dividend, C ← 0" },
+  {
+    id: "loop",
+    text: "A < B?",
+    ask: true,
+    down: "no",
+    jump: { to: "done", when: "yes" },
+  },
+  { text: "A ← A − B, C ← C + 1", jump: { to: "loop" } },
+  {
+    id: "done",
+    text: "(8003H) ← A, the remainder\n(8002H) ← C, the quotient",
+    jump: { to: "halt", left: true },
+  },
+  { id: "error", text: "(8002H), (8003H) ← FFH" },
+  HALT,
 ]);
 
-export const multiply8bitTheoryDiagram = algorithm("Multiply by adding", [
-  "Start at 8100H",
-  "HL ← 0, C ← multiplier",
-  "HL ← HL + multiplicand",
-  "C ← C − 1",
-  "Repeat while C ≠ 0",
-  "(8002H) ← 16-bit product",
-  "Halt",
+export const arraySumTheoryDiagram = flowchart("Sum a counted array", [
+  START,
+  { text: "B ← (8000H), the count\nHL ← 8001H" },
+  { text: "A ← 0, C ← 0" },
+  { id: "loop", text: "A ← A + (HL)" },
+  { text: "CY = 1?", ask: true, down: "yes", jump: { to: "next", when: "no" } },
+  { text: "C ← C + 1" },
+  { id: "next", text: "HL ← HL + 1, B ← B − 1" },
+  { text: "B = 0?", ask: true, down: "yes", jump: { to: "loop", when: "no" } },
+  { text: "(8010H) ← A, (8011H) ← C" },
+  HALT,
 ]);
 
-export const divide8bitTheoryDiagram = algorithm("Divide by subtracting", [
-  "Start at 8100H",
-  "Stop if the divisor is 0",
-  "While A ≥ divisor",
-  "A ← A − divisor, quotient + 1",
-  "(8003H) ← remainder",
-  "(8002H) ← quotient",
-  "Halt",
+export const arraySquareTheoryDiagram = flowchart("Square each element", [
+  START,
+  { text: "C ← (8000H), the count\nHL ← 8001H, DE ← 8020H" },
+  { id: "loop", text: "n ← (HL)\nPUSH HL, DE and BC" },
+  { text: "CALL SQUARE: HL ← n × n" },
+  { text: "POP, then store n × n at (DE)\nDE ← DE + 2" },
+  { text: "HL ← HL + 1, C ← C − 1" },
+  { text: "C = 0?", ask: true, down: "yes", jump: { to: "loop", when: "no" } },
+  HALT,
 ]);
 
-export const arraySumTheoryDiagram = algorithm("Sum a counted array", [
-  "Start at 8100H",
-  "C ← count, HL → first byte",
-  "E ← E + (HL)",
-  "HL ← HL + 1, C ← C − 1",
-  "Repeat while C ≠ 0",
-  "(8010H) ← sum",
-  "Halt",
+export const minMaxTheoryDiagram = flowchart("Minimum and maximum", [
+  START,
+  { text: "B ← count, HL → first byte" },
+  { text: "C ← (HL), D ← (HL)\nB ← B − 1" },
+  {
+    text: "B = 0?",
+    ask: true,
+    down: "no",
+    jump: { to: "store", when: "yes", rail: 1 },
+  },
+  { id: "loop", text: "HL ← HL + 1, A ← (HL)" },
+  { text: "A < C?", ask: true, down: "yes", jump: { to: "max", when: "no" } },
+  { text: "C ← A, a new minimum" },
+  {
+    id: "max",
+    text: "A < D?",
+    ask: true,
+    down: "no",
+    jump: { to: "next", when: "yes" },
+  },
+  { text: "D ← A, a new maximum" },
+  { id: "next", text: "B ← B − 1" },
+  { text: "B = 0?", ask: true, down: "yes", jump: { to: "loop", when: "no" } },
+  { id: "store", text: "(8010H) ← C, (8011H) ← D" },
+  HALT,
 ]);
 
-export const arraySquareTheoryDiagram = algorithm("Square each element", [
-  "Start at 8100H",
-  "C ← count, HL → element",
-  "DE → output at 8020H",
-  "Call SQUARE, HL ← n × n",
-  "Store the low byte, then the high",
-  "Next element, while C ≠ 0",
-  "Halt",
+export const bubbleSortTheoryDiagram = flowchart("Bubble sort", [
+  START,
+  { text: "passes ← n − 1" },
+  {
+    id: "outer",
+    text: "passes = 0?",
+    ask: true,
+    down: "no",
+    jump: { to: "halt", when: "yes", rail: 1 },
+  },
+  { text: "D ← 0, C ← n − 1\nHL → first byte" },
+  { id: "inner", text: "A ← (HL), HL ← HL + 1" },
+  {
+    text: "A > (HL)?",
+    ask: true,
+    down: "yes",
+    jump: { to: "skip", when: "no" },
+  },
+  { text: "Swap the two bytes, D ← 1" },
+  { id: "skip", text: "C ← C − 1" },
+  { text: "C = 0?", ask: true, down: "yes", jump: { to: "inner", when: "no" } },
+  {
+    text: "D = 0, no swap?",
+    ask: true,
+    down: "no",
+    jump: { to: "halt", when: "yes", rail: 1 },
+  },
+  { text: "passes ← passes − 1", jump: { to: "outer", rail: 1 } },
+  HALT,
 ]);
 
-export const minMaxTheoryDiagram = algorithm("Minimum and maximum", [
-  "Start at 8100H",
-  "C and D ← first element",
-  "A ← next element",
-  "If A < C, C ← A",
-  "If A > D, D ← A",
-  "(8010H) ← min, (8011H) ← max",
-  "Halt",
+export const bcdBinaryTheoryDiagram = flowchart("BCD to binary, and back", [
+  START,
+  { text: "C ← tens digit, D ← 0" },
+  { text: "C = 0?", ask: true, down: "no", jump: { to: "units", when: "yes" } },
+  { id: "ten", text: "D ← D + 10, C ← C − 1" },
+  { text: "C = 0?", ask: true, down: "yes", jump: { to: "ten", when: "no" } },
+  { id: "units", text: "(8001H) ← D + units digit" },
+  { text: "A ← (8002H), B ← 0" },
+  {
+    id: "tens",
+    text: "A < 10?",
+    ask: true,
+    down: "no",
+    jump: { to: "pack", when: "yes" },
+  },
+  { text: "A ← A − 10, B ← B + 1", jump: { to: "tens" } },
+  { id: "pack", text: "(8003H) ← digits B and A" },
+  HALT,
 ]);
 
-export const bubbleSortTheoryDiagram = algorithm("Bubble sort", [
-  "Start at 8100H",
-  "Pass count ← n − 1",
-  "Compare neighbours",
-  "Swap if the left one is larger",
-  "Finish the pass",
-  "Another pass, unless none swapped",
-  "Halt, array sorted in place",
-]);
-
-export const bcdBinaryTheoryDiagram = algorithm("BCD and binary", [
-  "Start at 8100H",
-  "Tens digit × 10",
-  "Add the units digit",
-  "(8001H) ← binary",
-  "Count how many 10s fit",
-  "Pack tens and units",
-  "(8003H) ← BCD, halt",
-]);
-
-export const sqrtTheoryDiagram = algorithm("Square root by odd numbers", [
-  "Start at 8100H",
-  "A ← N, odd ← 1, count ← 0",
-  "Stop when A < odd",
-  "A ← A − odd, count ← count + 1",
-  "odd ← odd + 2",
-  "(8001H) ← count",
-  "Halt",
+export const sqrtTheoryDiagram = flowchart("Square root by odd numbers", [
+  START,
+  { text: "A ← N, B ← 1, C ← 0" },
+  {
+    id: "loop",
+    text: "A < B?",
+    ask: true,
+    down: "no",
+    jump: { to: "done", when: "yes" },
+  },
+  { text: "A ← A − B" },
+  { text: "C ← C + 1, B ← B + 2", jump: { to: "loop" } },
+  { id: "done", text: "(8001H) ← C, the root" },
+  HALT,
 ]);

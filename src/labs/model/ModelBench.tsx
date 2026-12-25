@@ -4,10 +4,12 @@ import { useMemo, useState } from "react";
 
 import { MathText } from "@/ui/Math";
 
+import { Barred } from "./Barred";
 import { DiagramFigure } from "./DiagramFigure";
 import { startValues } from "./model-lab";
 import { PlotFigure, short } from "./PlotFigure";
 import { MODELS } from "./registry";
+import { TimingFigure } from "./TimingFigure";
 import {
   type Control,
   type Model,
@@ -26,6 +28,7 @@ const TONE_CLASS = {
   active: "bg-[#e8f1fc]",
   done: "bg-[#e9f6eb]",
   wrong: "bg-[#fdeeee]",
+  amber: "bg-[#fff3d1]",
   faint: "text-[var(--ink-subtle)]",
 };
 
@@ -149,7 +152,7 @@ function TableFigure({ view }: { view: TableView }) {
   return (
     <figure className="m-0">
       <figcaption className="mb-1 font-sans text-[12.5px] font-medium text-[var(--ink)]">
-        {view.title}
+        <Barred text={view.title} />
       </figcaption>
       <div className="overflow-x-auto">
         <table className="w-full border-collapse font-sans text-[12.5px] text-[var(--ink)]">
@@ -176,7 +179,11 @@ function TableFigure({ view }: { view: TableView }) {
                     key={k}
                     className="border-b border-black/[0.06] px-2 py-1.5 tabular-nums"
                   >
-                    {typeof cell === "number" ? short(cell) : cell}
+                    {typeof cell === "number" ? (
+                      short(cell)
+                    ) : (
+                      <Barred text={cell} />
+                    )}
                   </td>
                 ))}
               </tr>
@@ -192,7 +199,7 @@ function TextFigure({ view }: { view: TextView }) {
   return (
     <figure className="m-0">
       <figcaption className="mb-1 font-sans text-[12.5px] font-medium text-[var(--ink)]">
-        {view.title}
+        <Barred text={view.title} />
       </figcaption>
       <div
         className={`rounded-lg bg-[#fafafa] py-2 text-[var(--ink)] ${view.mono ? "font-mono text-[12px] leading-5 whitespace-pre-wrap" : "font-sans text-[12.5px] leading-[1.6]"}`}
@@ -287,10 +294,10 @@ function Bench({
               }
             >
               <dt className="text-[11.5px] text-[var(--ink-muted)]">
-                {r.label}
+                <Barred text={r.label} />
               </dt>
               <dd className="m-0 text-[14px] font-medium text-[var(--ink)]">
-                {show(r)}
+                <Barred text={show(r)} />
               </dd>
             </div>
           ))}
@@ -303,6 +310,8 @@ function Bench({
           if (view.kind === "plot") return <PlotFigure key={i} view={view} />;
           if (view.kind === "diagram")
             return <DiagramFigure key={i} view={view} />;
+          if (view.kind === "timing")
+            return <TimingFigure key={i} view={view} />;
           if (view.kind === "table") return <TableFigure key={i} view={view} />;
           return <TextFigure key={i} view={view} />;
         })}

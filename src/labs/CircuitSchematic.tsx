@@ -3,6 +3,7 @@
 import React, { useContext, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLabInteraction } from "./lab-interaction";
+import { Barred } from "./model/Barred";
 import {
   CHIP_PITCH,
   CHIP_STUB,
@@ -1525,7 +1526,7 @@ function Label({
       fill={color ?? PIN_COLOR}
       fontWeight={weight ?? (size && size > 11 ? 650 : 500)}
     >
-      {text}
+      <Barred text={text} svg />
     </text>
   );
 }

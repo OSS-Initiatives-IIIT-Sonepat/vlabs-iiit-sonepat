@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 
+import { Barred, plain } from "./Barred";
 import {
   type DiagramNode,
   type DiagramView,
@@ -10,7 +11,7 @@ import {
 } from "./types";
 
 const INK = "#1c1c1c";
-const TONES: Record<
+export const TONES: Record<
   Tone | "plain",
   { line: string; fill: string; text: string }
 > = {
@@ -18,6 +19,7 @@ const TONES: Record<
   active: { line: "#257de0", fill: "#e8f1fc", text: INK },
   done: { line: "#008a17", fill: "#e9f6eb", text: INK },
   wrong: { line: "#c62f30", fill: "#fdeeee", text: INK },
+  amber: { line: "#c98a00", fill: "#ffe9b0", text: INK },
   faint: { line: "#c4c4c4", fill: "#fff", text: "#777" },
 };
 const LINE = 13;
@@ -228,7 +230,7 @@ function Label({ n }: { n: DiagramNode }) {
     >
       {lines.map((l, i) => (
         <tspan key={i} x={n.x} y={y + i * LINE}>
-          {l}
+          <Barred text={l} svg />
         </tspan>
       ))}
     </text>
@@ -250,13 +252,13 @@ export function DiagramFigure({ view }: { view: DiagramView }) {
   return (
     <figure className="m-0">
       <figcaption className="mb-1 font-sans text-[12.5px] font-medium text-[var(--ink)]">
-        {view.title}
+        <Barred text={view.title} />
       </figcaption>
       <svg
         viewBox={`0 0 ${view.width} ${view.height}`}
         className="block h-auto w-full"
         role="img"
-        aria-label={view.title}
+        aria-label={plain(view.title)}
       >
         <defs>
           {tones.map((t) => (
@@ -276,6 +278,18 @@ export function DiagramFigure({ view }: { view: DiagramView }) {
                   stroke={TONES[t].line}
                   strokeWidth={1.6}
                 />
+              </marker>
+              <marker
+                id={`${base}-bus-${t}`}
+                viewBox="0 0 10 10"
+                refX={9}
+                refY={5}
+                markerWidth={13}
+                markerHeight={13}
+                markerUnits="userSpaceOnUse"
+                orient="auto"
+              >
+                <path d="M0 0L10 5L0 10Z" fill={TONES[t].line} />
               </marker>
               <marker
                 id={`${base}-triangle-${t}`}
@@ -326,11 +340,21 @@ export function DiagramFigure({ view }: { view: DiagramView }) {
         {view.edges.map((e, i) => {
           const [a, b] = [node.get(e.from)!, node.get(e.to)!];
           const via = e.via ?? [];
-          const start = edgeOf(a, via[0] ?? [b.x, b.y]);
-          const end = edgeOf(b, via[via.length - 1] ?? [a.x, a.y]);
+          const start = e.start ?? edgeOf(a, via[0] ?? e.end ?? [b.x, b.y]);
+          const end = e.end ?? edgeOf(b, via[via.length - 1] ?? start);
           const path = [start, ...via, end];
           const tone = e.tone ?? "plain";
-          const mid = Math.floor((path.length - 1) / 2);
+          // right-angled wiring has its label on the longest piece
+          const size = (k: number) =>
+            Math.hypot(
+              path[k + 1][0] - path[k][0],
+              path[k + 1][1] - path[k][1],
+            );
+          const mid = e.start
+            ? path
+                .slice(1)
+                .reduce((best, _, k) => (size(k) > size(best) ? k : best), 0)
+            : Math.floor((path.length - 1) / 2);
           const [p, q] = [path[mid], path[mid + 1]];
           const near = (from: Point, to: Point): Point => {
             const d = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1;
@@ -344,12 +368,14 @@ export function DiagramFigure({ view }: { view: DiagramView }) {
                 points={path.map((c) => c.join(",")).join(" ")}
                 fill="none"
                 stroke={TONES[tone].line}
-                strokeWidth={tone === "plain" || tone === "faint" ? 1.4 : 2.2}
+                strokeWidth={
+                  e.bus ? 4 : tone === "plain" || tone === "faint" ? 1.4 : 2.2
+                }
                 strokeDasharray={e.dashed ? "6 4" : undefined}
                 markerEnd={
                   (e.head ?? "arrow") === "none"
                     ? undefined
-                    : `url(#${base}-${e.head ?? "arrow"}-${tone})`
+                    : `url(#${base}-${e.bus ? "bus" : (e.head ?? "arrow")}-${tone})`
                 }
                 markerStart={
                   (e.tail ?? "none") === "none"
@@ -363,9 +389,13 @@ export function DiagramFigure({ view }: { view: DiagramView }) {
                     <tspan
                       key={k}
                       x={(p[0] + q[0]) / 2}
-                      y={(p[1] + q[1]) / 2 - 5 - (lines.length - 1 - k) * 12}
+                      y={
+                        (p[1] + q[1]) / 2 -
+                        (e.bus ? 8 : 5) -
+                        (lines.length - 1 - k) * 12
+                      }
                     >
-                      {l}
+                      <Barred text={l} svg />
                     </tspan>
                   ))}
                 </text>
