@@ -138,7 +138,6 @@ import * as s3_MachineAndAssembly from "./semester-03/08-assembly-systems/machin
 import * as s3_ProgramLoop from "./semester-03/08-assembly-systems/program-loop";
 import * as s3_SubroutineAndIo from "./semester-03/08-assembly-systems/subroutine-and-io";
 import * as s4_Assembly from "./semester-04/01-8085-assembly-programming/assembly-diagrams";
-import * as s4_Interface from "./semester-04/02-peripheral-interfacing/interface-diagrams";
 import * as s4_PinLabelling from "./semester-04/03-microprocessors-and-microcontrollers/8085-pin-labelling";
 import * as s4_DevBoards from "./semester-04/04-embedded-systems/diagrams";
 import * as s4_ChipBench from "./semester-04/04-embedded-systems/esd-diagrams";
@@ -334,7 +333,6 @@ export const schematicModules = {
   "semester-03/08-assembly-systems/program-loop": s3_ProgramLoop,
   "semester-03/08-assembly-systems/subroutine-and-io": s3_SubroutineAndIo,
   "semester-04/01-8085-assembly-programming/8085-add-sub-8bit": s4_Assembly,
-  "semester-04/02-peripheral-interfacing/gpio-interfacing": s4_Interface,
   "semester-04/03-microprocessors-and-microcontrollers/8085-pin-labelling":
     s4_PinLabelling,
   "semester-04/04-embedded-systems/dev-boards": s4_DevBoards,

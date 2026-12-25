@@ -407,13 +407,31 @@ export function upDown8051(): SchematicData[] {
 
 /** R-2R ladder on P1.0 to P1.3, read with a voltmeter (DAC ramp). */
 export function dac8051(): SchematicData[] {
-  const s = new Sheet(700, 520);
-  const chip = system8051(s, { 0: P1(3), 3: P1(2), 6: P1(1), 9: P1(0) });
+  const s = new Sheet(700, 660);
+  const chip = system8051(s, { 1: P1(3), 6: P1(2), 11: P1(1), 16: P1(0) });
   const bits = ["P1.3", "P1.2", "P1.1", "P1.0"];
   const nx = RIGHT_TIP + 150; // ladder spine
   bits.forEach((pin, i) => {
     const p = at(chip, pin);
-    s.wire("ladder", `w_b${i}`, p, P(p.x + 30, p.y));
+    const node = P(p.x + 30, p.y);
+    s.wire("bits", `w_b${i}`, p, node);
+    s.dot("bits", `j_b${i}`, node);
+    s.wire("bits", `w_p${i}`, node, P(node.x, p.y - 10));
+    s.add("bits", {
+      type: "resistor",
+      id: `r_p${3 - i}`,
+      x: node.x,
+      y: p.y - 40,
+      rotation: 90,
+      value: "2.2 kΩ",
+    });
+    s.add("bits", {
+      type: "supply",
+      id: `vcc_p${3 - i}`,
+      x: node.x,
+      y: p.y - 70,
+      label: "+5 V",
+    });
     s.add("ladder", {
       type: "resistor",
       id: `r2_${i}`,
@@ -428,9 +446,10 @@ export function dac8051(): SchematicData[] {
       id: below ? `r_${i}` : "r2_end",
       x: nx,
       y: p.y + 30,
-      rotation: 90,
+      rotation: 270,
       value: below ? "10 kΩ" : "20 kΩ",
     });
+    if (below) s.wire("ladder", `w_s${i}`, P(nx, p.y + 60), P(nx, p.y + 100));
     if (i > 0) s.dot("ladder", `j_n${i}`, P(nx, p.y));
   });
   const lsb = at(chip, "P1.0");
@@ -457,6 +476,7 @@ export function dac8051(): SchematicData[] {
   return s.frames([
     ...STAGES_8051,
     { tag: "ladder", title: "R-2R ladder on P1.0 to P1.3", focus: "r2_0" },
+    { tag: "bits", title: "Bit lines with 2.2 kΩ pull-ups", focus: "r_p3" },
     { tag: "meter", title: "Voltmeter on Vout", focus: "vm" },
   ]);
 }

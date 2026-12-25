@@ -1212,6 +1212,8 @@ class NtcDevice extends BaseDevice {
 // -------------------------------------------------------------- registry
 
 registerDevice('resistor', ResistorDevice)
+// at rest a crystal is only the feedback path between the two clock pins
+registerDevice('crystal', ResistorDevice)
 registerDevice('capacitor', CapacitorDevice)
 registerDevice('inductor', InductorDevice)
 registerDevice('potentiometer', PotentiometerDevice)

@@ -6,6 +6,7 @@ import { theory } from "./02-theory";
 import { apparatus } from "./03-apparatus";
 import { observations } from "./05-observations";
 import { conclusion } from "./06-conclusion";
+import { bench } from "./bench";
 import { components } from "./components";
 import { procedureSteps } from "./04-procedure";
 
@@ -15,6 +16,7 @@ export const esdPicDelayClockExperiment: ExperimentDefinition = {
   description:
     "Generate a software delay on a PIC18F4550 and show how the internal oscillator frequency changes the blink period of the same program.",
   components,
+  bench,
   sections: [aim, theory, apparatus, observations, conclusion],
   procedureSteps,
 };

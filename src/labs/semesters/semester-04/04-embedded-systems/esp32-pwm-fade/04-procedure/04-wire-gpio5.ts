@@ -6,5 +6,5 @@ export const step: SceneProcedureStep = {
   body: "Connect a purple jumper from the ESP32 GPIO5 pin to column 3, row a. GPIO5 is the PWM output.",
   show: ["bb", "esp", "r1", "led1", "w_gpio5"],
   highlight: "w_gpio5",
-  schematic: esp32PwmDiagrams[2],
+  schematic: esp32PwmDiagrams[3],
 };

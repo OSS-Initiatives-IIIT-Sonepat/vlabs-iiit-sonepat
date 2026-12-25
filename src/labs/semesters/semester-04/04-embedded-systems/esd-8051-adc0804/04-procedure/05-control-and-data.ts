@@ -11,6 +11,5 @@ export const step: SceneProcedureStep = {
   body: "Connect RD (pin 2) to P3.7, WR (pin 3) to P3.6 and INTR (pin 5) to P3.2. Then connect the eight data pins DB0 to DB7 (pins 18 down to 11) to P1.0 to P1.7, one jumper each. Check each one against the stickers on both chips before you go on.",
   show: [...SUPPLY, ...ADC, ...SYSTEM_8051, ...DIVIDER, ...ADC_POWER, ...BUS],
   highlight: "w_intr",
-  supplyVoltage: 5,
   schematic: adc8051Diagrams[4],
 };

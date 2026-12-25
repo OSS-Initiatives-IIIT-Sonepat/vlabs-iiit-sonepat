@@ -6,6 +6,7 @@
  * never ignored, so a sketch that runs does what it says.
  */
 import { BUILTINS, CONSTANTS, METHODS, type Builtin } from './builtins'
+import type { Target } from './target'
 import { T, bytes, cast, cells, common, isNum, nameOf, promote, type Num, type Type } from './types'
 
 export class SketchError extends Error {
@@ -19,7 +20,9 @@ export type BinOp = '+' | '-' | '*' | '/' | '%' | '&' | '|' | '^' | '<<' | '>>' 
 /** One instruction. `l`/`g` name the frame or the global memory. */
 export type Op =
   | { op: 'push'; v: number | string }
-  | { op: 'pop' | 'dup' | 'load' | 'store' | 'not' | 'ret' | 'halt' }
+  | { op: 'pop' | 'dup' | 'store' | 'not' | 'ret' | 'halt' }
+  /** `latch`: this value is changed and written back, so a port gives what was last written to it */
+  | { op: 'load'; latch?: boolean }
   | { op: 'addr' | 'loadv'; global: boolean; at: number }
   /** takes the value off the stack into the frame */
   | { op: 'setlocal'; at: number }
@@ -55,6 +58,8 @@ export interface Program {
   globals: number
   setup: number
   loop: number
+  /** the function that runs on an interrupt of a bare chip */
+  isr?: number
 }
 
 interface Token {
@@ -71,7 +76,7 @@ const OPERATORS = [
 ]
 const ESCAPES: Record<string, string> = { n: '\n', t: '\t', r: '\r', '0': '\0', '\\': '\\', "'": "'", '"': '"' }
 
-function lex(source: string): Token[] {
+function lex(source: string, target?: Target): { tokens: Token[]; macros: Map<string, Token[]> } {
   const out: Token[] = []
   const macros = new Map<string, Token[]>()
   let line = 1
@@ -153,8 +158,9 @@ function lex(source: string): Token[] {
       i += directive?.[0].length ?? 1
       if (directive?.[1] === 'include') {
         const header = /^[<"]([^>"\n]*)[>"]/.exec(source.slice(i, i + 200))
-        if (!['Servo.h', 'Arduino.h'].includes(header?.[1] ?? ''))
-          throw new SketchError(line, `the library "${header?.[1] ?? '?'}" is not available here; only Servo.h is`)
+        const known = target?.headers ?? ['Servo.h', 'Arduino.h']
+        if (!known.some((h) => h.toLowerCase() === header?.[1].toLowerCase()))
+          throw new SketchError(line, `the library "${header?.[1] ?? '?'}" is not available here; only ${known[0]} is`)
         i += header![0].length
       } else if (directive?.[1] === 'define') {
         const name = /^[A-Za-z_]\w*/.exec(source.slice(i, i + 100))?.[0]
@@ -164,13 +170,16 @@ function lex(source: string): Token[] {
         const body: Token[] = []
         for (blank(true); i < source.length && source[i] !== '\n'; blank(true)) body.push(next()!)
         macros.set(name, body)
+      } else if (directive?.[1] === 'pragma' && target?.bare) {
+        // the fuses: the chip here is always set up to run
+        while (i < source.length && source[i] !== '\n') i++
       } else throw new SketchError(line, `#${directive?.[1] ?? ''} is not supported`)
       continue
     }
     push(next()!)
   }
   out.push({ k: 'end', s: 'the end of the sketch', line })
-  return out
+  return { tokens: out, macros }
 }
 
 const TYPE_WORDS = new Set([
@@ -183,6 +192,8 @@ const FIXED: Record<string, Type> = {
   String: T.str, Servo: { k: 'servo' }, size_t: T.uint,
   int8_t: { k: 'i8' }, uint8_t: { k: 'u8' }, int16_t: T.int, uint16_t: T.uint, int32_t: T.long, uint32_t: T.ulong,
 }
+/** Memory types and the like, which Keil C51 adds to C. */
+const KEIL_WORDS = new Set(['code', 'data', 'idata', 'xdata', 'pdata', 'bdata', 'bit', 'sbit', 'sfr', 'interrupt', 'using', 'reentrant'])
 const UNSUPPORTED = new Set(['struct', 'class', 'union', 'typedef', 'goto', 'new', 'delete', 'template', 'namespace', 'try', 'throw'])
 
 interface Var {
@@ -238,14 +249,24 @@ export function compute(f: BinOp, a: number, b: number, k: Num): number {
   }
 }
 
-export function compile(source: string): Program {
-  const tokens = lex(source)
+const has = (o: object, key: string) => Object.prototype.hasOwnProperty.call(o, key)
+
+export function compile(source: string, target?: Target): Program {
+  const { tokens, macros } = lex(source, target)
+  const bare = target?.bare
+  const builtins = bare ? (target.builtins ?? {}) : { ...BUILTINS, ...target?.builtins }
+  const constants = bare ? {} : { ...CONSTANTS, ...target?.constants }
+  if (target?.int32)
+    for (const t of tokens) if (t.t === T.int) t.t = T.long
+      else if (t.t === T.uint) t.t = T.ulong
+  const int = target?.int32 ? T.long : T.int
+  const uint = target?.int32 ? T.ulong : T.uint
   const code: Op[] = []
   const lines: number[] = []
   const fns: Fn[] = []
   const scopes: Map<string, Var>[] = [new Map()]
   let p = 0
-  let globals = 0
+  let globals = bare?.cells ?? 0
   let fn: Fn | null = null
   let local = 0
   const loops: { breaks: number[]; continues: number[] | null }[] = []
@@ -299,13 +320,14 @@ export function compile(source: string): Program {
 
   const startsType = (ahead = 0) => {
     const t = tokens[p + ahead]
+    if (bare && t.k === 'id' && t.s === 'bit') return true
     return t.k === 'id' && TYPE_WORDS.has(t.s) && !(tokens[p + ahead + 1]?.s === '(' && t.s !== 'void')
   }
   const type = (): Decl => {
     const words: string[] = []
     let isConst = false
     let isStatic = false
-    while (at().k === 'id' && TYPE_WORDS.has(at().s)) {
+    while (at().k === 'id' && (TYPE_WORDS.has(at().s) || (bare && at().s === 'bit'))) {
       const w = tokens[p++].s
       if (w === 'const' || w === 'constexpr') isConst = true
       else if (w === 'static') isStatic = true
@@ -314,10 +336,11 @@ export function compile(source: string): Program {
     }
     const has = (w: string) => words.includes(w)
     let t: Type | undefined
-    if (words.length === 1 && FIXED[words[0]]) t = FIXED[words[0]]
+    if (words.length === 1 && words[0] === 'bit') t = T.bool
+    else if (words.length === 1 && FIXED[words[0]]) t = FIXED[words[0]]
     else if (has('char')) t = has('unsigned') ? { k: 'u8' } : has('signed') ? { k: 'i8' } : T.char
     else if (has('long')) t = has('unsigned') ? T.ulong : T.long
-    else if (has('int') || has('short') || has('unsigned') || has('signed')) t = has('unsigned') ? T.uint : T.int
+    else if (has('int') || has('short') || has('unsigned') || has('signed')) t = has('short') ? (has('unsigned') ? T.uint : T.int) : has('unsigned') ? uint : int
     if (!t) return fail(`a type is expected before "${at().s}"`)
     return { t, isConst, isStatic }
   }
@@ -457,7 +480,30 @@ export function compile(source: string): Program {
       if (v.ref) emit({ op: 'load' })
       return { t: v.t, lv: true, isConst: v.isConst, c: v.c }
     }
-    if (t.s === 'Serial') {
+    if (bare) {
+      let id = t.s
+      if (/bits$/.test(id) && is('.')) {
+        p++
+        id = `${id}.${name('the name of a bit')}`
+      }
+      const register = bare.registers[id]
+      if (register) {
+        emit({ op: 'addr', global: true, at: register.at }, t.line)
+        return { t: register.t, lv: true }
+      }
+      if (id !== t.s) return fail(`the ${bare.chip} here has no ${id}`, t.line)
+      if (is('(') && /^__delay_(ms|us)$/.test(id) && builtins[id]) {
+        const xtal = macros.get('_XTAL_FREQ')
+        if (xtal?.length !== 1 || !xtal[0].v) return fail(`${id}() needs a line "#define _XTAL_FREQ 8000000UL"`, t.line)
+        need('(')
+        number(value(assignment()), 'the time')
+        need(')')
+        emit({ op: 'push', v: xtal[0].v })
+        emit({ op: 'builtin', on: '', name: id, n: 2, def: builtins[id], k: 'u32' }, t.line)
+        return { t: T.void, lv: false }
+      }
+    }
+    if (t.s === 'Serial' && !bare) {
       if (take('.')) return method(null, t.line)
       emit({ op: 'push', v: 1 }) // while (!Serial)
       return { t: T.bool, lv: false }
@@ -465,7 +511,7 @@ export function compile(source: string): Program {
     if (is('(')) {
       const f = fns.find((x) => x.name === t.s)
       if (f) return callFunction(f, t.line)
-      if (t.s === 'F') {
+      if (t.s === 'F' && !bare) {
         need('(')
         const e = value(expression())
         need(')')
@@ -481,7 +527,7 @@ export function compile(source: string): Program {
         emit({ op: 'push', v: bytes(of) })
         return { t: T.uint, lv: false, c: bytes(of) }
       }
-      if (t.s === 'attachInterrupt') {
+      if (t.s === 'attachInterrupt' && !bare) {
         need('(')
         number(value(assignment()), 'the interrupt number')
         need(',')
@@ -495,8 +541,8 @@ export function compile(source: string): Program {
         emit({ op: 'attachInterrupt', fn: f }, t.line)
         return { t: T.void, lv: false }
       }
-      if (t.s === 'bitSet' || t.s === 'bitClear' || t.s === 'bitWrite') return bitChange(t.s, t.line)
-      const cast1 = TYPE_WORDS.has(t.s) ? FIXED[t.s] ?? (t.s === 'char' ? T.char : t.s === 'long' ? T.long : T.int) : undefined
+      if (!bare && (t.s === 'bitSet' || t.s === 'bitClear' || t.s === 'bitWrite')) return bitChange(t.s, t.line)
+      const cast1 = TYPE_WORDS.has(t.s) ? FIXED[t.s] ?? (t.s === 'char' ? T.char : t.s === 'long' ? T.long : int) : undefined
       if (cast1) {
         const [e, ...more] = args()
         if (!e || more.length) fail(`${t.s}() converts one value`, t.line)
@@ -507,20 +553,21 @@ export function compile(source: string): Program {
         }
         return { t: cast1, lv: false }
       }
-      const def = BUILTINS[t.s]
+      const def = has(builtins, t.s) ? builtins[t.s] : undefined
       if (def) return callBuiltin('', t.s, def, t.line)
-      const close = Object.keys(BUILTINS).concat(fns.map((x) => x.name)).find((n) => n.toLowerCase() === t.s.toLowerCase())
+      const close = Object.keys(builtins).concat(fns.map((x) => x.name)).find((n) => n.toLowerCase() === t.s.toLowerCase())
       return fail(`there is no function "${t.s}"${close ? `; did you mean "${close}"? Capital letters matter` : ''}`, t.line)
     }
-    const c = CONSTANTS[t.s]
+    const c = has(constants, t.s) ? constants[t.s] : undefined
     if (c) {
       emit({ op: 'push', v: c.v })
       return { t: c.t, lv: false, c: c.v }
     }
     if (UNSUPPORTED.has(t.s)) return fail(`"${t.s}" is not supported here`, t.line)
+    if (bare && /^[A-Z][A-Z0-9_]+$/.test(t.s)) return fail(`the ${bare.chip} here has no register "${t.s}"`, t.line)
     const digital = /^D(\d+)$/.exec(t.s)
-    if (digital) return fail(`"${t.s}" is not defined on an Uno: write the pin as ${digital[1]}`, t.line)
-    const close = [...Object.keys(CONSTANTS), ...scopes.flatMap((s) => [...s.keys()])].find(
+    if (digital && !target) return fail(`"${t.s}" is not defined on an Uno: write the pin as ${digital[1]}`, t.line)
+    const close = [...Object.keys(constants), ...Object.keys(bare?.registers ?? {}), ...scopes.flatMap((s) => [...s.keys()])].find(
       (n) => n.toLowerCase() === t.s.toLowerCase(),
     )
     return fail(`"${t.s}" was not declared${close ? `; did you mean "${close}"? Capital letters matter` : ''}`, t.line)
@@ -533,7 +580,7 @@ export function compile(source: string): Program {
     if (!e.lv || !isNum(e.t)) return fail(`${id}() needs a variable`, line)
     const { k } = e.t
     emit({ op: 'dup' })
-    emit({ op: 'load' })
+    emit({ op: 'load', latch: true })
     need(',')
     number(value(assignment()), 'the bit number')
     if (id === 'bitWrite') {
@@ -594,7 +641,7 @@ export function compile(source: string): Program {
         changeable(e, line)
         const kind = number(e, 'a counted value')
         emit({ op: 'dup' })
-        emit({ op: 'load' })
+        emit({ op: 'load', latch: true })
         emit({ op: 'push', v: 1 })
         emit({ op: 'bin', f: s === '++' ? '+' : '-', k: common(kind, 'i16') })
         emit({ op: 'cast', k: kind })
@@ -700,7 +747,7 @@ export function compile(source: string): Program {
       changeable(e, line)
       p++
       emit({ op: 'dup' })
-      emit({ op: 'load' })
+      emit({ op: 'load', latch: true })
       const r = combine({ t: e.t, lv: false }, value(assignment()), s.slice(0, -1) as BinOp, line)
       convert(r, e.t, 'the variable')
       emit({ op: 'store' }, line)
@@ -795,6 +842,8 @@ export function compile(source: string): Program {
   const declare = (decl: Decl, id: string, line: number, isGlobal: boolean) => {
     const scope = scopes[scopes.length - 1]
     if (scope.has(id)) fail(`"${id}" is declared twice`, line)
+    if (bare?.registers[id]) fail(`"${id}" is a register of the ${bare.chip}; choose another name`, line)
+    if (bare?.bitOf && KEIL_WORDS.has(id)) fail(`"${id}" is a word of the C51 language; choose another name`, line)
     if (decl.t.k === 'void') fail(`"${id}" cannot be void`, line)
     let t = decl.t
     const dims: number[] = []
@@ -1096,16 +1145,39 @@ export function compile(source: string): Program {
 
   // --------------------------------------------------------- top level
 
+  /** `sbit LED = P1^0;` gives a pin of the 8051 a name. */
+  const namedBit = () => {
+    p++
+    const { line } = at()
+    const id = name('a name')
+    if (scopes[0].has(id) || bare!.registers[id]) fail(`"${id}" already is a name on this chip; choose another`, line)
+    need('=')
+    const port = name('a port, like P1')
+    need('^')
+    const bit = tokens[p++]
+    const to = bit.k === 'num' ? bare!.bitOf!(port, bit.v!) : undefined
+    if (!to) return fail(`"${port}^${bit.s}" is not a pin of the ${bare!.chip}`, line)
+    need(';')
+    scopes[0].set(id, { t: to.t, global: true, at: to.at, isConst: false, ref: false })
+  }
+  const isNamedBit = () => !!bare?.bitOf && is('sbit')
+
   const signature = (): Fn | null => {
     const start = p
     if (!startsType()) return null
     const { t } = type()
+    const interrupt = !!bare && take('__interrupt')
+    if (interrupt) {
+      need('(')
+      need(')')
+    }
     if (at().k !== 'id' || !is('(', 1)) {
       p = start
       return null
     }
     const id = name('a function name')
     const f: Fn = { name: id, ret: t, params: [], at: -1, frame: 0 }
+    if (interrupt) isrName = id
     need('(')
     if (is('void') && is(')', 1)) p++
     while (!is(')')) {
@@ -1125,6 +1197,7 @@ export function compile(source: string): Program {
     need(')')
     return f
   }
+  let isrName = ''
   const skipBlock = () => {
     const { line } = at()
     need('{')
@@ -1142,7 +1215,7 @@ export function compile(source: string): Program {
       if (!is('{') && !is(';')) fail(`"{" expected after ${f.name}()`)
       if (take(';')) continue // a prototype
       if (fns.some((x) => x.name === f.name)) fail(`the function "${f.name}" is written twice`)
-      if (BUILTINS[f.name]) fail(`"${f.name}" is already an Arduino function; choose another name`)
+      if (has(builtins, f.name)) fail(`"${f.name}" is already an Arduino function; choose another name`)
       fns.push(f)
       skipBlock()
     } else {
@@ -1151,13 +1224,19 @@ export function compile(source: string): Program {
       else p++
     }
   }
-  for (const id of ['setup', 'loop']) if (!fns.some((f) => f.name === id)) fail(`the sketch has no ${id}() function`)
+  const [first, again] = bare ? ['main', 'main'] : ['setup', 'loop']
+  for (const id of [first, again])
+    if (!fns.some((f) => f.name === id)) fail(`the ${bare ? 'program' : 'sketch'} has no ${id}() function`)
 
   // Globals are set first, in order; then the functions.
   p = 0
   const bodies: { f: Fn; at: number }[] = []
   while (at().k !== 'end') {
     if (take(';')) continue
+    if (isNamedBit()) {
+      namedBit()
+      continue
+    }
     const f = signature()
     if (f) {
       if (take(';')) continue
@@ -1170,7 +1249,7 @@ export function compile(source: string): Program {
         fail(
           UNSUPPORTED.has(at().s)
             ? `"${at().s}" is not supported here`
-            : `"${at().s}" is outside every function; statements go in setup() or loop()`,
+            : `"${at().s}" is outside every function; statements go in ${bare ? 'main()' : 'setup() or loop()'}`,
         )
       declarations(true)
     }
@@ -1194,5 +1273,6 @@ export function compile(source: string): Program {
     emit({ op: 'ret' })
   }
   const index = (id: string) => fns.findIndex((f) => f.name === id)
-  return { code, lines, fns, globals, setup: index('setup'), loop: index('loop') }
+  const isr = isrName ? index(isrName) : -1
+  return { code, lines, fns, globals, setup: index(first), loop: index(again), ...(isr >= 0 && { isr }) }
 }

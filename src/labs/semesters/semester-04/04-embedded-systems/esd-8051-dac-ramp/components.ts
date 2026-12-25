@@ -15,7 +15,7 @@ import {
 // meets the bit line from P1.0 to P1.3. N3 is the output, read by a voltmeter.
 
 const NODE = [40, 43, 46, 49];
-const LOW = [35, 41, 47, 53];
+const LOW = [31, 38, 45, 52];
 const LADDER_PARTS: ComponentInstance[] = [
   resistor("r_t", 20000, 37, "c"),
   wire("w_t_g", "black", tie(37, "a"), rail("gnd_top", 37)),
@@ -31,6 +31,11 @@ const BIT_COLORS = ["orange", "yellow", "green", "blue"] as const;
 const BIT_PARTS = LOW.map((m, k) =>
   wire(`w_b${k}`, BIT_COLORS[k], pin("u1", `P1.${k}`), tie(m + 3, "i")),
 );
+/** The pins only pull up weakly, so each bit line gets 2.2 kΩ to +5 V. */
+const PULLUP_PARTS = LOW.flatMap((m, k) => [
+  resistor(`r_p${k}`, 2200, m + 3, "j"),
+  wire(`w_p${k}`, "red", tie(m + 6, "h"), rail("vcc_bot", m + 6)),
+]);
 const METER_PARTS: ComponentInstance[] = [
   {
     id: "vm",
@@ -50,7 +55,7 @@ export const LADDER = [
   ...NODE.map((_, k) => `w_n${k}`),
   ...LOW.map((_, k) => `r_b${k}`),
 ];
-export const BITS = LOW.map((_, k) => `w_b${k}`);
+export const BITS = LOW.flatMap((_, k) => [`w_b${k}`, `r_p${k}`, `w_p${k}`]);
 export const METER = ["vm"];
 
 export const components: ComponentInstance[] = [
@@ -58,5 +63,6 @@ export const components: ComponentInstance[] = [
   ...SYS_8051_PARTS,
   ...LADDER_PARTS,
   ...BIT_PARTS,
+  ...PULLUP_PARTS,
   ...METER_PARTS,
 ];

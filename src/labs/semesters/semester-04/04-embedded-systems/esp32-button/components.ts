@@ -1,14 +1,14 @@
 import { type ComponentInstance } from "@/labs/types";
 
-// Push-button across columns 9 to 11. GPIO4 is the input. INPUT_PULLUP holds
+// Push-button across columns 9 and 11. GPIO4 is the input. INPUT_PULLUP holds
 // it HIGH until the button joins it to ground. Every input is read at 3.3 V.
 export const components: ComponentInstance[] = [
   { id: "bb", type: "breadboard" },
-  { id: "esp", type: "esp32-devkit", side: "right" },
+  { id: "esp", type: "esp32-devkit", side: "left" },
   {
     id: "btn1",
     type: "push-button",
-    mountedAt: { board: "bb", col: 10, row: "c" },
+    mountedAt: { board: "bb", col: 9, row: "e" },
   },
   {
     id: "w_gpio4",
@@ -31,5 +31,4 @@ export const components: ComponentInstance[] = [
     from: { dev: "esp", pin: "GND" },
     to: { board: "bb", rail: "gnd_top", col: 1 },
   },
-  { id: "usb", type: "usb-power", dev: "esp" },
 ];

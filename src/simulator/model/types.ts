@@ -291,6 +291,8 @@ export interface ComponentTelemetry {
   serial?: string
   /** Line of the sketch being executed (1 = the first) */
   sketchLine?: number
+  /** the registers of a bare controller, by the names its program uses */
+  registers?: Record<string, number>
   /** What an oscilloscope screen shows: one triggered sweep, ten divisions wide */
   trace?: ScopeTrace
 }

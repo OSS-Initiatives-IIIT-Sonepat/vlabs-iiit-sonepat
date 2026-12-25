@@ -9,6 +9,7 @@
  *     ever lost. Pulses shorter than a solver step come out one step long.
  */
 import { compute, type Op, type Program } from './compile'
+import type { RegisterFile } from './target'
 import { cast, type Type } from './types'
 
 /** The chip's pins, by Arduino number (0-13, then A0 = 14 … A5 = 19). */
@@ -26,6 +27,15 @@ export interface PinPort {
   adc(channel: number): number
   reference(mode: number): void
   hasPwm(pin: number): boolean
+  /** set on a board that is not an Uno */
+  board?: {
+    name: string
+    has(pin: number): boolean
+    /** analogRead's argument → what `adc` takes, or null */
+    channel(pin: number): number | null
+    /** a PWM output with a frequency of its own (ledcAttach) */
+    pwmAt(pin: number, hz: number): void
+  }
 }
 
 export class SketchFault extends Error {}
@@ -78,6 +88,8 @@ export class SketchVm {
   private readonly changed = new Set<number>()
   private readonly level = new Map<number, boolean>()
   private dirty = false
+  /** time of one instruction (µs) */
+  private op = OP_US
   private charUs = 1e7 / 9600
   private lineFree = 0
   private rx: { at: number; code: number }[] = []
@@ -89,9 +101,15 @@ export class SketchVm {
   private inIsr = false
   private pulse: { pin: number; level: boolean; until: number; state: 0 | 1 | 2; from: number } | null = null
 
+  /** bits of the duty of each pin with a PWM channel (ledcAttach) */
+  private readonly channels = new Map<number, number>()
+
   constructor(
     private readonly program: Program,
     private readonly port: PinPort,
+    private readonly registers: RegisterFile | null = null,
+    /** the first memory cells are the chip's registers */
+    private readonly registerCells = 0,
   ) {
     this.mem = new Array<number | string>(Math.max(CELLS, program.globals)).fill(0)
     this.fp = this.sp = program.globals
@@ -119,6 +137,17 @@ export class SketchVm {
         this.port.tone(pin, null)
       }
     this.watchPins()
+    if (this.registers) {
+      this.registers.clock = this.clock
+      const due = this.registers.tick(now)
+      if (due !== null && this.program.isr !== undefined) {
+        const main = this.clock
+        this.clock = due // the routine's clock starts when the event happened
+        this.interrupt(this.program.isr)
+        this.clock = main
+      }
+      this.op = this.registers.opUs()
+    }
     if (this.pulse && !this.measure(now)) return
     while (this.clock <= now) if (!this.exec(now)) return
   }
@@ -127,7 +156,7 @@ export class SketchVm {
 
   private watchPins(): void {
     for (const [n, w] of this.watches) {
-      const high = this.port.read(n + 2)
+      const high = this.port.read(this.port.board ? n : n + 2)
       const was = w.last
       w.last = high
       if (high === was || !this.interruptsOn) continue
@@ -170,6 +199,35 @@ export class SketchVm {
     if (at < 0 || at >= this.mem.length) throw new SketchFault('an array position is outside the memory')
     return at
   }
+  private get(at: number, latch = false): number | string {
+    if (!this.registers || at >= this.registerCells) return this.mem[at]
+    this.registers.clock = this.clock
+    return this.registers.read(at, latch)
+  }
+  private set(at: number, v: number | string): void {
+    if (!this.registers || at >= this.registerCells) this.mem[at] = v
+    else {
+      this.registers.clock = this.clock
+      this.registers.write(at, Number(v))
+    }
+  }
+  /** Is this instruction about a register whose pins the circuit has not answered yet? */
+  private registerWaits(op: Op): boolean {
+    const { stack } = this
+    let at: number
+    let v: number | undefined
+    if (op.op === 'loadv') {
+      if (!op.global) return false
+      at = op.at
+    } else if (op.op === 'load') {
+      if (op.latch) return false
+      at = Number(stack[stack.length - 1])
+    } else if (op.op === 'store') {
+      at = Number(stack[stack.length - 2])
+      v = Number(stack[stack.length - 1])
+    } else return false
+    return at < this.registerCells && this.registers!.waits(at, v)
+  }
   /** Zero-ended characters from `at` on. */
   private chars(at: number): string {
     let s = ''
@@ -197,8 +255,12 @@ export class SketchVm {
     const op: Op = program.code[i]
     this.line = program.lines[i]
     if (op.op === 'builtin' && !this.ready(op, now)) return false
+    if (this.registers && !this.inIsr && this.registerWaits(op)) {
+      this.clock = Math.max(this.clock, now)
+      return false
+    }
     this.pc = i + 1
-    this.clock += OP_US
+    this.clock += this.op
     switch (op.op) {
       case 'push':
         stack.push(op.v)
@@ -213,17 +275,17 @@ export class SketchVm {
         stack.push(op.global ? op.at : this.fp + op.at)
         break
       case 'loadv':
-        stack.push(mem[op.global ? op.at : this.fp + op.at])
+        stack.push(op.global ? this.get(op.at) : mem[this.fp + op.at])
         break
       case 'setlocal':
         mem[this.fp + op.at] = stack.pop()!
         break
       case 'load':
-        stack.push(mem[this.cell(this.num())])
+        stack.push(this.get(this.cell(this.num()), op.latch))
         break
       case 'store': {
         const v = stack.pop()!
-        mem[this.cell(this.num())] = v
+        this.set(this.cell(this.num()), v)
         stack.push(v)
         break
       }
@@ -253,8 +315,8 @@ export class SketchVm {
         break
       case 'postfix': {
         const at = this.cell(this.num())
-        const old = Number(mem[at])
-        mem[at] = cast(old + op.by, op.k)
+        const old = Number(this.get(at, true))
+        this.set(at, cast(old + op.by, op.k))
         stack.push(old)
         break
       }
@@ -315,8 +377,9 @@ export class SketchVm {
       case 'attachInterrupt': {
         const mode = this.num()
         const n = this.num()
-        if (n !== 0 && n !== 1) throw new SketchFault('only pins 2 and 3 of an Uno can start an interrupt')
-        this.watches.set(n, { fn: op.fn, mode, last: this.port.read(n + 2) })
+        const { board } = this.port
+        if (!board && n !== 0 && n !== 1) throw new SketchFault('only pins 2 and 3 of an Uno can start an interrupt')
+        this.watches.set(n, { fn: op.fn, mode, last: this.port.read(board ? this.pin(n, 'attachInterrupt') : n + 2) })
         stack.push(0)
         break
       }
@@ -355,7 +418,9 @@ export class SketchVm {
   // ------------------------------------------------------------- pins
 
   private pin(n: number, what: string): number {
-    if (!Number.isInteger(n) || n < 0 || n > 19) throw new SketchFault(`${what}: an Uno has no pin ${n}`)
+    const { board } = this.port
+    if (board ? !board.has(n) : !Number.isInteger(n) || n < 0 || n > 19)
+      throw new SketchFault(`${what}: ${board?.name ?? 'an Uno'} has no pin ${n}`)
     return n
   }
   private write(pin: number, high: boolean): void {
@@ -453,8 +518,10 @@ export class SketchVm {
           out = +port.read(this.pin(a, 'digitalRead'))
           break
         case 'analogRead': {
-          const channel = a >= 14 ? a - 14 : a
-          if (channel < 0 || channel > 5) throw new SketchFault(`analogRead: an Uno has A0 to A5, not ${a}`)
+          const { board } = port
+          const channel = board ? board.channel(a) : a >= 14 ? a - 14 : a
+          if (channel === null) throw new SketchFault(`analogRead: pin ${a} of ${board!.name} has no analog input`)
+          if (channel < 0 || (!board && channel > 5)) throw new SketchFault(`analogRead: an Uno has A0 to A5, not ${a}`)
           out = port.adc(channel)
           break
         }
@@ -463,7 +530,10 @@ export class SketchVm {
           const v = Math.min(Math.max(b, 0), 255)
           this.level.delete(pin)
           // only six pins have a PWM timer; the others go to the nearer level
-          if (port.hasPwm(pin)) port.pwm(pin, v / 255)
+          if (port.hasPwm(pin)) {
+            port.board?.pwmAt(pin, 1000)
+            port.pwm(pin, v / 255)
+          }
           else {
             port.mode(pin, 1)
             port.write(pin, v >= 128)
@@ -489,6 +559,32 @@ export class SketchVm {
           this.pulse = { pin: this.pin(a, 'pulseIn'), level: !!b, until: now + (op.n > 2 ? c : 1e6), state: 0, from: 0 }
           this.clock = Infinity // measure() sets it right
           return
+        case '__delay_ms':
+        case '__delay_us':
+          // counted in cycles for _XTAL_FREQ, so another clock makes it longer or shorter
+          if (!this.inIsr) this.clock += a * (op.name === '__delay_ms' ? 1000 : 1) * (b / this.registers!.hz())
+          break
+        case 'ledcAttach': {
+          const pin = this.pin(a, 'ledcAttach')
+          // the timer counts at 80 MHz
+          if (!(c >= 1 && c <= 20 && b > 0 && b * 2 ** c <= 80e6))
+            throw new SketchFault(`ledcAttach: ${b} Hz with ${c} bits is not possible`)
+          this.channels.set(pin, c)
+          this.level.delete(pin)
+          port.board!.pwmAt(pin, b)
+          port.pwm(pin, 0)
+          this.dirty = true
+          out = 1
+          break
+        }
+        case 'ledcWrite': {
+          const bits = this.channels.get(a)
+          if (bits === undefined) throw new SketchFault(`ledcWrite: call ledcAttach(${a}, …) first`)
+          port.pwm(a, Math.min(Math.max(b, 0) / 2 ** bits, 1))
+          this.dirty = true
+          out = 1
+          break
+        }
         case 'delay':
           // no time passes inside an interrupt, so delay() cannot wait there
           if (!this.inIsr) this.clock += cast(a, 'u32') * 1000
@@ -561,7 +657,7 @@ export class SketchVm {
           out = +/\s/.test(String.fromCharCode(a))
           break
         case 'digitalPinToInterrupt':
-          out = a === 2 ? 0 : a === 3 ? 1 : -1
+          out = port.board ? a : a === 2 ? 0 : a === 3 ? 1 : -1
           break
         case 'detachInterrupt':
           this.watches.delete(a)

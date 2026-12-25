@@ -8,11 +8,11 @@ export const observations: ObservationSection = {
     "Change the divider and compare the ADC output with the calculated code.",
   ],
   table: {
-    headers: ["VIN+", "Calculated code", "Binary (DB7 to DB0)", "Measured"],
+    headers: ["VIN+", "Calculated code", "Binary (DB7 to DB0)"],
     rows: [
-      ["1.25 V", 64, "0100 0000", "-"],
-      ["2.50 V", 128, "1000 0000", "128"],
-      ["3.75 V", 192, "1100 0000", "-"],
+      ["1.25 V", 64, "0100 0000"],
+      ["2.50 V", 128, "1000 0000"],
+      ["3.75 V", 192, "1100 0000"],
     ],
   },
 };

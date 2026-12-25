@@ -43,6 +43,12 @@ import { careyFosterBridgeLab } from "@/labs/semesters/semester-02/06-electrical
 import { kelvinDoubleBridgeLab } from "@/labs/semesters/semester-02/06-electrical-measurements/10-kelvin-double-bridge";
 import { megohmBridgeLab } from "@/labs/semesters/semester-02/06-electrical-measurements/11-megohm-bridge";
 import { wienRobinsonBridgeLab } from "@/labs/semesters/semester-02/06-electrical-measurements/12-wien-robinson-bridge";
+import { gpioInterfacingLab } from "@/labs/semesters/semester-04/02-peripheral-interfacing/gpio-interfacing";
+import { sevenSegmentDisplayLab } from "@/labs/semesters/semester-04/02-peripheral-interfacing/seven-segment-display";
+import { adcDacLab } from "@/labs/semesters/semester-04/02-peripheral-interfacing/adc-dac";
+import { basicComputerLab } from "@/labs/semesters/semester-03/06-processor-design/basic-computer";
+import { instructionPipelineLab } from "@/labs/semesters/semester-03/06-processor-design/instruction-pipeline";
+import { ioOrganisationLab } from "@/labs/semesters/semester-03/07-memory-and-io/io-organisation";
 import { type BenchLab } from "@/labs/experiments/bench-lab";
 import { arduinoIntroLab } from "@/labs/semesters/semester-04/04-embedded-systems/arduino-intro";
 import { arduinoBlinkLab } from "@/labs/semesters/semester-04/04-embedded-systems/arduino-blink";
@@ -101,4 +107,10 @@ export const BENCH_LABS: readonly BenchLab[] = [
   arduinoAnalogInputLab,
   arduinoPwmDimmerLab,
   arduinoTrafficLightLab,
+  gpioInterfacingLab,
+  sevenSegmentDisplayLab,
+  adcDacLab,
+  basicComputerLab,
+  instructionPipelineLab,
+  ioOrganisationLab,
 ];

@@ -1,6 +1,4 @@
-import { dipHole, type DipChip } from "@/components/dev-boards/dip-chips";
-import { hole, LONG_COLS, TOP_Y } from "@/labs/coords";
-import { type StepMarker } from "@/labs/LabScene";
+import { type DipChip } from "@/components/dev-boards/dip-chips";
 import {
   type ComponentInstance,
   type IcPin,
@@ -177,7 +175,7 @@ export const SYSTEM_PIC = [...CHIP, ...POWER_PIC, ...RESET_PIC];
 
 // ── LEDs on port pins ────────────────────────────────────────────────────
 // Channel k sits in the top bank: a resistor in row c from column 34 + 5k and
-// an LED whose anode meets its right leg.
+// an LED in row d whose anode meets its right leg.
 //  - Source (PIC18): the port pin drives the 330 Ω resistor and the cathode
 //    goes to ground. A HIGH pin lights the LED.
 //  - Sink (8051): the 470 Ω resistor's free end goes to +5 V and the cathode
@@ -197,14 +195,14 @@ export function ledChannel(
   if (mode === "sink")
     return [
       resistor(ids.r, 470, c, "c"),
-      led(ids.led, LED_COLORS[k % 4], c + 3, "c"),
+      led(ids.led, LED_COLORS[k % 4], c + 3, "d"),
       wire(ids.k, "red", tie(c, "a"), rail("vcc_top", c)),
       wire(ids.wire, WIRE_COLORS[k % 4], from, tie(c + 4, "a")),
     ];
   return [
     wire(ids.wire, WIRE_COLORS[k % 4], from, tie(c, "a")),
     resistor(ids.r, 330, c, "c"),
-    led(ids.led, LED_COLORS[k % 4], c + 3, "c"),
+    led(ids.led, LED_COLORS[k % 4], c + 3, "d"),
     wire(
       ids.k,
       "black",
@@ -220,17 +218,26 @@ export const ledIds = (k: number) => [
   `w_k${k}`,
 ];
 
-// ── Pointers for the tours ───────────────────────────────────────────────
+// ── The parts behind the marks on the 2D drawings ────────────────────────
 
-/** Arrow down onto a chip leg (`reach` 0) or a hole beside it. */
-export function markPin(chip: DipChip, name: string, reach = 0): StepMarker {
-  const h = dipHole(chip, CHIP_COL, name, reach);
-  const p = hole(h.col, h.row, LONG_COLS);
-  return { pos: [p.x, TOP_Y + (reach ? 0.02 : 0.42), p.z], dir: [0, -1, 0] };
-}
-
-/** Arrow down onto any breadboard hole. */
-export function markHole(col: number, row: Row, lift = 0.02): StepMarker {
-  const p = hole(col, row, LONG_COLS);
-  return { pos: [p.x, TOP_Y + lift, p.z], dir: [0, -1, 0] };
-}
+/** Every +5 V mark is the bench supply. */
+const SUPPLY_MARKS = [
+  "vcc",
+  "vcc_rst",
+  "vcc_leds",
+  "vcc_div",
+  "vcc_adc",
+  "vcc_p0",
+  "vcc_p1",
+  "vcc_p2",
+  "vcc_p3",
+  "vdd",
+  "vdd_mclr",
+  "vdd_btn",
+  "vdd_div",
+];
+export const SYMBOLS_8051: Record<string, string> = Object.fromEntries(
+  SUPPLY_MARKS.map((id) => [id, "psu"]),
+);
+/** The one capacitor drawn stands for the pair at both supply pins. */
+export const SYMBOLS_PIC = { ...SYMBOLS_8051, c_dec: "c_dec1" };

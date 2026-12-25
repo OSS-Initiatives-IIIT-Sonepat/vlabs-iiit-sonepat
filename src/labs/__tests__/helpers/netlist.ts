@@ -39,7 +39,7 @@ function metal(ref: string): string {
 export function benchNets(layout: CircuitLayout): Netlist {
   const nets = new Joined();
   for (const w of layout.wires) nets.join(metal(w.from), metal(w.to));
-  const out: Netlist = new Map();
+  const refs = new Map<string, string>();
   for (const part of layout.components) {
     const entry = getEntry(part.type)!;
     const holes = componentPinHoles(part, entry, layout.board);
@@ -50,10 +50,15 @@ export function benchNets(layout: CircuitLayout): Netlist {
         : h.kind === "strip"
           ? metal(`${h.row}${h.col}`)
           : h.rail;
-      out.set(`${part.id}.${pin}`, nets.find(ref));
+      refs.set(`${part.id}.${pin}`, ref);
     });
+    // the two legs on each side of a button are one piece of metal
+    for (const [a, b] of (part.type === "pushbutton" &&
+      entry.internalBridges) ||
+      [])
+      nets.join(refs.get(`${part.id}.${a}`)!, refs.get(`${part.id}.${b}`)!);
   }
-  return out;
+  return new Map([...refs].map(([pin, ref]) => [pin, nets.find(ref)]));
 }
 
 // ── 2D ─────────────────────────────────────────────────────────────────────
@@ -154,6 +159,10 @@ const SYMBOL_PINS: Partial<
     [0, -30],
     [30, 0],
   ],
+  crystal: [
+    [-24, 0],
+    [24, 0],
+  ],
   probe: [[0, 0]],
   // a rail mark: this point is the supply's +, and its return is the ground symbol
   supply: [[0, 0]],
@@ -224,10 +233,12 @@ export function drawnNets(drawing: SchematicData): {
 
 // ── both ───────────────────────────────────────────────────────────────────
 
-/** Pin names of an IC box, in the order `pinsOf` lists them. */
+/** Pin names of an IC box, in the order `pinsOf` lists them; "RA0/AN0" is one pin. */
 const boxPins = (el: SchematicElement) =>
   el.type === "chip"
-    ? [...el.left, ...el.right].flatMap((p) => (p ? [p.name] : []))
+    ? [...el.left, ...el.right].flatMap((p) =>
+        p ? [p.name.split("/")[0]] : [],
+      )
     : undefined;
 
 /** Simulator pins in the order SYMBOL_PINS lists them, where that is not the part's own order. */
@@ -251,6 +262,7 @@ const EITHER_WAY = new Set([
   "voltmeter",
   "acsource",
   "pushbutton",
+  "crystal",
 ]);
 
 export type Comparison = {
@@ -324,11 +336,24 @@ export function compare(
     );
   };
   let wrong = differences();
-  for (let round = 0; round < 3 && wrong.length; round++) {
-    for (const s of symbols) {
-      if (!s.flip) continue;
-      const turn = () =>
-        ([s.pins[0].net, s.pins[1].net] = [s.pins[1].net, s.pins[0].net]);
+  const turns = symbols
+    .filter((s) => s.flip)
+    .map((s) => () => {
+      [s.pins[0].net, s.pins[1].net] = [s.pins[1].net, s.pins[0].net];
+    });
+  for (let round = 0; round < 5 && wrong.length; round++) {
+    // two resistors in a row may only fit once both are turned
+    const ways =
+      round < 3
+        ? turns
+        : turns.flatMap((a, i) =>
+            turns.slice(0, i).map((b) => () => {
+              a();
+              b();
+            }),
+          );
+    for (const turn of ways) {
+      if (!wrong.length) break;
       turn();
       const other = differences();
       if (other.length < wrong.length) wrong = other;

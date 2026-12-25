@@ -8,11 +8,8 @@ import { picCcp1Diagrams } from "@/labs/schematics/semester-04/04-embedded-syste
 
 export const step: SceneProcedureStep = {
   label: "25 % duty",
-  body: "Set CCPR1L = 64 in the same program. The duty is 64 / 256, about 25 %, and the LED is dim. The average voltage is about a quarter of 5 V.",
+  body: "The program now has `CCPR1L = 64`. The pin is HIGH for a quarter of each period:\n$$\\text{duty} = \\frac{64}{256} = 25\\,\\%$$\nThe average voltage is a quarter of 5 V, 1.25 V, and the LED is dim.",
   show: [...SUPPLY, ...SYSTEM_PIC, ...LED],
   highlight: "led1",
-  supplyVoltage: 5,
-  ledBrightness: { led1: 0.25 },
-  readings: { "Duty cycle": "25 % (CCPR1L = 64)" },
   schematic: picCcp1Diagrams[3],
 };

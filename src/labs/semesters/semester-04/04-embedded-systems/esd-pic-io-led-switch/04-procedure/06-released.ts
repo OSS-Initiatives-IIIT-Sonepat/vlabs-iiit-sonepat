@@ -11,8 +11,5 @@ export const step: SceneProcedureStep = {
   body: "Release the button. The pull-down pulls RB0 back to 0 V and the LED turns off. The LED state is the same as the button state, one read per loop.",
   show: [...SUPPLY, ...SYSTEM_PIC, ...INPUT, ...LED],
   highlight: "btn1",
-  supplyVoltage: 5,
-  ledBrightness: { led1: 0 },
-  readings: { RB0: "LOW while released" },
   schematic: ioPicDiagrams[4],
 };

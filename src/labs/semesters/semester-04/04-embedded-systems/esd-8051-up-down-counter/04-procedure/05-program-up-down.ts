@@ -8,11 +8,8 @@ import { upDown8051Diagrams } from "@/labs/schematics/semester-04/04-embedded-sy
 
 export const step: SceneProcedureStep = {
   label: "Program the up/down counter",
-  body: "Compile this with Keil C51 and write the hex file into the AT89S52 with an ISP programmer:\n#include <reg51.h>\nsbit DIR = P3^2;          // button to GND: pressed = 0\nvoid delay(unsigned int ms) {\n  unsigned int i, j;\n  for (i = 0; i < ms; i++)\n    for (j = 0; j < 120; j++);\n}\nvoid main(void) {\n  unsigned char count = 0;\n  DIR = 1;                // enable the internal pull-up\n  while (1) {\n    P1 = ~count;          // LOW pin = LED on\n    delay(300);\n    if (DIR) count++;      // released: count up\n    else     count--;      // pressed: count down\n    count &= 0x0F;\n  }\n}",
+  body: "The chip now holds the up/down counter shown on the bench. In a real lab you compile it with Keil C51 and write the hex file into the chip with an ISP programmer. Here the chip is programmed as soon as you press Play.\nEvery 0.3 s the program looks at `DIR`, the button pin. It is 1 while the button is released, so `count++` runs and the LEDs count up: 0, 1, 2, 3 and so on. `count &= 0x0F` keeps the low four bits, so 15 is followed by 0.",
   show: [...SUPPLY, ...SYSTEM_8051, ...LEDS, ...BUTTON],
   highlight: "led0",
-  supplyVoltage: 5,
-  ledBrightness: { led0: 1, led1: 1, led2: 0, led3: 0 },
-  readings: { Direction: "up (button released)" },
   schematic: upDown8051Diagrams[5],
 };

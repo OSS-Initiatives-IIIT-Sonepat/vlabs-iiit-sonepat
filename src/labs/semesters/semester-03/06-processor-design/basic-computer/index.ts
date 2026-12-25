@@ -1,21 +1,258 @@
-import { buildCircuit, buildLabContent } from "@/labs/experiments/build";
-import { type ExperimentDefinition } from "@/labs/experiments/types";
-import { aim } from "./01-aim";
-import { theory } from "./02-theory";
-import { apparatus } from "./03-apparatus";
-import { observations } from "./05-observations";
-import { conclusion } from "./06-conclusion";
-import { components } from "./components";
-import { procedureSteps } from "./04-procedure";
+import { benchLab } from "@/labs/experiments/bench-lab";
+import {
+  chip,
+  inputTo,
+  lampOn,
+  rom,
+  wire,
+} from "@/labs/experiments/bench-parts";
+import {
+  box,
+  flag,
+  gnd,
+  input,
+  lampAt,
+  line,
+  link,
+} from "@/labs/schematics/draw";
+import { basicComputerFigures as fig } from "@/labs/schematics/semester-03/06-processor-design/basic-computer";
 
-export const basicComputerExperiment: ExperimentDefinition = {
+/** Two instructions, then the words their addresses lead to. */
+const WORDS = [0b0101, 0b1110, 0, 0, 0, 0b1001, 0b0111, 0b0011];
+
+const ADDRESS = [
+  ["a2", 140, "QC", 100, 310],
+  ["a1", 180, "QB", 140, 295],
+  ["a0", 220, "QA", 180, 280],
+] as const;
+
+export const basicComputerLab = benchLab({
   id: "basic-computer",
   title: "Basic Computer",
   description:
-    "Clock a small CPU through two memory words, then read direct and indirect addressing.",
-  components,
-  sections: [aim, theory, apparatus, observations, conclusion],
-  procedureSteps,
-};
-export const BasicComputerCircuit = buildCircuit(basicComputerExperiment);
-export const BasicComputerContent = buildLabContent(basicComputerExperiment);
+    "Build the fetch part of a computer from a program counter and a ROM, then follow a direct and an indirect address through the memory by hand.",
+  tags: [
+    "stored program",
+    "program counter",
+    "fetch",
+    "direct addressing",
+    "indirect addressing",
+    "74161",
+    "74288",
+  ],
+  aim: "To fetch instructions from a memory with a program counter, and to find the operand of an instruction with a direct and with an indirect address.",
+  theory: [
+    "A **stored-program computer** keeps its instructions in memory, one after the other. The **program counter** (PC) holds the address of the next one.",
+    "To **fetch** means to copy the word at that address into the instruction register (IR). The PC then moves on by one:",
+    "$$\\boxed{IR \\leftarrow M[PC], \\quad PC \\leftarrow PC + 1}$$",
+    "After the fetch the computer **decodes** the word, finds the operand and **executes** the instruction. Then it fetches again.",
+    "Here the PC is a 74161, a 4-bit counter, and the memory is a 74288, a ROM with 32 words. Only the first 8 words are used, and of each word 4 bits. An instruction has two parts:",
+    "$$\\underbrace{I}_{\\text{mode}}\\;\\underbrace{A_2 A_1 A_0}_{\\text{address field}}$$",
+    "There is no room for an operation code, so let both instructions mean ADD.",
+    "**Direct address, I = 0:** the address field is the address of the operand.",
+    "$$\\text{operand} = M[A]$$",
+    "**Indirect address, I = 1:** the address field leads to a word that holds the address of the operand. This costs one more memory access.",
+    "$$\\text{operand} = M[M[A]]$$",
+    "Why the detour? The program can change the address in memory while it runs, to go through a list for example. And a full memory word can hold a longer address than the short field in the instruction.",
+  ],
+  apparatus: [
+    ["74161", "4-bit synchronous counter, the program counter. Quantity: 1"],
+    ["74288", "32 × 8 bit ROM, programmed with the table. Quantity: 1"],
+    ["LEDs with 330 Ω resistors", "4 for the word, 3 for the address"],
+    ["Input switches", "Six: CLR, LOAD, A2, A1, A0 and CLK"],
+    ["DC power supply", "+5 V. Quantity: 1"],
+    ["Breadboard and wires", "830 tie points. Quantity: 1"],
+  ],
+  drawing: {
+    width: 660,
+    height: 460,
+    caption: "The counter gives the address, the ROM gives the word",
+    undrawn: ["psu"],
+    elements: [
+      box(
+        "pc",
+        200,
+        200,
+        80,
+        "74161 (PC)",
+        [
+          "CLR",
+          "",
+          "LOAD",
+          "",
+          "C",
+          "",
+          "B",
+          "",
+          "A",
+          "",
+          "CLK",
+          "",
+          "ENP",
+          "ENT",
+          "D",
+        ],
+        ["", "", "QC", "", "QB", "", "QA"],
+      ),
+      input("clr", 80, 60),
+      line(80, 60, 140, 60),
+      input("load", 80, 100),
+      line(80, 100, 140, 100),
+      input("clk", 80, 260),
+      line(80, 260, 140, 260),
+      link("w_enp", 140, 300, 110, 300, 110, 285),
+      link("w_ent", 140, 320, 110, 320, 110, 300),
+      flag("psu", 110, 285, "+5 V"),
+      link("w_pcd", 140, 340, 110, 340, 110, 355),
+      gnd(110, 355),
+      box(
+        "mem",
+        420,
+        180,
+        80,
+        "74288 (ROM)",
+        ["A2", "", "A1", "", "A0", "", "A3", "A4", "CE"],
+        ["O4", "", "O3", "", "O2", "", "O1"],
+      ),
+      ...ADDRESS.flatMap(([name, yIn, , y, tap], i) => [
+        input(name, 80, yIn),
+        line(80, yIn, 140, yIn),
+        link(`w_m${name}`, 260, y, 360, y),
+        line(tap, y, tap, 320 + 40 * i, 500, 320 + 40 * i),
+        ...lampAt(`p${name[1]}`, 500, 320 + 40 * i, ""),
+      ]),
+      link("w_a3", 360, 220, 335, 220, 335, 275),
+      link("w_a4", 360, 240, 335, 240),
+      link("w_ce", 360, 260, 335, 260),
+      gnd(335, 275),
+      ...["d3", "d2", "d1", "d0"].flatMap((d, i) => [
+        line(480, 100 + 40 * i, 500, 100 + 40 * i),
+        ...lampAt(d, 500, 100 + 40 * i, ""),
+      ]),
+    ],
+  },
+  steps: [
+    {
+      label: "Place the program counter.",
+      body: "Put the 74161 across the centre gap in columns 12 to 19. Connect ENP and ENT to +5 V, so that it counts at every clock pulse, and its highest input D to ground.\nConnect the switches: CLR sets the PC to 0, LOAD lets it take over the address A2 A1 A0. Both work when they are 0.",
+      add: [
+        chip("pc", "counter-4bit-sync", 12),
+        wire("w_enp", "pc:ENP", "+13", "red"),
+        wire("w_ent", "pc:ENT", "b+18", "red"),
+        wire("w_pcd", "pc:D", "-14", "black"),
+        ...inputTo("clr", 9, ["pc:CLR"], "white"),
+        ...inputTo("load", 8, ["pc:LOAD"], "purple"),
+        ...inputTo("a2", 4, ["pc:C"], "blue"),
+        ...inputTo("a1", 5, ["pc:B"], "blue"),
+        ...inputTo("a0", 6, ["pc:A"], "blue"),
+        ...inputTo("clk", 2, ["pc:CLK"], "orange"),
+      ],
+      inputs: { clr: 0, load: 1, a2: 0, a1: 0, a0: 0, clk: 0 },
+      highlight: "pc",
+      title: "The Program Counter",
+      caption: "It counts, or loads an address",
+    },
+    {
+      label: "Place the memory and the lamps.",
+      body: "Put the 74288 in columns 22 to 29. The counter outputs QC, QB and QA go to its address pins A2, A1 and A0. A3, A4 and the chip enable CE go to ground.\nThe four red lamps show the word, D3 on the left. The three yellow lamps below, P2 to P0, show its address.\nCLR is 0, so the PC is 000 and the ROM gives word 0, which is **0101**.",
+      add: [
+        rom("mem", 22, WORDS),
+        wire("w_ma2", "pc:QC", "mem:A2", "yellow"),
+        wire("w_ma1", "pc:QB", "mem:A1", "yellow"),
+        wire("w_ma0", "pc:QA", "mem:A0", "yellow"),
+        wire("w_a3", "mem:A3", "b-31", "black"),
+        wire("w_a4", "mem:A4", "b-32", "black"),
+        wire("w_ce", "mem:CE", "b-33", "black"),
+        ...lampOn("d3", "mem:O4", 34, "red"),
+        ...lampOn("d2", "mem:O3", 39, "red"),
+        ...lampOn("d1", "mem:O2", 44, "red"),
+        ...lampOn("d0", "mem:O1", 49, "red"),
+        ...lampOn("p2", "pc:QC", 36, "yellow", "lower"),
+        ...lampOn("p1", "pc:QB", 42, "yellow", "lower"),
+        ...lampOn("p0", "pc:QA", 48, "yellow", "lower"),
+      ],
+      highlight: "mem",
+      title: "PC = 000",
+      caption: "The memory gives word 0: 0101",
+      lit: "d2 d0",
+    },
+    {
+      label: "Fetch the next instruction.",
+      body: "Set CLR to 1 and give one clock pulse. The PC counts from 000 to 001, and the lamps show word 1: **1110**.\nNothing told the computer where this instruction is. It is simply the next one.",
+      inputs: { clr: 1 },
+      pulses: 1,
+      highlight: "pc",
+      title: "One Clock Pulse: PC = 001",
+      caption: "Word 1: 1110",
+      lit: "d3 d2 d1 p0",
+    },
+    {
+      label: "Decode a direct address.",
+      body: "Go back to the first instruction, 0101. Its first bit is I = 0, so the address is direct. The other three bits are 101, which is 5: the operand is in word 5.",
+      inputs: { clr: 0 },
+      highlight: "mem",
+      figure: fig[0],
+      title: "PC = 000 Again",
+      caption: "I = 0, address 101",
+      lit: "d2 d0",
+    },
+    {
+      label: "Read the operand.",
+      body: "Now you do the work of the control unit. Set CLR to 1, put the address 101 on A2 A1 A0, set LOAD to 0 and give one pulse. The memory shows word 5, the operand **1001**.\nOne access for the instruction, one for the operand. A real computer keeps the operand address in a second register, the address register AR, so that the PC does not lose its place.",
+      inputs: { clr: 1, load: 0, a2: 1, a1: 0, a0: 1 },
+      pulses: 1,
+      highlight: "mem",
+      title: "Direct: Address 101",
+      caption: "Word 5 is the operand: 1001",
+      lit: "d3 d0 p2 p0",
+    },
+    {
+      label: "Fetch the second instruction.",
+      body: "Load the address 001. The lamps show 1110. This time I = 1: the address is indirect. The address field is 110, which is 6.",
+      inputs: { a2: 0, a1: 0, a0: 1 },
+      pulses: 1,
+      highlight: "mem",
+      title: "PC = 001",
+      caption: "I = 1, address 110",
+      lit: "d3 d2 d1 p0",
+    },
+    {
+      label: "Read the pointer.",
+      body: "Load the address 110. The lamps show word 6, which is 0111. This is not the operand. It is the **address** of the operand: 111, which is 7.",
+      inputs: { a2: 1, a1: 1, a0: 0 },
+      pulses: 1,
+      highlight: "mem",
+      figure: fig[1],
+      title: "Indirect: Address 110",
+      caption: "Word 6 is a pointer: 0111",
+      lit: "d2 d1 d0 p2 p1",
+    },
+    {
+      label: "Follow the pointer.",
+      body: "Load the address 111. Word 7 is **0011**, the operand. The indirect address took three memory accesses in all, one more than the direct one.",
+      inputs: { a0: 1 },
+      pulses: 1,
+      highlight: "mem",
+      title: "The Pointer Leads to 111",
+      caption: "Word 7 is the operand: 0011",
+      lit: "d1 d0 p2 p1 p0",
+    },
+  ],
+  observations: {
+    paragraphs: ["The words of the memory and what they are used for:"],
+    table: {
+      headers: ["Address", "Word", "Meaning"],
+      rows: [
+        ["000", "0101", "Instruction, direct, address 5"],
+        ["001", "1110", "Instruction, indirect, address 6"],
+        ["101", "1001", "Operand of the first instruction"],
+        ["110", "0111", "Pointer to word 7"],
+        ["111", "0011", "Operand of the second instruction"],
+      ],
+    },
+  },
+  conclusion: [
+    "The program counter gave the address and the memory answered with the word. One clock pulse was enough to go on to the next instruction.",
+    "A direct address led to the operand in one step. An indirect address led first to a pointer and then to the operand. To the memory all words are the same: only the computer decides whether a word is an instruction, an address or data.",
+  ],
+});

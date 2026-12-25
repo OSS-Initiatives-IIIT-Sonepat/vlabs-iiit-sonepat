@@ -8,11 +8,8 @@ import { leds8051Diagrams } from "@/labs/schematics/semester-04/04-embedded-syst
 
 export const step: SceneProcedureStep = {
   label: "Program the LFSR",
-  body: "Compile this with Keil C51 and write the hex file into the AT89S52 with an ISP programmer:\n#include <reg51.h>\nvoid delay(unsigned int ms) {\n  unsigned int i, j;\n  for (i = 0; i < ms; i++)\n    for (j = 0; j < 120; j++);\n}\nvoid main(void) {\n  unsigned char lfsr = 0x01;    // seed: never 0\n  unsigned char fb;\n  while (1) {\n    P1 = ~lfsr;                 // LOW pin = LED on (low nibble shown)\n    fb = ((lfsr >> 7) ^ (lfsr >> 5) ^ (lfsr >> 4) ^ (lfsr >> 3)) & 1;\n    lfsr = (lfsr << 1) | fb;    // shift and insert the feedback bit\n    delay(200);\n  }\n}",
+  body: "The chip now holds the shift register program shown on the bench. In a real lab you compile it with Keil C51 and write the hex file into the chip with an ISP programmer. Here the chip is programmed as soon as you press Play.\nEvery 0.2 s it takes bits 7, 5, 4 and 3 of the register, joins them with XOR (`^`) to make the feedback bit, shifts the register left and puts the new bit in at bit 0. The register starts at 0x01, so LED0 is on first.",
   show: [...SUPPLY, ...SYSTEM_8051, ...LEDS],
   highlight: "u1",
-  supplyVoltage: 5,
-  ledBrightness: { led0: 1, led1: 0, led2: 0, led3: 0 },
-  readings: { Register: "0x01 (seed)" },
   schematic: leds8051Diagrams[4],
 };

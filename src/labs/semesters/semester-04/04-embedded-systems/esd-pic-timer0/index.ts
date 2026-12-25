@@ -6,6 +6,7 @@ import { theory } from "./02-theory";
 import { apparatus } from "./03-apparatus";
 import { observations } from "./05-observations";
 import { conclusion } from "./06-conclusion";
+import { bench } from "./bench";
 import { components } from "./components";
 import { procedureSteps } from "./04-procedure";
 
@@ -15,6 +16,7 @@ export const esdPicTimer0Experiment: ExperimentDefinition = {
   description:
     "Use Timer0 with a 1:64 prescaler and an overflow interrupt to toggle an LED every 0.5 s.",
   components,
+  bench,
   sections: [aim, theory, apparatus, observations, conclusion],
   procedureSteps,
 };

@@ -6,5 +6,5 @@ export const step: SceneProcedureStep = {
   body: "Run a black jumper from the ESP32 GND pin to the ground rail, column 1, and another from the LED cathode (column 7) to the same rail.",
   show: ["bb", "esp", "r1", "led1", "w_gpio5", "w_gnd_esp", "w_led_gnd"],
   highlight: "w_led_gnd",
-  schematic: esp32PwmDiagrams[3],
+  schematic: esp32PwmDiagrams[4],
 };

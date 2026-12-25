@@ -8,11 +8,8 @@ import { intro8051Diagrams } from "@/labs/schematics/semester-04/04-embedded-sys
 
 export const step: SceneProcedureStep = {
   label: "8. Program: blink P1.0",
-  body: "Compile this with Keil C51 and write the hex file into the AT89S52 with an ISP programmer:\n#include <reg51.h>\nsbit LED = P1^0;\nvoid delay(unsigned int ms) {\n  unsigned int i, j;\n  for (i = 0; i < ms; i++)\n    for (j = 0; j < 120; j++);   // about 1 ms at 11.0592 MHz\n}\nvoid main(void) {\n  while (1) {\n    LED = 0; delay(500);   // pin LOW: LED on\n    LED = 1; delay(500);   // pin HIGH: LED off\n  }\n}",
+  body: "The chip now holds the blink program shown on the bench. In a real lab you compile it with Keil C51 and write the hex file into the chip with an ISP programmer. Here the chip is programmed as soon as you press Play.\n`sbit LED = P1^0` gives pin P1.0 a name. `delay()` counts in two loops, tuned to about 1 ms per round at 11.0592 MHz. Then `LED = 0` pulls the pin LOW and the LED lights, and `LED = 1` lets go and it turns off.",
   show: [...SUPPLY, ...SYSTEM_8051, ...LED],
   highlight: "led1",
-  supplyVoltage: 5,
-  ledBrightness: { led1: 1 },
-  readings: { "P1.0": "LOW: LED on" },
   schematic: intro8051Diagrams[4],
 };

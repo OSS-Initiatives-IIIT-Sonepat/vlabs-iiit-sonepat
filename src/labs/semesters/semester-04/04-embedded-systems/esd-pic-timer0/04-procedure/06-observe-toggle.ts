@@ -8,11 +8,8 @@ import { picRd0Diagrams } from "@/labs/schematics/semester-04/04-embedded-system
 
 export const step: SceneProcedureStep = {
   label: "Watch the toggle",
-  body: "Each overflow toggles the LED, so it switches state every 0.5 s and blinks with a period of 1.0 s. Add a second task to the main loop, for example a counter, to show that the blink does not stop while the CPU is busy.",
+  body: "Each overflow toggles the LED, so it changes state every 0.5 s and one full blink takes 1.0 s. Open Registers and watch `TMR0` climb from 49 911.\nThe main loop is free. Put work into it, for example a counter, and the blink does not change.",
   show: [...SUPPLY, ...SYSTEM_PIC, ...LED],
   highlight: "led1",
-  supplyVoltage: 5,
-  ledBrightness: { led1: 0 },
-  readings: { "Blink period": "1.0 s" },
   schematic: picRd0Diagrams[3],
 };

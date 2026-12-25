@@ -1,21 +1,229 @@
-import { buildCircuit, buildLabContent } from "@/labs/experiments/build";
-import { type ExperimentDefinition } from "@/labs/experiments/types";
-import { aim } from "./01-aim";
-import { theory } from "./02-theory";
-import { apparatus } from "./03-apparatus";
-import { observations } from "./05-observations";
-import { conclusion } from "./06-conclusion";
-import { components } from "./components";
-import { procedureSteps } from "./04-procedure";
+import { benchLab } from "@/labs/experiments/bench-lab";
+import { chip, inputTo, lampOn, wire } from "@/labs/experiments/bench-parts";
+import {
+  box,
+  flag,
+  input,
+  lampAt,
+  line,
+  link,
+} from "@/labs/schematics/draw";
+import { ioOrganisationFigures as fig } from "@/labs/schematics/semester-03/07-memory-and-io/io-organisation";
 
-export const ioOrganisationExperiment: ExperimentDefinition = {
+const BITS = [3, 2, 1, 0];
+const same = {
+  title: "The Bench Stays as It Is",
+};
+
+export const ioOrganisationLab = benchLab({
   id: "io-organisation",
   title: "I/O Organisation",
   description:
-    "Strobe a byte into an I/O port, watch the flag, and then read the transfer methods.",
-  components,
-  sections: [aim, theory, apparatus, observations, conclusion],
-  procedureSteps,
-};
-export const IoOrganisationCircuit = buildCircuit(ioOrganisationExperiment);
-export const IoOrganisationContent = buildLabContent(ioOrganisationExperiment);
+    "Build an input port from a register and a flag: a device strobes data in, the flag calls the CPU, the CPU answers. Then compare the other ways of transfer.",
+  tags: [
+    "input output",
+    "io port",
+    "strobe",
+    "handshake",
+    "interrupt",
+    "dma",
+    "74175",
+    "7474",
+  ],
+  aim: "To pass data from a device to a CPU through a port with a strobe, a flag and an acknowledge signal, and to compare the ways in which a computer does input and output.",
+  theory: [
+    "A keyboard or a sensor works at its own speed, much slower than the CPU. So the data do not go to the CPU directly. They wait in an **I/O port**, a register between the two.",
+    "The port needs two signals besides the data. The device gives a **strobe** when its data are ready: the rising edge stores them. The port then sets a **flag**, a single bit that says that something new is here.",
+    "The CPU reads the register and clears the flag with an **acknowledge** signal. Now the device may send the next word. Strobe and acknowledge together are called a **handshake**.",
+    "How does the CPU learn about the flag? There are three ways:",
+    "**Programmed I/O:** the program asks for the flag again and again. This is simple, but the CPU does nothing else meanwhile.",
+    "**Interrupt:** the flag is wired to an interrupt input of the CPU. The CPU goes on with its work until the flag calls it.",
+    "**DMA** (direct memory access): a controller moves whole blocks between device and memory by itself and interrupts the CPU only at the end.",
+    "On the bench the register is a 74175 with four D flip-flops, and the flag is one half of a 7474. Its D input is always 1, so each strobe sets it. You play the device and the CPU with the switches.",
+  ],
+  apparatus: [
+    ["74175", "Four D flip-flops with a common clock, the port. Quantity: 1"],
+    ["7474", "Two D flip-flops, one of them used as the flag. Quantity: 1"],
+    ["LEDs with 330 Ω resistors", "4 for the data, 1 for the flag"],
+    ["Input switches", "Six: D3, D2, D1, D0, STB and ACK"],
+    ["DC power supply", "+5 V. Quantity: 1"],
+    ["Breadboard and wires", "830 tie points. Quantity: 1"],
+  ],
+  drawing: {
+    width: 480,
+    height: 460,
+    caption: "The strobe stores the data and sets the flag",
+    undrawn: ["psu"],
+    elements: [
+      box(
+        "port",
+        230,
+        150,
+        80,
+        "74175",
+        ["4D", "", "3D", "", "2D", "", "1D", "", "CLK"],
+        ["4Q", "", "3Q", "", "2Q", "", "1Q"],
+      ),
+      ...BITS.flatMap((b, i) => [
+        input(`d${b}`, 80, 70 + 40 * i),
+        line(80, 70 + 40 * i, 170, 70 + 40 * i),
+        line(290, 70 + 40 * i, 310, 70 + 40 * i),
+        ...lampAt(`q${b}`, 310, 70 + 40 * i, ""),
+      ]),
+      input("stb", 80, 230),
+      line(80, 230, 170, 230),
+      line(120, 230, 120, 360, 170, 360),
+      box(
+        "flag",
+        230,
+        350,
+        80,
+        "7474",
+        ["1PRE", "1D", "", "1CLK", "", "1CLR"],
+        ["", "1Q"],
+      ),
+      link("w_pre", 170, 300, 145, 300, 145, 285),
+      link("w_one", 170, 320, 145, 320, 145, 300),
+      flag("psu", 145, 285, "+5 V"),
+      input("ack", 80, 400),
+      line(80, 400, 170, 400),
+      line(290, 320, 310, 320),
+      ...lampAt("flag", 310, 320, "FLAG"),
+    ],
+  },
+  steps: [
+    {
+      label: "Place the port and the flag.",
+      body: "Put the 74175 in columns 12 to 19 and the 7474 in columns 23 to 29. The 74175 also needs +5 V on its clear input, or it would stay at 0.\nConnect 1D and 1PRE of the 7474 to +5 V. So the flag flip-flop always takes in a 1. The strobe STB goes to **both** clock inputs.",
+      add: [
+        chip("port", "io-port", 12),
+        chip("flag", "dff", 23),
+        wire("w_one", "flag:1D", "+27", "red"),
+        wire("w_pre", "flag:1PRE", "+25", "red"),
+        ...inputTo("stb", 7, ["port:CLK", "flag:1CLK"], "orange"),
+      ],
+      highlight: "port",
+      title: "Register and Flag",
+      caption: "Four bits of data and one bit of news",
+    },
+    {
+      label: "Add the lamps and the switches.",
+      body: "Connect the four outputs and the flag to lamps. Connect the data switches D3 to D0, and ACK to the clear input of the flag.\nSet ACK to 0 for a moment to clear the flag.",
+      add: [
+        ...lampOn("q3", "port:4Q", 33, "green"),
+        ...lampOn("q2", "port:3Q", 39, "green"),
+        ...lampOn("q1", "port:2Q", 45, "green"),
+        ...lampOn("q0", "port:1Q", 51, "green"),
+        ...lampOn("flag", "flag:1Q", 33, "red", "lower"),
+        ...inputTo("d3", 2, ["port:4D"], "blue"),
+        ...inputTo("d2", 3, ["port:3D"], "blue"),
+        ...inputTo("d1", 4, ["port:2D"], "blue"),
+        ...inputTo("d0", 5, ["port:1D"], "blue"),
+        ...inputTo("ack", 9, ["flag:1CLR"], "white"),
+      ],
+      inputs: { d3: 0, d2: 0, d1: 0, d0: 0, stb: 0, ack: 0 },
+      highlight: "led_flag",
+      title: "Nothing Has Arrived Yet",
+      caption: "The port is empty and the flag is 0",
+      lit: "",
+    },
+    {
+      label: "The device puts out its data.",
+      body: "Set ACK back to 1. You are the device now: set D3 D2 D1 D0 to 0101. The lamps stay dark. The data are at the door, but the port has not taken them in.",
+      inputs: { ack: 1, d2: 1, d0: 1 },
+      highlight: "port",
+      title: "Data 0101, No Strobe",
+      caption: "The outputs do not follow the inputs",
+      lit: "",
+    },
+    {
+      label: "The device gives a strobe.",
+      body: "Set STB to 1. At this rising edge the port stores 0101, and in the same moment the flag goes to 1. In a computer the flag would be wired to the interrupt input of the CPU.",
+      inputs: { stb: 1 },
+      highlight: "led_flag",
+      title: "Strobe",
+      caption: "0101 is stored, the flag is 1",
+      lit: "q2 q0 flag",
+    },
+    {
+      label: "The device goes on.",
+      body: "Set STB back to 0 and change the data to 1100. The port still holds 0101. So the CPU does not have to hurry: the word waits until it is read.",
+      inputs: { stb: 0, d3: 1, d0: 0 },
+      highlight: "port",
+      title: "New Data at the Inputs",
+      caption: "The port keeps 0101",
+      lit: "q2 q0 flag",
+    },
+    {
+      label: "The CPU answers.",
+      body: "You are the CPU now. Read the lamps, 0101, and set ACK to 0. The flag goes out at once, without a clock. The data stay in the register, but they are old news.",
+      inputs: { ack: 0 },
+      highlight: "led_flag",
+      title: "Acknowledge: ACK = 0",
+      caption: "The flag is 0 again",
+      lit: "q2 q0",
+    },
+    {
+      label: "The next word.",
+      body: "Set ACK to 1 and STB to 1. The port takes in 1100 and the flag calls again. If the device had sent this word **before** the acknowledge, 0101 would have been overwritten and lost. That is why a device must wait for the flag to be cleared.",
+      inputs: { ack: 1, stb: 1 },
+      highlight: "led_flag",
+      title: "Second Transfer",
+      caption: "1100 is stored, the flag is 1",
+      lit: "q3 q2 flag",
+    },
+    {
+      label: "Who begins?",
+      body: "In the transfer you just did, the source began: it put out the data and gave the strobe. It can also be the other way round. The destination asks for data first, and the source answers with the data and a signal that they are valid.",
+      figure: fig[0],
+      ...same,
+      caption: "Source-initiated and destination-initiated",
+    },
+    {
+      label: "One wire instead of four.",
+      body: "A serial line sends the bits one after the other. While nothing is sent, the line is at 1. A **start bit** of 0 tells the receiver that a character begins. Then come the data bits, the lowest first, and a **stop bit** of 1. No clock wire is needed, but both sides must use the same speed.",
+      figure: fig[1],
+      ...same,
+      caption: "Asynchronous serial transfer",
+    },
+    {
+      label: "Several devices call at once.",
+      body: "In a **daisy chain** the CPU's acknowledge signal goes from device to device. The first one that has a request keeps it and does not pass it on. So the device nearest to the CPU has the highest priority.",
+      figure: fig[2],
+      ...same,
+      caption: "Daisy-chain priority",
+    },
+    {
+      label: "Direct memory access.",
+      body: "To read a block from a disk, one interrupt for each word would be too slow. The CPU tells a DMA controller where the block goes and how long it is. The controller then takes over the bus and writes to the memory directly. It interrupts the CPU once, at the end.",
+      figure: fig[3],
+      ...same,
+      caption: "DMA",
+    },
+    {
+      label: "An I/O processor.",
+      body: "An I/O processor goes one step further. It fetches and executes its own I/O programs from the memory. The CPU only starts it and looks at the result.",
+      figure: fig[4],
+      ...same,
+      caption: "I/O processor",
+    },
+  ],
+  observations: {
+    paragraphs: ["The two transfers, step by step:"],
+    table: {
+      headers: ["Event", "D3–D0", "STB", "ACK", "Q3–Q0", "Flag"],
+      rows: [
+        ["Start", "0000", "0", "0", "0000", "0"],
+        ["Data ready", "0101", "0", "1", "0000", "0"],
+        ["Strobe", "0101", "0 → 1", "1", "0101", "1"],
+        ["Data change", "1100", "0", "1", "0101", "1"],
+        ["Acknowledge", "1100", "0", "0", "0101", "0"],
+        ["Next strobe", "1100", "0 → 1", "1", "1100", "1"],
+      ],
+    },
+  },
+  conclusion: [
+    "The port took in the data only at the rising edge of the strobe and kept them until the next one. The flag told the CPU that a word was waiting, and the acknowledge signal cleared it.",
+    "So a slow device and a fast CPU can work together without waiting for each other. Interrupts, DMA and I/O processors take more and more of this work off the CPU.",
+  ],
+});

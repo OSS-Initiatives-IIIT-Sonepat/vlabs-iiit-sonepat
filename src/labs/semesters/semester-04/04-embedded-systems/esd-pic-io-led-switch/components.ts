@@ -17,7 +17,7 @@ const INPUT_PARTS: ComponentInstance[] = [
   {
     id: "btn1",
     type: "push-button",
-    mountedAt: { board: "bb", col: 47, row: "c" },
+    mountedAt: { board: "bb", col: 46, row: "e" },
   },
   wire("w_rb0", "blue", pin("u1", "RB0"), tie(46, "a")),
   wire("w_btn_vdd", "red", tie(48, "a"), rail("vcc_top", 48)),

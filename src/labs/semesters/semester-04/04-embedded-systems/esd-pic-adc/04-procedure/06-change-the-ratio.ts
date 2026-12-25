@@ -8,11 +8,8 @@ import { adcPicDiagrams } from "@/labs/schematics/semester-04/04-embedded-system
 
 export const step: SceneProcedureStep = {
   label: "Change the divider",
-  body: "Replace the bottom resistor R3 with a 20 kΩ one. The middle point rises to 5 × 20 / 30 = 3.33 V and the reading becomes about 682. The LED now stays on. Replace it with 5 kΩ and the reading falls to about 341 and the LED goes off.",
+  body: "The bottom resistor R3 is now 20 kΩ. The middle point rises to\n$$5 \\times \\frac{20}{10 + 20} = 3.33\\text{ V}$$\nand the reading becomes about 682. That is above 512, so the LED is on. With 5 kΩ instead, the middle point would be 1.67 V, the reading about 341, and the LED off.",
   show: [...SUPPLY, ...SYSTEM_PIC, ...DIVIDER, ...LED],
   highlight: "r_bot",
-  supplyVoltage: 5,
-  ledBrightness: { led1: 1 },
-  readings: { "ADC result": "682 (about 3.3 V)" },
   schematic: adcPicDiagrams[4],
 };

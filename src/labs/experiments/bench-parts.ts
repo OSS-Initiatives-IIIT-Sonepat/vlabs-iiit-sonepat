@@ -4,7 +4,7 @@
 //   "c8"     hole c8                 "r1.p2"   the second lead of r1
 //   "+5"     top + rail, column 5    "u1:OUT"  a pin of an IC or transistor
 //   "-5"     top − rail, column 5    "b+5"     the same on the bottom rails
-//   "uno:D13"  a header pin of the Arduino
+//   "uno:D13"  a header pin of the Arduino, "esp:GPIO2" one of the ESP32
 
 import {
   type ComponentInstance,
@@ -32,7 +32,8 @@ export function at(ref: string): PinRef {
       ? { component: lead[1], end: lead[2] as "p1" | "p2" }
       : { led: lead[1], end: lead[2] as "anode" | "cathode" };
   const pin = /^(\w+):(.+)$/.exec(ref);
-  if (pin?.[1] === "uno") return { dev: pin[1], pin: pin[2] };
+  if (pin?.[1] === "uno" || pin?.[1] === "esp")
+    return { dev: pin[1], pin: pin[2] };
   if (pin) return { ic: pin[1], pin: pin[2] };
   throw new Error(`"${ref}" is not a place on the board`);
 }
@@ -120,6 +121,12 @@ export const uno: ComponentInstance = {
   type: "arduino-uno",
   side: "left",
 };
+/** The ESP32-DevKitC, in the same place as the Uno. */
+export const esp: ComponentInstance = {
+  id: "esp",
+  type: "esp32-devkit",
+  side: "left",
+};
 /** Across the centre gap: contacts in column `col` and in `col` + 2. */
 export const button = (id: string, col: number): ComponentInstance => ({
   id,
@@ -170,9 +177,38 @@ export const chip = (
     | "comparator-4bit"
     | "adder-4bit"
     | "shift-4bit"
+    | "counter-4bit-sync"
+    | "io-port"
+    | "bcd-7seg"
     | "dff",
   col: number,
 ): ComponentInstance => ({ id, type, mountedAt: { board, col, row: "e" } });
+
+/** A 32-word ROM (74288) from column `col`; `words[0]` is at address 0. */
+export const rom = (
+  id: string,
+  col: number,
+  words: number[],
+): ComponentInstance => ({
+  id,
+  type: "rom",
+  words,
+  mountedAt: { board, col, row: "e" },
+});
+
+/** Across the centre gap from column `col`: G F COM2 A B above, E D COM1 C DP below. */
+export const sevenSegment = (id: string, col: number): ComponentInstance => ({
+  id,
+  type: "7seg-display",
+  mountedAt: { board, col, row: "e" },
+});
+/** An ADC0804 from column `col`, pin 1 at the lower left. */
+export const adc0804 = (id: string, col: number): ComponentInstance => ({
+  id,
+  type: "dip-mcu",
+  chip: "adc0804",
+  mountedAt: { board, col, row: "e" },
+});
 
 /**
  * Input `name` on tie column `col` with a jumper to each pin. The switch panel

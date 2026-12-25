@@ -6,6 +6,7 @@ import { theory } from "./02-theory";
 import { apparatus } from "./03-apparatus";
 import { observations } from "./05-observations";
 import { conclusion } from "./06-conclusion";
+import { bench } from "./bench";
 import { components } from "./components";
 import { procedureSteps } from "./04-procedure";
 
@@ -15,6 +16,7 @@ export const esdPicAdcExperiment: ExperimentDefinition = {
   description:
     "Read a voltage divider on AN0 with the PIC18F4550 10-bit ADC, and switch an LED when the reading passes half scale.",
   components,
+  bench,
   sections: [aim, theory, apparatus, observations, conclusion],
   procedureSteps,
 };

@@ -337,6 +337,8 @@ export type ComponentInstance =
 
   // ── Display ───────────────────────────────────────────────────────────
   | { id: string; type: "7seg-display"; mountedAt: MountPoint } // 7-segment display
+  /** BCD to 7-segment latch, decoder and driver (CD4511). */
+  | { id: string; type: "bcd-7seg"; mountedAt: MountPoint }
   | { id: string; type: "rgb-led"; mountedAt: MountPoint } // RGB LED
 
   // ── Microprocessor / interfacing ──────────────────────────────────────

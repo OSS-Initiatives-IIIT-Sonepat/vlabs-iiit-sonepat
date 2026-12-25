@@ -6,6 +6,7 @@ import { theory } from "./02-theory";
 import { apparatus } from "./03-apparatus";
 import { observations } from "./05-observations";
 import { conclusion } from "./06-conclusion";
+import { bench } from "./bench";
 import { components } from "./components";
 import { procedureSteps } from "./04-procedure";
 
@@ -15,6 +16,7 @@ export const esd8051PnSequenceExperiment: ExperimentDefinition = {
   description:
     "An 8-bit linear feedback shift register on the 8051 that generates a pseudo-random sequence of 255 states, shown on four LEDs.",
   components,
+  bench,
   sections: [aim, theory, apparatus, observations, conclusion],
   procedureSteps,
 };

@@ -16,10 +16,7 @@ import { components as regs } from "@/labs/semesters/semester-03/01-combinationa
 import { components as kmap } from "@/labs/semesters/semester-03/04-computer-organisation-architecture/03-karnaugh-map/components";
 import { components as qm } from "@/labs/semesters/semester-03/04-computer-organisation-architecture/04-quine-mccluskey/components";
 import { components as bcd } from "@/labs/semesters/semester-03/05-computer-arithmetic/bcd-adder/components";
-import { components as computer } from "@/labs/semesters/semester-03/06-processor-design/basic-computer/components";
 import { components as regsFile } from "@/labs/semesters/semester-03/06-processor-design/register-organisation/components";
-import { components as pipe } from "@/labs/semesters/semester-03/06-processor-design/instruction-pipeline/components";
-import { components as ioPort } from "@/labs/semesters/semester-03/07-memory-and-io/io-organisation/components";
 import {
   boardShow,
   components as transfer,
@@ -267,25 +264,6 @@ describe("C.O.A. breadboards", () => {
     );
   });
 
-  it("CPU address 0 reads 0001 and one clock reads 0101", () => {
-    resetSequentialState("basic-computer");
-    expectOn(
-      leds("basic-computer", computer, { clk: 0 }),
-      ["led_d0"],
-      ["led_d1", "led_d2", "led_d3"],
-    );
-    expectOn(
-      leds("basic-computer", computer, { clk: 1 }),
-      ["led_d0", "led_d2"],
-      ["led_d1", "led_d3"],
-    );
-    expectOn(
-      leds("basic-computer", computer, { clk: 1 }),
-      ["led_d0", "led_d2"],
-      ["led_d1", "led_d3"],
-    );
-  });
-
   it("the bus lamp follows the selected register", () => {
     resetSequentialState("register-organisation");
     leds("register-organisation", regsFile, { clk: 0, sel: 0 });
@@ -298,14 +276,6 @@ describe("C.O.A. breadboards", () => {
       leds("register-organisation", regsFile, { clk: 1, sel: 1 }),
       [],
       ["led_bus"],
-    );
-  });
-
-  it("pipeline lamps follow the active inputs", () => {
-    expectOn(
-      leds("instruction-pipeline", pipe, { t0: 1, t1: 0, t2: 0, t3: 0 }),
-      ["led_if"],
-      ["led_id", "led_ex", "led_wb"],
     );
   });
 
@@ -570,20 +540,6 @@ describe("C.O.A. breadboards", () => {
       leds("binary-adder-4", adder4, {}),
       ["led_c4", "led_s2"],
       ["led_s3", "led_s1", "led_s0"],
-    );
-  });
-
-  it("a rising strobe latches 0101 and raises the flag", () => {
-    resetSequentialState("io-organisation");
-    expectOn(
-      leds("io-organisation", ioPort, { stb: 0, d0: 1, d1: 0, d2: 1, d3: 0 }),
-      [],
-      ["led_q0", "led_q1", "led_q2", "led_q3", "led_flag"],
-    );
-    expectOn(
-      leds("io-organisation", ioPort, { stb: 1, d0: 1, d1: 0, d2: 1, d3: 0 }),
-      ["led_q0", "led_q2", "led_flag"],
-      ["led_q1", "led_q3"],
     );
   });
 });

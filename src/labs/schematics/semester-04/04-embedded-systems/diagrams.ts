@@ -129,7 +129,7 @@ function ledChain(board: Board, pin: string, ohms: string): SchematicData[] {
     label: "R1",
     value: ohms,
   });
-  s.wire("r", "w_pin_r", out, P(out.x + 30, out.y));
+  s.wire("pin", "w_pin_r", out, P(out.x + 30, out.y));
   const led = s.add("led", {
     type: "led",
     id: "led1",
@@ -150,6 +150,7 @@ function ledChain(board: Board, pin: string, ohms: string): SchematicData[] {
     { tag: "board", title: "Board pin", focus: "board" },
     { tag: "r", title: "Series resistor", focus: "r1" },
     { tag: "led", title: "LED", focus: "led1" },
+    { tag: "pin", title: "Pin to resistor", focus: "w_pin_r" },
     { tag: "gnd", title: "Common ground", focus: "w_led_gnd" },
   ]);
 }
@@ -209,8 +210,8 @@ function buttonChain(
   s.add("gnd", { type: "ground", id: "gnd_board", x: g.x + 20, y: g.y + 20 });
   return s.frames([
     { tag: "board", title: "Input pin", focus: "board" },
-    { tag: "pu", title: "Pull-up keeps it HIGH", focus: "r_pu" },
     { tag: "btn", title: "Push-button", focus: "btn1" },
+    { tag: "pu", title: "Pull-up keeps it HIGH", focus: "r_pu" },
     { tag: "gnd", title: "Button to ground", focus: "w_btn_gnd" },
   ]);
 }

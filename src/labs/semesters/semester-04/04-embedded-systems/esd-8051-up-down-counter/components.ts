@@ -23,7 +23,7 @@ const BUTTON_PARTS: ComponentInstance[] = [
   {
     id: "btn1",
     type: "push-button",
-    mountedAt: { board: "bb", col: 57, row: "c" },
+    mountedAt: { board: "bb", col: 56, row: "e" },
   },
   wire("w_p32", "purple", pin("u1", "P3.2"), tie(56, "a")),
   wire("w_btn_gnd", "black", tie(58, "a"), rail("gnd_top", 58)),

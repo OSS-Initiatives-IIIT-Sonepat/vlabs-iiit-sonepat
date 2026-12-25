@@ -10,5 +10,5 @@ export const theory: TheorySection = {
     "The ESP32 can source more current than this, but the limit is still shared among all pins. Keep each LED current under about 10 mA, and never drive a motor or relay from a GPIO pin directly.",
     "This ESP32-DevKitC has only a red power LED, so the external LED is how you see GPIO2. (Some other ESP32 boards also wire a blue LED to GPIO2.)",
   ],
-  circuitDiagram: esp32BlinkDiagrams[3],
+  circuitDiagram: esp32BlinkDiagrams[4],
 };

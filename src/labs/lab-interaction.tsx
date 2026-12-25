@@ -194,6 +194,8 @@ export function componentDisplayName(inst: ComponentInstance): string {
       return "2×4 decoder";
     case "adder-4bit":
       return "4-bit adder";
+    case "bcd-7seg":
+      return "BCD to 7-segment decoder";
     case "io-port":
       return inst.name ? `Register ${inst.name}` : "I/O port chip";
     case "block-module":

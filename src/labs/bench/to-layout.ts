@@ -27,6 +27,7 @@ import {
 } from "@/labs/types";
 
 import { CHIPS } from "./chips";
+import { BOARD_AT, RUNNERS } from "./programs";
 import { type BenchParams } from "./types";
 
 const RAILS = {
@@ -60,9 +61,6 @@ type Placed = {
   wires: { owner: string; wire: Wire }[];
   problems: string[];
 };
-
-/** What runs on a board nobody has programmed yet. */
-export const EMPTY_SKETCH = "void setup() {\n}\n\nvoid loop() {\n}\n";
 
 const strip = (col: number, row: string): HoleRef =>
   `${row.toLowerCase()}${col}`;
@@ -156,8 +154,30 @@ function toPart(inst: ComponentInstance): Omit<BenchPart, "id"> | null {
       // out of the box: no cable, no sketch
       return {
         type: "arduino_uno",
-        params: { usb: false, sketch: EMPTY_SKETCH },
+        params: { usb: false, sketch: RUNNERS.arduino_uno.empty },
       };
+    case "esp32-devkit":
+      return {
+        type: "esp32_devkitc",
+        params: { usb: false, sketch: RUNNERS.esp32_devkitc.empty },
+      };
+    case "dip-mcu": {
+      // the 40-pin packages are wider: their legs reach rows g and d
+      const program = RUNNERS[inst.chip]?.empty;
+      return {
+        type: inst.chip,
+        at: strip(m!.col, program ? "g" : "f"),
+        params: program ? { program } : {},
+      };
+    }
+    case "crystal":
+      return {
+        type: "crystal",
+        holes: span(1),
+        params: { frequency: inst.mhz },
+      };
+    case "7seg-display":
+      return { type: "seven_segment", at: strip(m!.col, "f") };
     case "push-button":
       return { type: "pushbutton", at: strip(m!.col, "f") };
     case "knob":
@@ -264,12 +284,13 @@ function place(circuit: Circuit): Placed {
   const lastCol = Math.max(
     ...all.map((c) => ("mountedAt" in c && c.mountedAt?.col) || 0),
   );
-  // an Arduino takes the room of half a board
-  const withUno = all.some((c) => c.type === "arduino-uno");
+  // an Arduino or ESP32 takes the room of half a board
+  const withBoard = all.some((c) => "side" in c);
+  const withController = all.some((c) => c.type === "dip-mcu");
   const board: BoardSizeId =
-    withUno && lastCol + 6 <= BOARD_SIZES.half.cols
+    withBoard && lastCol + 6 <= BOARD_SIZES.half.cols
       ? "half"
-      : lastCol + 8 > BOARD_SIZES.standard.cols
+      : !withController && lastCol + 8 > BOARD_SIZES.standard.cols
         ? "labxl"
         : "standard";
   const config = circuit.bench!;
@@ -335,6 +356,13 @@ function place(circuit: Circuit): Placed {
           pins.set(`${inst.id}.${name}`, ref);
       }
     });
+    // nothing can be plugged in under the body of a wide chip
+    if (inst.type === "dip-mcu" && entry.placement === "footprint")
+      for (let i = 0; i < entry.pins.length / 2; i++)
+        for (const row of "ef") {
+          const under = strip(inst.mountedAt.col + i, row);
+          users.set(under, [...(users.get(under) ?? []), inst.id]);
+        }
     for (const [name, pin] of Object.entries(CHIPS[inst.type]?.pins ?? {}))
       pins.set(`${inst.id}.${name}`, pins.get(`${inst.id}.${pin}`)!);
     if (inst.type === "op-amp") {
@@ -497,8 +525,6 @@ function groundFirst(all: ComponentInstance[], parts: Map<string, BenchPart>) {
 
 /** Plan position of the instruments: one row behind the board, facing the student. */
 const BENCH_ROW_Z = -7;
-/** The Arduino: left of the board, its pins level with the rows. */
-export const UNO_AT = { x: -34, z: -2 };
 
 /**
  * Stands the instruments side by side in the order they plug in, each as near
@@ -514,7 +540,7 @@ function placeInstruments(
   const units = [...parts.values()]
     .filter((p) => {
       const entry = getEntry(p.type);
-      if (entry?.offboard) p.pos = UNO_AT;
+      if (entry?.offboard) p.pos = BOARD_AT[p.type];
       return entry?.placement === "offboard" && !entry.offboard;
     })
     .map((part) => {

@@ -1,16 +1,21 @@
 /**
- * Arduino Uno R3: an ATmega328P on its board, running the user's own sketch.
+ * The boards that run the user's own sketch: the Arduino Uno R3 with its
+ * ATmega328P, and the ESP32-DevKitC.
  *
- * Every pin is a real circuit element: an output is 5 V or 0 V behind 25 Ω, a
- * pull-up is 35 kΩ to 5 V, an input loads nothing, and the ADC measures the
- * solved voltage against the solved 5 V. All of it is measured from the
+ * Every pin is a real circuit element: an output is the supply or 0 V behind
+ * 25 Ω, a pull-up is a resistor to the supply, an input loads nothing, and the
+ * ADC measures the solved voltage. All of it is measured from the
  * board's own GND pin, so a forgotten ground wire breaks the circuit here too.
  */
 import { BLINK_SKETCH, UNO_IO } from '../../model/arduino-uno'
+import { BLINK_ESP32, ESP32_BOARD_PINS } from '../../model/controllers'
 import type { ComponentInstance, ComponentTelemetry, ParamValue } from '../../model/types'
 import { registerChip, type ChipInstance, type ChipStepCtx, type PinDrive } from '../chip-api'
 import { SketchError, compile, type Program } from '../arduino/compile'
+import type { Target } from '../arduino/target'
+import { T } from '../arduino/types'
 import { SketchFault, SketchVm, type PinPort } from '../arduino/vm'
+import { pwmHigh } from './controllers'
 import type { DeviceIssue } from '../device-api'
 
 /** PWM pins and the rate of their timer (Hz). */
@@ -19,17 +24,13 @@ const PWM_HZ: Record<number, number> = {
 }
 /** Output resistance of a pin: it gives 4.5 V at 20 mA. */
 const PIN_OHMS = 25
-const PULLUP_OHMS = 35e3
 const RESET_OHMS = 10e3
 /** The 5 V pin on USB power, and what USB lets through (A). */
 const SUPPLY_OHMS = 0.05
 const USB_LIMIT = 0.5
 /** The most one pin survives, and all pins together (A). */
 const PIN_LIMIT = 0.04
-const CHIP_LIMIT = 0.2
 const OVERLOAD_TIME = 2e-3
-/** A regulator needs this much more than 5 V to hold it. */
-const VIN_MIN = 6.5
 /** Supply below which the chip stays in reset (V). */
 const BROWN_OUT = 2.7
 /** Schmitt trigger of a digital input, as parts of the supply. */
@@ -43,6 +44,8 @@ const EYE = 0.015
 interface Pin {
   mode: 'in' | 'out' | 'pwm' | 'tone' | 'servo'
   high: boolean
+  /** an input pulled down instead of up */
+  down: boolean
   duty: number
   hz: number
   /** servo pulse (s) */
@@ -53,14 +56,40 @@ interface Pin {
 
 const text = (v: ParamValue | undefined, fallback: string) => (typeof v === 'string' ? v : fallback)
 
-registerChip('arduino_uno', (comp: ComponentInstance): ChipInstance => {
+interface Board {
+  sketch: string
+  target?: Target
+  /** pin number → name on the header; a hole where the board has no such pin */
+  io: readonly string[]
+  /** the adapter socket: below this it cannot hold 5 V */
+  vinMin?: number
+  /** supply of the chip and its pins, made from the 5 V */
+  core: '5V' | '3V3'
+  resetPin: string
+  pullup: number
+  /** all pins together (A) */
+  chipLimit: number
+  /** PWM rate of a pin (Hz), or undefined where there is none */
+  pwmHz(pin: number): number | undefined
+  /** counts of the ADC */
+  adcFull: number
+  adcPin(channel: number): number
+  inputOnly?: ReadonlySet<number>
+  /** pin of the light on the board */
+  light?: number
+  traits?: Omit<NonNullable<PinPort['board']>, 'pwmAt' | 'has'>
+}
+
+function sketchBoard(board: Board, comp: ComponentInstance): ChipInstance {
+  const { io } = board
+  const fresh = (): Pin => ({ mode: 'in', high: false, down: false, duty: 0, hz: 0, pulse: 0, seen: false })
   let program: Program | null = null
   let problem: DeviceIssue | null = null
   const say = (message: string) => {
     problem ??= { level: 'error', message: `${comp.id}: ${message}` }
   }
   try {
-    program = compile(text(comp.params?.sketch, BLINK_SKETCH))
+    program = compile(text(comp.params?.sketch, board.sketch), board.target)
   } catch (err) {
     if (!(err instanceof SketchError)) throw err
     say(`the sketch does not compile. ${err.message[0].toUpperCase()}${err.message.slice(1)}`)
@@ -76,12 +105,13 @@ registerChip('arduino_uno', (comp: ComponentInstance): ChipInstance => {
   let level = 0 // brightness of L
   let powered = false
   let now = 0
+  let step = 1e-4
   let ctx: ChipStepCtx
   let supply = 0
   let ground = 0
-  const pins: Pin[] = UNO_IO.map(() => ({ mode: 'in', high: false, duty: 0, hz: 0, pulse: 0, seen: false }))
-  const drives: (PinDrive | null)[] = UNO_IO.map(() => null)
-  const mean: number[] = UNO_IO.map(() => 0)
+  const pins: Pin[] = io.map(fresh)
+  const drives: (PinDrive | null)[] = io.map(() => null)
+  const mean: number[] = io.map(() => 0)
 
   const volts = (name: string) => {
     const v = ctx.readPin(name)
@@ -90,7 +120,8 @@ registerChip('arduino_uno', (comp: ComponentInstance): ChipInstance => {
   const port: PinPort = {
     mode(n, mode) {
       const p = pins[n]
-      p.mode = mode === 1 ? 'out' : 'in'
+      p.mode = mode === 1 && !board.inputOnly?.has(n) ? 'out' : 'in'
+      p.down = mode === 3
       // an output keeps the level written before it was switched on
       if (mode === 2) p.high = true
       else if (mode === 0) p.high = false
@@ -115,20 +146,29 @@ registerChip('arduino_uno', (comp: ComponentInstance): ChipInstance => {
       pins[n].high = false
     },
     read(n) {
-      const v = volts(UNO_IO[n])
+      const v = volts(io[n])
       const p = pins[n]
       p.seen = v > supply * (p.seen ? LEVEL_LOW : LEVEL_HIGH)
       return p.seen
     },
     adc(channel) {
       const full = reference === 3 ? 1.1 : reference === 0 ? volts('AREF') : supply
-      if (!(full > 0)) return 1023
-      return Math.min(Math.max(Math.floor((volts(UNO_IO[14 + channel]) / full) * 1024), 0), 1023)
+      if (!(full > 0)) return board.adcFull - 1
+      return Math.min(Math.max(Math.floor((volts(io[board.adcPin(channel)]) / full) * board.adcFull), 0), board.adcFull - 1)
     },
     reference(mode) {
       reference = mode
     },
-    hasPwm: (n) => n in PWM_HZ,
+    hasPwm: (n) => board.pwmHz(n) !== undefined,
+    ...(board.traits && {
+      board: {
+        ...board.traits,
+        has: (n: number) => io[n] !== undefined,
+        pwmAt(n: number, hz: number) {
+          pins[n].hz = hz
+        },
+      },
+    }),
   }
 
   const stop = () => {
@@ -136,13 +176,13 @@ registerChip('arduino_uno', (comp: ComponentInstance): ChipInstance => {
     vm = null
     halted = false
     reference = 1
-    for (const p of pins) Object.assign(p, { mode: 'in', high: false, seen: false })
+    pins.forEach((p) => Object.assign(p, { ...fresh(), duty: p.duty, pulse: p.pulse }))
   }
   /** Is this output high at time t? */
   const highAt = (p: Pin, n: number, t: number): boolean => {
     switch (p.mode) {
       case 'pwm':
-        return p.duty >= 1 || (t * PWM_HZ[n]) % 1 < p.duty
+        return board.traits ? pwmHigh(t, p.hz || board.pwmHz(n)!, p.duty, step) : p.duty >= 1 || (t * board.pwmHz(n)!) % 1 < p.duty
       case 'tone':
         return p.hz > 0 && (t * p.hz) % 1 < 0.5
       case 'servo':
@@ -161,19 +201,19 @@ registerChip('arduino_uno', (comp: ComponentInstance): ChipInstance => {
     let where = 0
     drives.forEach((drive, n) => {
       if (!drive || drive.rout !== PIN_OHMS) return
-      const i = (drive.v - volts(UNO_IO[n])) / PIN_OHMS
+      const i = (drive.v - volts(io[n])) / PIN_OHMS
       total += Math.abs(i)
       if (Math.abs(i) > worst) {
         worst = Math.abs(i)
         where = n
       }
     })
-    overload = worst > PIN_LIMIT || total > CHIP_LIMIT ? overload + dt : 0
+    overload = worst > PIN_LIMIT || total > board.chipLimit ? overload + dt : 0
     if (overload < OVERLOAD_TIME) return
     say(
       worst > PIN_LIMIT
-        ? `pin ${where > 13 ? UNO_IO[where] : where} carries ${Math.round(worst * 1000)} mA. More than 40 mA destroys it: add a series resistor`
-        : `the pins carry ${Math.round(total * 1000)} mA together. The chip allows 200 mA`,
+        ? `pin ${where > 13 && !board.traits ? io[where] : where} carries ${Math.round(worst * 1000)} mA. More than 40 mA destroys it: add a series resistor`
+        : `the pins carry ${Math.round(total * 1000)} mA together. The chip allows ${board.chipLimit * 1000} mA`,
     )
   }
 
@@ -182,32 +222,36 @@ registerChip('arduino_uno', (comp: ComponentInstance): ChipInstance => {
     step(c) {
       ctx = c
       now = c.time
+      step = c.dt
       const g = c.readPin('GND')
       ground = Number.isNaN(g) ? 0 : g
-      const vin = volts('VIN')
-      const own = usb || vin >= VIN_MIN
+      const vin = board.vinMin ? volts('VIN') : 0
+      const own = usb || (!!board.vinMin && vin >= board.vinMin)
       // without its own supply the board also runs from 5 V put on the 5V pin
       if (own) c.drivePin('5V', { v: 5, rout: SUPPLY_OHMS, from: 'GND' })
       else c.drivePin('5V', null)
       const v5 = volts('5V')
       // the first step has no solution to look at yet
-      supply = own && v5 < 1 && !powered ? 5 : v5
+      const five = own && v5 < 1 && !powered ? 5 : v5
       if (own && powered) {
         const load = (5 - v5) / SUPPLY_OHMS
         if (load > USB_LIMIT) say(`the 5V pin gives ${load.toFixed(1)} A. USB allows 0.5 A: is 5V joined to GND?`)
       }
       // what the board itself takes from a battery or adapter
-      c.drivePin('VIN', !usb && vin > 1 ? { v: 0, rout: vin / 0.045, from: 'GND' } : null)
+      if (board.vinMin) c.drivePin('VIN', !usb && vin > 1 ? { v: 0, rout: vin / 0.045, from: 'GND' } : null)
+      const regulated = five > BROWN_OUT
+      c.drivePin('3V3', regulated ? { v: 3.3, rout: 0.5, from: 'GND' } : null)
+      const v3 = volts('3V3')
+      supply = board.core === '5V' ? five : regulated && !powered ? 3.3 : v3
       const alive = supply > BROWN_OUT
-      c.drivePin('3V3', alive ? { v: 3.3, rout: 0.5, from: 'GND' } : null)
-      c.drivePin('RESET', alive ? { v: supply, rout: RESET_OHMS, from: 'GND' } : null)
+      c.drivePin(board.resetPin, alive ? { v: supply, rout: RESET_OHMS, from: 'GND' } : null)
 
       if (powered) checkLoad(c.dt)
       pins.forEach((p, n) => {
-        const v = volts(UNO_IO[n])
+        const v = volts(io[n])
         mean[n] += (v - mean[n]) * (p.mode === 'in' || p.mode === 'out' ? 1 : Math.min(1, c.dt / METER))
       })
-      const inReset = resetHeld || (powered && alive && volts('RESET') < 0.2 * supply)
+      const inReset = resetHeld || (powered && alive && volts(board.resetPin) < 0.2 * supply)
       if (!alive || inReset) stop()
       else if (program && !halted) {
         try {
@@ -229,19 +273,20 @@ registerChip('arduino_uno', (comp: ComponentInstance): ChipInstance => {
       pins.forEach((p, n) => {
         let drive: PinDrive | null = null
         if (alive && p.mode === 'in') {
-          if (p.high) drive = { v: supply, rout: PULLUP_OHMS, from: 'GND' }
+          if (p.high) drive = { v: supply, rout: board.pullup, from: 'GND' }
+          else if (p.down) drive = { v: 0, rout: board.pullup, from: 'GND' }
         } else if (alive) drive = { v: highAt(p, n, tNow) ? supply : 0, rout: PIN_OHMS, from: 'GND' }
         drives[n] = drive
-        c.drivePin(UNO_IO[n], drive)
+        c.drivePin(io[n], drive)
       })
-      const d13 = pins[13]
-      const lit = alive && d13.mode !== 'in' && highAt(d13, 13, tNow) ? 1 : 0
+      const lamp = board.light === undefined ? undefined : pins[board.light]
+      const lit = alive && lamp && lamp.mode !== 'in' && highAt(lamp, board.light!, tNow) ? 1 : 0
       level += (lit - level) * Math.min(1, c.dt / EYE)
     },
     outputs() {
       const out: Record<string, boolean> = {}
       pins.forEach((p, n) => {
-        if (p.mode !== 'in') out[UNO_IO[n]] = p.mode === 'pwm' ? p.duty >= 0.5 : highAt(p, n, now - started)
+        if (p.mode !== 'in') out[io[n]] = p.mode === 'pwm' ? p.duty >= 0.5 : highAt(p, n, now - started)
       })
       return out
     },
@@ -257,7 +302,7 @@ registerChip('arduino_uno', (comp: ComponentInstance): ChipInstance => {
       t.serial = output
       // what a meter on a PWM pin reads, not one moment of the square wave
       pins.forEach((p, n) => {
-        if (p.mode !== 'in' && p.mode !== 'out') t.pinVoltages[UNO_IO[n]] = mean[n] + ground
+        if (p.mode !== 'in' && p.mode !== 'out') t.pinVoltages[io[n]] = mean[n] + ground
       })
       if (vm) t.sketchLine = vm.line
     },
@@ -275,4 +320,61 @@ registerChip('arduino_uno', (comp: ComponentInstance): ChipInstance => {
       return p
     },
   }
-})
+}
+
+registerChip('arduino_uno', (comp) =>
+  sketchBoard(
+    {
+      sketch: BLINK_SKETCH,
+      io: UNO_IO,
+      vinMin: 6.5,
+      core: '5V',
+      resetPin: 'RESET',
+      pullup: 35e3,
+      chipLimit: 0.2,
+      pwmHz: (n) => PWM_HZ[n],
+      adcFull: 1024,
+      adcPin: (channel) => 14 + channel,
+      light: 13,
+    },
+    comp,
+  ),
+)
+
+/** GPIO number → pin of the DevKitC. GPIO6 to 11 belong to the flash chip. */
+const ESP32_IO: string[] = []
+for (const name of ESP32_BOARD_PINS) {
+  const n = Number(/^GPIO(\d+)$/.exec(name)?.[1] ?? 6)
+  if (n < 6 || n > 11) ESP32_IO[n] = name
+}
+const ESP32_ADC = new Set([0, 2, 4, 12, 13, 14, 15, 25, 26, 27, 32, 33, 34, 35, 36, 39])
+
+export const TARGET_ESP32: Target = {
+  headers: ['Arduino.h'],
+  int32: true,
+  constants: { INPUT_PULLDOWN: { v: 3, t: T.int }, SDA: { v: 21, t: T.int }, SCL: { v: 22, t: T.int } },
+  builtins: {
+    ledcAttach: { args: [3, 3], ret: T.bool, us: 10 },
+    ledcWrite: { args: [2, 2], ret: T.bool, us: 5 },
+  },
+}
+
+registerChip('esp32_devkitc', (comp) =>
+  sketchBoard(
+    {
+      sketch: BLINK_ESP32,
+      target: TARGET_ESP32,
+      io: ESP32_IO,
+      core: '3V3',
+      resetPin: 'EN',
+      pullup: 45e3,
+      chipLimit: 1.2,
+      pwmHz: (n) => (n < 34 ? 1000 : undefined),
+      adcFull: 4096,
+      adcPin: (pin) => pin,
+      inputOnly: new Set([34, 35, 36, 39]),
+      traits: { name: 'this ESP32 board', channel: (pin) => (ESP32_ADC.has(pin) ? pin : null) },
+    },
+    comp,
+  ),
+)

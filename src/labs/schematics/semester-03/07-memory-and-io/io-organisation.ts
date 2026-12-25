@@ -4,21 +4,7 @@ const cpu = (on = false) => block("cpu", 140, 110, 100, 44, "CPU", on);
 const ram = (on = false) => block("ram", 320, 110, 100, 44, "RAM", on);
 const port = (on = false) => block("port", 500, 110, 120, 44, "I/O port", on);
 
-export const ioOrganisationStepSchematics = frames([
-  {
-    title: "A strobe from the source",
-    elements: [cpu(), ram(), port(true)],
-    notes: [
-      "The source pulses STB. The port copies DIN onto DOUT and raises the flag.",
-    ],
-  },
-  {
-    title: "The flag is the interrupt",
-    elements: [cpu(true), ram(), port(true)],
-    notes: [
-      "The flag wire is the interrupt into the CPU. The CPU then reads DOUT.",
-    ],
-  },
+export const ioOrganisationFigures = frames([
   {
     title: "Source-initiated and destination-initiated handshake",
     height: 280,
@@ -59,5 +45,3 @@ export const ioOrganisationStepSchematics = frames([
     ],
   },
 ]);
-
-export const ioOrganisationTheoryDiagram = ioOrganisationStepSchematics[1];

@@ -1,10 +1,10 @@
 import { type ComponentInstance } from "@/labs/types";
 
-// ESP32 DevKit on the right. GPIO2 drives the LED through a 330 ohm resistor.
+// ESP32 DevKit on the left. GPIO2 drives the LED through a 330 ohm resistor.
 // GPIO2 is the pin marked S2 on the front row of the ESP32-DevKitC.
 export const components: ComponentInstance[] = [
   { id: "bb", type: "breadboard" },
-  { id: "esp", type: "esp32-devkit", side: "right" },
+  { id: "esp", type: "esp32-devkit", side: "left" },
   {
     id: "r1",
     type: "resistor",
@@ -15,7 +15,7 @@ export const components: ComponentInstance[] = [
     id: "led1",
     type: "led",
     color: "green",
-    mountedAt: { board: "bb", col: 6, row: "c" },
+    mountedAt: { board: "bb", col: 6, row: "d" },
   },
   {
     id: "w_gpio2",
@@ -38,5 +38,4 @@ export const components: ComponentInstance[] = [
     from: { led: "led1", end: "cathode" },
     to: { board: "bb", rail: "gnd_top", col: 7 },
   },
-  { id: "usb", type: "usb-power", dev: "esp" },
 ];

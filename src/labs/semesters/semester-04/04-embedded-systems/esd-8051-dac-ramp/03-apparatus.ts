@@ -33,6 +33,11 @@ export const apparatus: ApparatusSection = {
     },
     { name: "Resistor", specification: "10 kohm (R), 1/4 W", quantity: "3" },
     { name: "Resistor", specification: "20 kohm (2R), 1/4 W", quantity: "5" },
+    {
+      name: "Resistor",
+      specification: "2.2 kohm (pull-ups), 1/4 W",
+      quantity: "4",
+    },
     { name: "Voltmeter", specification: "0 to 20 V DC", quantity: "1" },
     { name: "DC power supply", specification: "5 V regulated", quantity: "1" },
     {

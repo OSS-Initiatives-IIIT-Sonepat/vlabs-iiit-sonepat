@@ -8,11 +8,8 @@ import { adcPicDiagrams } from "@/labs/schematics/semester-04/04-embedded-system
 
 export const step: SceneProcedureStep = {
   label: "Program the ADC",
-  body: "Compile this with MPLAB XC8 and program the PIC18F4550 with a PICkit on its ICSP pins (MCLR, RB6 and RB7):\n#include <xc.h>\nvoid main(void) {\n  ADCON1 = 0x0E;            // AN0 analog, the rest digital\n  TRISAbits.TRISA0 = 1;     // RA0 input\n  TRISDbits.TRISD0 = 0;     // RD0 output\n  ADCON2 = 0b10101010;      // right-justified result, Tad = Fosc/32\n  ADCON0 = 0x01;            // channel AN0, ADC on\n  while (1) {\n    ADCON0bits.GO = 1;      // start a conversion\n    while (ADCON0bits.GO);  // wait until done\n    unsigned int v = ((unsigned int)ADRESH << 8) | ADRESL;   // 0 to 1023\n    LATDbits.LATD0 = (v > 512);\n  }\n}",
+  body: "The chip now holds the program shown on the bench. In a real lab you compile it with MPLAB XC8 and load it with a PICkit through the ICSP pins (MCLR, RB6 and RB7). Here the chip is programmed as soon as you press Play.\nSetting `GO` starts a conversion, and the chip clears it when the result is ready. The 10-bit result sits in two registers, `ADRESH` and `ADRESL`, and the program joins them into `v`:\n$$v = \\frac{2.5}{5} \\times 1024 = 512$$\nThe LED turns on only when v is **above** 512, so here it stays off, right at the threshold. (The chip may read 511: one count is only 5 mV.)",
   show: [...SUPPLY, ...SYSTEM_PIC, ...DIVIDER, ...LED],
   highlight: "u1",
-  supplyVoltage: 5,
-  ledBrightness: { led1: 0 },
-  readings: { "ADC result": "512 (about 2.5 V)" },
   schematic: adcPicDiagrams[4],
 };

@@ -4,7 +4,7 @@ import { type ComponentInstance } from "@/labs/types";
 // the LED brightness follows the duty cycle.
 export const components: ComponentInstance[] = [
   { id: "bb", type: "breadboard" },
-  { id: "esp", type: "esp32-devkit", side: "right" },
+  { id: "esp", type: "esp32-devkit", side: "left" },
   {
     id: "r1",
     type: "resistor",
@@ -15,7 +15,7 @@ export const components: ComponentInstance[] = [
     id: "led1",
     type: "led",
     color: "green",
-    mountedAt: { board: "bb", col: 6, row: "c" },
+    mountedAt: { board: "bb", col: 6, row: "d" },
   },
   {
     id: "w_gpio5",
@@ -38,5 +38,4 @@ export const components: ComponentInstance[] = [
     from: { led: "led1", end: "cathode" },
     to: { board: "bb", rail: "gnd_top", col: 7 },
   },
-  { id: "usb", type: "usb-power", dev: "esp" },
 ];

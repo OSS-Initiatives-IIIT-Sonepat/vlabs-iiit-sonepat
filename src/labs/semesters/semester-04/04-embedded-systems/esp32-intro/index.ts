@@ -6,6 +6,7 @@ import {
   type TheorySection,
   type ApparatusSection,
 } from "@/labs/lab-content.types";
+import { bench } from "./bench";
 import { components } from "./components";
 import { procedureSteps } from "./04-procedure";
 import { esp32AnatomyDiagrams } from "@/labs/schematics/semester-04/04-embedded-systems/diagrams";
@@ -95,6 +96,7 @@ export const esp32IntroExperiment: ExperimentDefinition = {
   description:
     "A guided tour of the ESP32-DevKitC: what each part does, why its logic is 3.3 V, which GPIO pins are safe to use, and how its sketch differs from the Arduino.",
   components,
+  bench,
   sections: [aim, theory, apparatus, sketch, observations, conclusion],
   procedureSteps,
 };

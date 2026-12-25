@@ -1,25 +1,261 @@
-import { buildCircuit, buildLabContent } from "@/labs/experiments/build";
-import { type ExperimentDefinition } from "@/labs/experiments/types";
-import { aim } from "./01-aim";
-import { theory } from "./02-theory";
-import { apparatus } from "./03-apparatus";
-import { observations } from "./05-observations";
-import { conclusion } from "./06-conclusion";
-import { components } from "./components";
-import { procedureSteps } from "./04-procedure";
+import { benchLab } from "@/labs/experiments/bench-lab";
+import { chip, inputTo, lampOn, wire } from "@/labs/experiments/bench-parts";
+import {
+  box,
+  flag,
+  gnd,
+  input,
+  lampAt,
+  line,
+  link,
+} from "@/labs/schematics/draw";
+import { instructionPipelineFigures as fig } from "@/labs/schematics/semester-03/06-processor-design/instruction-pipeline";
 
-export const instructionPipelineExperiment: ExperimentDefinition = {
+const STAGES = [
+  ["if", "QA", "green"],
+  ["id", "QB", "yellow"],
+  ["ex", "QC", "red"],
+  ["wb", "QD", "blue"],
+] as const;
+
+export const instructionPipelineLab = benchLab({
   id: "instruction-pipeline",
   title: "Instruction Pipeline",
   description:
-    "Watch three instructions occupy IF, ID, EX, and WB, then read a branch, a float add, and Flynn's classes.",
-  components,
-  sections: [aim, theory, apparatus, observations, conclusion],
-  procedureSteps,
-};
-export const InstructionPipelineCircuit = buildCircuit(
-  instructionPipelineExperiment,
-);
-export const InstructionPipelineContent = buildLabContent(
-  instructionPipelineExperiment,
-);
+    "Let instructions move through IF, ID, EX and WB with a shift register, leave a gap, empty the pipe for a branch, and compare other kinds of parallel processing.",
+  tags: [
+    "pipeline",
+    "fetch",
+    "decode",
+    "execute",
+    "speedup",
+    "branch",
+    "flynn",
+    "74194",
+  ],
+  aim: "To follow instructions through a four-stage pipeline clock by clock, to count the clocks they need, and to see what a gap and a branch do to it.",
+  theory: [
+    "An instruction is done in steps. Here there are four: **IF** fetches it, **ID** decodes it, **EX** executes it, and **WB** writes the result back.",
+    "Without a pipeline the next instruction waits until all four steps are over. In a **pipeline** it enters as soon as the first stage is free, like cars on an assembly line. Each instruction still takes four clocks, but one is finished at every clock.",
+    "With $k$ stages, the first of $n$ instructions needs $k$ clocks, and each of the others one more:",
+    "$$\\boxed{T = k + (n - 1)}$$",
+    "Without the pipeline they need $n \\times k$ clocks. The **speedup** is",
+    "$$S = \\frac{n \\, k}{k + n - 1}$$",
+    "For 3 instructions and 4 stages this is 12 / 6 = 2. For very many instructions it comes close to 4, the number of stages.",
+    "On the bench a 74194 shift register stands for the pipe. Each of its flip-flops keeps one bit: 1 means that the stage holds an instruction, 0 that it is empty. The clock moves all bits one stage on.",
+    "Two things keep a real pipeline from being ideal. An instruction may have to wait for the result of the one before it, which leaves a gap, a **bubble**. And after a taken **branch**, the instructions that were already fetched behind it are the wrong ones and must be thrown away.",
+  ],
+  apparatus: [
+    ["74194", "4-bit shift register. Quantity: 1"],
+    ["LEDs with 330 Ω resistors", "One for each stage. Quantity: 4"],
+    ["Input switches", "Three: NEW, CLR and CLK"],
+    ["DC power supply", "+5 V. Quantity: 1"],
+    ["Breadboard and wires", "830 tie points. Quantity: 1"],
+  ],
+  drawing: {
+    width: 460,
+    height: 300,
+    caption: "One flip-flop for each stage",
+    undrawn: ["psu"],
+    elements: [
+      box(
+        "pipe",
+        210,
+        150,
+        80,
+        "74194",
+        ["SR", "", "CLR", "", "CLK", "", "S0", "S1"],
+        ["QA", "", "QB", "", "QC", "", "QD"],
+      ),
+      ...(
+        [
+          ["new", 80],
+          ["clr", 120],
+          ["clk", 160],
+        ] as const
+      ).flatMap(([name, y]) => [input(name, 80, y), line(80, y, 150, y)]),
+      link("w_s0", 150, 200, 35, 200, 35, 185),
+      flag("psu", 35, 185, "+5 V"),
+      link("w_s1", 150, 220, 125, 220, 125, 235),
+      gnd(125, 235),
+      ...STAGES.flatMap(([name], i) => [
+        line(270, 80 + 40 * i, 290, 80 + 40 * i),
+        ...lampAt(name, 290, 80 + 40 * i, name.toUpperCase()),
+      ]),
+    ],
+  },
+  steps: [
+    {
+      label: "Place the register and one lamp for each stage.",
+      body: "Put the 74194 across the centre gap in columns 12 to 19. Set its mode to shift right: S0 to +5 V, S1 to ground.\nThe lamps are the four stages, from left to right: IF, ID, EX and WB.",
+      add: [
+        chip("pipe", "shift-4bit", 12),
+        wire("w_s0", "pipe:S0", "b+21", "red"),
+        wire("w_s1", "pipe:S1", "b-22", "black"),
+        ...STAGES.flatMap(([name, q, color], i) =>
+          lampOn(name, `pipe:${q}`, 26 + 6 * i, color),
+        ),
+      ],
+      highlight: "pipe",
+      title: "Four Stages",
+      caption: "QA = IF, QB = ID, QC = EX, QD = WB",
+    },
+    {
+      label: "Connect the switches and empty the pipe.",
+      body: "Connect NEW to the serial input SR. It says whether a new instruction enters at the next clock. Connect CLR and CLK too.\nCLR is 0: all stages are empty.",
+      add: [
+        ...inputTo("new", 6, ["pipe:SR"], "green"),
+        ...inputTo("clr", 8, ["pipe:CLR"], "white"),
+        ...inputTo("clk", 4, ["pipe:CLK"], "orange"),
+      ],
+      inputs: { new: 0, clr: 0, clk: 0 },
+      title: "CLR = 0",
+      caption: "The pipe is empty",
+      lit: "",
+    },
+    {
+      label: "Clock 1.",
+      body: "Set CLR to 1 and NEW to 1, and give one clock pulse. The first instruction, I1, is in IF.",
+      inputs: { clr: 1, new: 1 },
+      pulses: 1,
+      highlight: "led_if",
+      title: "Clock 1",
+      caption: "IF: I1",
+      lit: "if",
+    },
+    {
+      label: "Clock 2.",
+      body: "Give the second pulse. I1 moves on to ID, and I2 takes its place in IF. Two instructions are in work at the same time.",
+      pulses: 1,
+      highlight: "led_id",
+      title: "Clock 2",
+      caption: "IF: I2, ID: I1",
+      lit: "if id",
+    },
+    {
+      label: "Clock 3.",
+      body: "I1 is executed, I2 is decoded and I3 is fetched.",
+      pulses: 1,
+      highlight: "led_ex",
+      title: "Clock 3",
+      caption: "IF: I3, ID: I2, EX: I1",
+      lit: "if id ex",
+    },
+    {
+      label: "Clock 4: the first result.",
+      body: "The program has only three instructions, so set NEW to 0. After this pulse I1 is in WB. It has needed 4 clocks, one for each stage. IF is empty.",
+      inputs: { new: 0 },
+      pulses: 1,
+      highlight: "led_wb",
+      title: "Clock 4",
+      caption: "ID: I3, EX: I2, WB: I1",
+      lit: "id ex wb",
+    },
+    {
+      label: "Clocks 5 and 6.",
+      body: "Give two more pulses. I2 finishes in clock 5 and I3 in clock 6:\n$$T = 4 + (3 - 1) = 6$$\nOne instruction after the other would have taken 3 × 4 = 12 clocks.",
+      pulses: 2,
+      highlight: "led_wb",
+      title: "Clock 6",
+      caption: "WB: I3, the last instruction",
+      lit: "wb",
+    },
+    {
+      label: "Fetch, wait, fetch.",
+      body: "Suppose the next instruction needs a result that is not ready yet. First fetch one as usual: NEW = 1 and one pulse. I3 has left the pipe, and the new instruction is in IF.",
+      inputs: { new: 1 },
+      pulses: 1,
+      highlight: "led_if",
+      title: "An Instruction Enters",
+      caption: "The last one has left the pipe",
+      lit: "if",
+    },
+    {
+      label: "Leave a gap.",
+      body: "Set NEW to 0 and give one pulse. The instruction moves on to ID, and nothing comes after it. The empty place in IF is a bubble.",
+      inputs: { new: 0 },
+      pulses: 1,
+      highlight: "led_id",
+      title: "A Bubble",
+      caption: "IF is empty",
+      lit: "id",
+    },
+    {
+      label: "Watch the gap move.",
+      body: "Set NEW to 1 and give two pulses. The gap travels along with the instructions and is now in EX. When it reaches WB, that clock brings no result: a bubble costs one clock.",
+      inputs: { new: 1 },
+      pulses: 2,
+      highlight: "led_ex",
+      title: "The Bubble in EX",
+      caption: "IF, ID and WB are at work",
+      lit: "if id wb",
+    },
+    {
+      label: "Take a branch.",
+      body: "The program jumps to another place, so the instructions waiting in the pipe are the wrong ones. Set CLR to 0: the pipe is empty at once.\nThis board clears all four stages. A real processor lets the branch itself and the instructions before it finish, and throws away only those behind it.",
+      inputs: { clr: 0 },
+      highlight: "pipe",
+      title: "Flush: CLR = 0",
+      caption: "The fetched instructions are thrown away",
+      lit: "",
+    },
+    {
+      label: "Start again at the target.",
+      body: "Set CLR to 1 and give one pulse. The first instruction from the new place is in IF. It takes three more clocks until it reaches WB. This is why processors try to guess where a branch will go.",
+      inputs: { clr: 1 },
+      pulses: 1,
+      highlight: "led_if",
+      title: "The Branch Target Enters",
+      caption: "The pipe fills up again",
+      lit: "if",
+    },
+    {
+      label: "Pipelines for arithmetic.",
+      body: "A long calculation can be split into stages too. To add X = 0.9504 × 10² and Y = 0.8200 × 10²: compare the exponents, shift one number if they differ, add, and normalise.\n$$0.9504 + 0.8200 = 1.7704$$\nThe result must start with 0, so shift it once and raise the exponent: 0.1770 × 10³. While one pair is added, the next pair is already compared.",
+      figure: fig[0],
+      title: "The Bench Stays as It Is",
+      caption: "Arithmetic pipelines work the same way",
+    },
+    {
+      label: "Flynn's four classes.",
+      body: "A pipeline is one way to do several things at once. Flynn sorted computers by the number of instruction streams and data streams.\n**SISD**: one and one, a simple processor. **SIMD**: one instruction works on many data, as in a graphics chip. **MISD**: many instructions on the same data, which is rare. **MIMD**: many of both, as in a multi-core processor.",
+      figure: fig[1],
+      title: "The Bench Stays as It Is",
+      caption: "Other kinds of parallel processing",
+    },
+    {
+      label: "Two processors, one memory.",
+      body: "If two processors share one memory over one bus, only one of them can use it at a time. The other must wait. More processors on the same bus wait more often.",
+      figure: fig[2],
+      title: "The Bench Stays as It Is",
+      caption: "A shared bus",
+    },
+    {
+      label: "A crossbar.",
+      body: "A crossbar switch has a path from every processor to every memory module. All can work at the same time, as long as no two want the same module. The price is the number of switches: with $n$ processors and $m$ modules it is $n \\times m$.",
+      figure: fig[3],
+      title: "The Bench Stays as It Is",
+      caption: "A crossbar switch",
+    },
+  ],
+  observations: {
+    paragraphs: [
+      "Three instructions in the pipe. The last result comes in clock 6 instead of clock 12.",
+    ],
+    table: {
+      headers: ["Clock", "NEW", "IF", "ID", "EX", "WB"],
+      rows: [
+        [1, 1, "I1", "–", "–", "–"],
+        [2, 1, "I2", "I1", "–", "–"],
+        [3, 1, "I3", "I2", "I1", "–"],
+        [4, 0, "–", "I3", "I2", "I1"],
+        [5, 0, "–", "–", "I3", "I2"],
+        [6, 0, "–", "–", "–", "I3"],
+      ],
+    },
+  },
+  conclusion: [
+    "The pipeline did not make a single instruction faster: each still needed four clocks. But it finished three instructions in 6 clocks instead of 12, because several were in work at once.",
+    "A bubble costs one clock, and a taken branch throws away the work that was already begun. How often these happen decides how close a processor comes to the ideal speedup.",
+  ],
+});

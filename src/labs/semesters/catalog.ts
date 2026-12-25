@@ -557,11 +557,7 @@ import {
   AccumulatorLogicContent,
   accumulatorLogicExperiment,
 } from "./semester-03/06-processor-design/accumulator-logic";
-import {
-  BasicComputerCircuit,
-  BasicComputerContent,
-  basicComputerExperiment,
-} from "./semester-03/06-processor-design/basic-computer";
+import { basicComputerLab } from "./semester-03/06-processor-design/basic-computer";
 import {
   MicroprogrammedControlCircuit,
   MicroprogrammedControlContent,
@@ -572,11 +568,7 @@ import {
   RegisterOrganisationContent,
   registerOrganisationExperiment,
 } from "./semester-03/06-processor-design/register-organisation";
-import {
-  InstructionPipelineCircuit,
-  InstructionPipelineContent,
-  instructionPipelineExperiment,
-} from "./semester-03/06-processor-design/instruction-pipeline";
+import { instructionPipelineLab } from "./semester-03/06-processor-design/instruction-pipeline";
 import {
   ComputerDescriptionCircuit,
   ComputerDescriptionContent,
@@ -712,11 +704,7 @@ import {
   CacheVirtualContent,
   cacheVirtualExperiment,
 } from "./semester-03/07-memory-and-io/cache-virtual";
-import {
-  IoOrganisationCircuit,
-  IoOrganisationContent,
-  ioOrganisationExperiment,
-} from "./semester-03/07-memory-and-io/io-organisation";
+import { ioOrganisationLab } from "./semester-03/07-memory-and-io/io-organisation";
 import {
   AsyncTransferCircuit,
   AsyncTransferContent,
@@ -847,23 +835,11 @@ import {
   exp8085SqrtExperiment,
 } from "./semester-04/01-8085-assembly-programming/8085-sqrt";
 
-import {
-  GpioInterfacingCircuit,
-  GpioInterfacingContent,
-  gpioInterfacingExperiment,
-} from "./semester-04/02-peripheral-interfacing/gpio-interfacing";
+import { gpioInterfacingLab } from "./semester-04/02-peripheral-interfacing/gpio-interfacing";
 
-import {
-  SevenSegmentDisplayCircuit,
-  SevenSegmentDisplayContent,
-  sevenSegmentDisplayExperiment,
-} from "./semester-04/02-peripheral-interfacing/seven-segment-display";
+import { sevenSegmentDisplayLab } from "./semester-04/02-peripheral-interfacing/seven-segment-display";
 
-import {
-  AdcDacCircuit,
-  AdcDacContent,
-  adcDacExperiment,
-} from "./semester-04/02-peripheral-interfacing/adc-dac";
+import { adcDacLab } from "./semester-04/02-peripheral-interfacing/adc-dac";
 
 import {
   PinLabelling8085Circuit,
@@ -2244,12 +2220,7 @@ export const SEMESTER_SUBJECTS: readonly SemesterSubjectCatalog[] = [
         AccumulatorLogicContent,
         ["accumulator", "LD", "INR", "CLR", "AND", "ADD", "CMA"],
       ),
-      fromBuilt(
-        basicComputerExperiment,
-        BasicComputerCircuit,
-        BasicComputerContent,
-        ["cpu", "fetch", "direct", "indirect", "addressing"],
-      ),
+      fromLab(basicComputerLab),
       fromBuilt(
         microprogrammedControlExperiment,
         MicroprogrammedControlCircuit,
@@ -2262,12 +2233,7 @@ export const SEMESTER_SUBJECTS: readonly SemesterSubjectCatalog[] = [
         RegisterOrganisationContent,
         ["register file", "mux", "stack", "addressing mode"],
       ),
-      fromBuilt(
-        instructionPipelineExperiment,
-        InstructionPipelineCircuit,
-        InstructionPipelineContent,
-        ["pipeline", "flynn", "branch", "speedup"],
-      ),
+      fromLab(instructionPipelineLab),
       fromBuilt(
         computerDescriptionExperiment,
         ComputerDescriptionCircuit,
@@ -2454,12 +2420,7 @@ export const SEMESTER_SUBJECTS: readonly SemesterSubjectCatalog[] = [
         CacheVirtualContent,
         ["cache", "direct mapped", "associative", "virtual memory", "page"],
       ),
-      fromBuilt(
-        ioOrganisationExperiment,
-        IoOrganisationCircuit,
-        IoOrganisationContent,
-        ["i/o", "strobe", "interrupt", "dma", "handshake"],
-      ),
+      fromLab(ioOrganisationLab),
       fromBuilt(
         asyncTransferExperiment,
         AsyncTransferCircuit,
@@ -2665,33 +2626,9 @@ export const SEMESTER_SUBJECTS: readonly SemesterSubjectCatalog[] = [
       "Interface digital I/O, display, and analog conversion peripherals with a microcontroller.",
     defaultCircuitId: "gpio-interfacing",
     experiments: [
-      fromBuilt(
-        gpioInterfacingExperiment,
-        GpioInterfacingCircuit,
-        GpioInterfacingContent,
-        [
-          "gpio",
-          "microcontroller",
-          "led",
-          "switch",
-          "pull-down",
-          "logic levels",
-        ],
-      ),
-      fromBuilt(
-        sevenSegmentDisplayExperiment,
-        SevenSegmentDisplayCircuit,
-        SevenSegmentDisplayContent,
-        ["seven segment", "display", "decoder", "74hc138", "current limiting"],
-      ),
-      fromBuilt(adcDacExperiment, AdcDacCircuit, AdcDacContent, [
-        "adc",
-        "dac",
-        "analog",
-        "digital conversion",
-        "r-2r",
-        "potentiometer",
-      ]),
+      fromLab(gpioInterfacingLab),
+      fromLab(sevenSegmentDisplayLab),
+      fromLab(adcDacLab),
     ],
   },
   {

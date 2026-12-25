@@ -7,6 +7,9 @@
 
 import type { ComponentInstance, StripRow } from './types'
 import { BLINK_SKETCH, UNO_PINS, UNO_SHAPE } from './arduino-uno'
+import {
+  ADC0804_PINS, AT89S52_PINS, BLINK_8051, BLINK_ESP32, BLINK_PIC, ESP32_BOARD_PINS, ESP32_SHAPE, PIC18F4550_PINS, WIDE_DIP,
+} from './controllers'
 import { BJT_MODELS, DIODE_MODELS } from './device-models'
 import { LOGIC_PARTS } from './parts-logic'
 import type { OffboardShape } from './breadboard'
@@ -876,6 +879,77 @@ export const CATALOG: Record<string, CatalogEntry> = {
     sim: { kind: 'chip', model: 'arduino_uno' },
     visual: { shape: 'uno' },
     doc: 'Arduino Uno R3, off-board, running its "sketch" param: real Arduino C++ with setup() and loop(). Wire its headers by name, e.g. {"from":"UNO1:D13","to":"a5"} and "UNO1:GND" to the ground rail; in the sketch pin D13 is just 13. USB powers it, so 5V and 3V3 can feed the circuit; with "usb": false give VIN 7-12 V. Outputs are 5 V behind 25Ω and must stay below 40 mA: always put a resistor in series with an LED. PWM pins: 3, 5, 6, 9, 10, 11. analogRead gives 0-1023 for 0-5 V. Serial.print shows on its Serial Monitor. Libraries: Servo only.',
+  }),
+  at89s52: E({
+    type: 'at89s52',
+    label: 'AT89S52 (8051)',
+    category: 'ic',
+    placement: 'footprint',
+    pins: [...AT89S52_PINS],
+    footprintOffsets: WIDE_DIP,
+    bodyFootprint: { dCols: [0, 19], rows: ['d', 'e', 'f', 'g'] },
+    params: [
+      { key: 'program', label: 'Program', kind: 'text', default: BLINK_8051, multiline: true },
+      { key: 'clock', label: 'Crystal', kind: 'number', default: 11.0592, min: 1, max: 33, unit: 'MHz' },
+    ],
+    sim: { kind: 'chip', model: 'at89s52' },
+    visual: { shape: 'controller' },
+    doc: '8051 microcontroller running its "program" param: C as for Keil C51 with main(), P0-P3, sbit X = P1^0; and the names of reg51.h. Pin 1 (P1.0) in row g at `at`, 20 columns; the other row is d. It needs VCC (40) and EA (31) at 5 V, GND (20), and a crystal between XTAL1 and XTAL2 with "clock" set to its MHz. RST HIGH holds it in reset. A LOW pin sinks up to 10 mA; a HIGH pin is only a weak pull-up, so wire LEDs from +5 V through a resistor to the pin. Port 0 has no pull-ups. Timers, the serial port and interrupts are not modelled.',
+  }),
+  pic18f4550: E({
+    type: 'pic18f4550',
+    label: 'PIC18F4550',
+    category: 'ic',
+    placement: 'footprint',
+    pins: [...PIC18F4550_PINS],
+    footprintOffsets: WIDE_DIP,
+    bodyFootprint: { dCols: [0, 19], rows: ['d', 'e', 'f', 'g'] },
+    internalBridges: [['VDD', 'VDD2'], ['VSS', 'VSS2']],
+    params: [{ key: 'program', label: 'Program', kind: 'text', default: BLINK_PIC, multiline: true }],
+    sim: { kind: 'chip', model: 'pic18f4550' },
+    visual: { shape: 'controller' },
+    doc: 'PIC18F4550 microcontroller running its "program" param: C as for MPLAB XC8 with main(), PORTx/LATx/TRISx and their bits, OSCCON (internal oscillator), __delay_ms with _XTAL_FREQ, Timer0 with its interrupt, the ADC and CCP1 in PWM mode on RC2. Pin 1 (MCLR) in row g at `at`, 20 columns; the other row is d. It needs VDD at 5 V, VSS, and MCLR pulled up to 5 V through 10 kΩ. Outputs are 5 V behind 70 Ω and must stay below 25 mA. Pins are inputs until TRISx clears their bit, and analog until ADCON1 = 0x0F.',
+  }),
+  adc0804: E({
+    type: 'adc0804',
+    label: 'ADC0804',
+    category: 'ic',
+    placement: 'dip',
+    pins: [...ADC0804_PINS],
+    bodyFootprint: 'auto',
+    sim: { kind: 'chip', model: 'adc0804' },
+    visual: { shape: 'dip' },
+    doc: '8-bit A/D converter. With CS low, a pulse on WR (low, then high) starts a conversion; INTR goes low 0.12 ms later; while RD is low, DB0-DB7 give (VIN+ − VIN−) / 5 V × 256. It needs VCC, AGND, DGND, and its clock: 10 kΩ from CLKR to CLKIN and 150 pF from CLKIN to ground.',
+  }),
+  crystal: E({
+    type: 'crystal',
+    label: 'Quartz crystal',
+    category: 'passive',
+    placement: 'leads',
+    pins: ['1', '2'],
+    params: [{ key: 'frequency', label: 'Frequency', kind: 'number', default: 11.0592, min: 0.03, max: 50, unit: 'MHz' }],
+    sim: { kind: 'device', model: 'crystal' },
+    visual: { shape: 'crystal' },
+    idPrefix: 'X',
+    doc: 'Quartz crystal for a microcontroller, on two neighbouring columns. Its oscillation is not drawn: a controller with a crystal between its clock pins runs, at the speed given by its own "clock" param.',
+  }),
+  esp32_devkitc: E({
+    type: 'esp32_devkitc',
+    label: 'ESP32-DevKitC',
+    category: 'ic',
+    placement: 'offboard',
+    pins: [...ESP32_BOARD_PINS],
+    offboard: ESP32_SHAPE,
+    internalBridges: [['GND', 'GND2'], ['GND', 'GND3'], ['GND', 'GND4']],
+    idPrefix: 'ESP',
+    params: [
+      { key: 'sketch', label: 'Sketch', kind: 'text', default: BLINK_ESP32, multiline: true },
+      { key: 'usb', label: 'USB cable plugged in', kind: 'boolean', default: true, runtime: true },
+    ],
+    source: { hot: '3V3', ref: 'GND', rank: 1, dc: true },
+    sim: { kind: 'chip', model: 'esp32_devkitc' },
+    visual: { shape: 'esp32devkitc' },
+    doc: 'ESP32-DevKitC with 38 pins, off-board, running its "sketch" param: Arduino C++ with setup() and loop(). Wire its pins by name, e.g. "ESP1:GPIO2" and "ESP1:GND". USB powers it. Outputs are 3.3 V behind 25 Ω and must stay below 40 mA; inputs take 3.3 V at most. GPIO34, 35, 36 and 39 are inputs only; GPIO6-11 belong to the flash chip. PWM on any output: ledcAttach(pin, hz, bits) and ledcWrite(pin, duty). analogRead gives 0-4095 for 0-3.3 V. No radio.',
   }),
   esp32: E({
     type: 'esp32',

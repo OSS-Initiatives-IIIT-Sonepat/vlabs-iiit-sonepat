@@ -14,6 +14,8 @@ import {
   type SimTelemetry,
 } from "@/simulator/model/types";
 
+import { RUNNERS } from "./programs";
+
 /** Time steps per cycle of the fastest signal. */
 const STEPS_PER_CYCLE = 200;
 /** Long enough for the coupling and filter capacitors of these labs (s). */
@@ -42,11 +44,11 @@ const LIVE_CHUNK = 40;
 type Phase = { time: number; dt: number; start?: () => void };
 
 /** A logic IC, whose circuit settles at once and has no waveforms to record. */
-export const isLogic = (type: string) => /^sn74/.test(type);
+export const isLogic = (type: string) => /^(sn74|cd4|adc)/.test(type);
 
 /** The board runs a program, so time matters from the start. */
 export const hasSketch = (layout: CircuitLayout) =>
-  layout.components.some((c) => c.type === "arduino_uno");
+  layout.components.some((c) => c.type in RUNNERS);
 
 const num = (part: ComponentInstance, key: string) =>
   Number(paramOf(part.params, getEntry(part.type)!, key) ?? 0);
@@ -121,6 +123,8 @@ export class BenchRun {
           dt: SETTLE_DT,
           start: () => on !== undefined && this.setInputs(on),
         });
+      if (of("voltmeter", "ammeter", "multimeter").length)
+        this.phases.push({ time: METER_TIME, dt: SETTLE_DT });
     } else if (selfRunning) {
       // two screens to get going, then the picture
       this.phases.push({ time: 2 * record.time, dt }, record);

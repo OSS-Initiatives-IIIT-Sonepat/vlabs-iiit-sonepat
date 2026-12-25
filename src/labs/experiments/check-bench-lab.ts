@@ -20,6 +20,12 @@ export function readingsAt(lab: BenchLab, stepIndex: number) {
   );
   return {
     printed: t.components.uno?.serial ?? "",
+    /** Segments of a 7-segment display that are on. */
+    segments: Object.values(t.components).flatMap((c) =>
+      Object.entries(c.segments ?? {}).flatMap(([name, on]) =>
+        on ? [name.toLowerCase()] : [],
+      ),
+    ),
     // an ohmmeter is its own source: without a supply that is only a warning
     errors: t.issues.filter((i) => i.level === "error").map((i) => i.message),
     readings: Object.fromEntries(
@@ -119,15 +125,18 @@ export function problemsOf(lab: BenchLab): string[] {
 
     const expected = Object.entries(lab.expect[i]);
     if (!circuit.bench!.steps[i].read) return;
-    const { errors, readings, printed } = readingsAt(lab, i);
+    const { errors, readings, printed, segments } = readingsAt(lab, i);
     const prints = lab.prints[i];
     if (prints !== undefined && !printed.endsWith(`${prints}\n`))
       out.push(
         `${at}: prints ${JSON.stringify(printed.slice(-60))}, the text says ${JSON.stringify(prints)}`,
       );
-    const lit = layout.components
-      .filter((c) => c.type === "led" && readings[c.id] > 0.05)
-      .map((c) => c.id.replace("led_", ""));
+    const lit = [
+      ...layout.components
+        .filter((c) => c.type === "led" && readings[c.id] > 0.05)
+        .map((c) => c.id.replace("led_", "")),
+      ...segments,
+    ];
     const words = (s: string) => s.split(" ").filter(Boolean).sort().join(" ");
     if (lab.lit[i] !== undefined && words(lab.lit[i]) !== words(lit.join(" ")))
       out.push(

@@ -12,10 +12,14 @@ import { validateLayout } from "@/simulator/model/validate";
 
 import lamps from "./bench-lamps.json";
 import { BENCH_LABS } from "./helpers/bench-labs";
+import { CONTROLLER_LABS } from "./helpers/controllers";
 import { compare } from "./helpers/netlist";
 
-/** These carry their expectations with them; see bench-labs-*.test.ts. */
-const OWN_CHECKS = new Set(BENCH_LABS.map((l) => l.circuit.id));
+/** Checked elsewhere; see bench-labs-*.test.ts and controller-labs.test.ts. */
+const OWN_CHECKS = new Set([
+  ...BENCH_LABS.map((l) => l.circuit.id),
+  ...CONTROLLER_LABS.map((c) => c.id),
+]);
 const LABS = SEMESTER_CIRCUITS.filter((c) => c.bench && !OWN_CHECKS.has(c.id));
 /** Labs built from logic ICs; the others are drawn part by part. */
 const isDigital = (c: (typeof LABS)[number]) =>

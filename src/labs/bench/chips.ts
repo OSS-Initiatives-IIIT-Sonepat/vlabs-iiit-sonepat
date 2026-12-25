@@ -124,6 +124,7 @@ export const CHIPS: Record<string, Chip> = {
     pins: { CS: "CE", ...numbered("D", (n) => `O${n + 1}`) },
   },
   "nand-4in": { type: "sn7420" },
+  "bcd-7seg": { type: "cd4511", pins: { VCC: "VDD", GND: "VSS" } },
   "comparator-4bit": {
     type: "sn7485",
     pins: { GT: "OGT", EQ: "OEQ", LT: "OLT" },

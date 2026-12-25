@@ -8,10 +8,8 @@ import { leds8051Diagrams } from "@/labs/schematics/semester-04/04-embedded-syst
 
 export const step: SceneProcedureStep = {
   label: "Program the binary counter",
-  body: "Compile this with Keil C51 and write the hex file into the AT89S52 with an ISP programmer:\n#include <reg51.h>\n#define STOP 15                 // stop value, 0 to 255\nvoid delay(unsigned int ms) {\n  unsigned int i, j;\n  for (i = 0; i < ms; i++)\n    for (j = 0; j < 120; j++);\n}\nvoid main(void) {\n  unsigned char count = 0;\n  while (1) {\n    P1 = ~count;            // a 1 bit pulls its pin LOW and lights the LED\n    delay(500);             // about half a second per count\n    count++;\n    if (count > STOP) count = 0;\n  }\n}",
+  body: "The chip now holds the counter program shown on the bench. In a real lab you compile it with Keil C51 and write the hex file into the chip with an ISP programmer. Here the chip is programmed as soon as you press Play.\n`count` goes up by one every half second and returns to 0 after `STOP`. `P1 = ~count` writes the inverted count, because a 0 on the pin lights the LED. Open Registers to see P1 in binary while it runs.",
   show: [...SUPPLY, ...SYSTEM_8051, ...LEDS],
   highlight: "u1",
-  supplyVoltage: 5,
-  readings: { "P1 (binary)": "0000 at reset, then counting" },
   schematic: leds8051Diagrams[4],
 };

@@ -15,7 +15,6 @@ import {
 import { NavPill, PILL_SURFACE_CLASS } from "@/labs/NavPill";
 import { type Circuit } from "@/labs/types";
 import { encodeLayout, SHARE_KEY } from "@/simulator/bridge/share";
-import { unoPartTop } from "@/simulator/model/arduino-uno";
 import { getEntry, type ParamDef } from "@/simulator/model/catalog";
 import {
   type ComponentInstance as BenchPart,
@@ -33,15 +32,10 @@ import {
   travelOf,
 } from "./inspect";
 import { INPUTS, inputHistory, signalName } from "./complete";
-import { ArduinoCard, HoldButton } from "./ArduinoCard";
+import { HoldButton, ProgramCard } from "./ProgramCard";
+import { pointTop, RUNNERS } from "./programs";
 import { BenchRun, hasSketch, isLogic } from "./solve";
-import {
-  EMPTY_SKETCH,
-  ownerOf,
-  stepLayout,
-  UNO_AT,
-  wholeBench,
-} from "./to-layout";
+import { ownerOf, stepLayout, wholeBench } from "./to-layout";
 import { type BenchParams } from "./types";
 
 const SIMULATOR_URL =
@@ -61,7 +55,7 @@ const REFRESH_SKETCH = 50;
 const SKETCH_BUDGET = 6;
 /** Space the lab page's own cards take from the picture (px). */
 const INSETS = { left: 300, right: 0, top: 72, bottom: 110 };
-/** The sketch card is wider and stays open; the Uno stands beside it. */
+/** The program card is wider and stays open; the board stands beside it. */
 const SKETCH_INSET = { of: 0.36, max: 520 };
 const NO_INSETS = { left: 0, right: 0, top: 0, bottom: 0 };
 
@@ -328,13 +322,13 @@ export function BenchScene({
   const { point: pointed, run: watched } =
     circuit.bench?.steps[activeStepIndex] ?? {};
   // a step that only shows a part of the board keeps the view free
-  const showSketch = !pointed || watched !== undefined;
+  const showProgram = !pointed || watched !== undefined;
   useEffect(
     () =>
       sceneRef.current?.setPointers(
-        (pointed ?? []).map((part) => unoPartTop(part, UNO_AT)),
+        (pointed ?? []).map((ref) => pointTop(wholeBench(circuit), ref)),
       ),
-    [pointed, preview],
+    [circuit, pointed, preview],
   );
   useEffect(
     () => sceneRef.current?.setHighlight(hovered?.id ?? null),
@@ -414,11 +408,14 @@ export function BenchScene({
       def.kind === "number" && keys.includes(def.key) ? [{ part, def }] : [],
     );
   });
-  const uno = parts.find((p) => p.type === "arduino_uno");
-  const stepSketch = stepLayout(circuit, activeStepIndex).components.find(
-    (p) => p.id === uno?.id,
-  )?.params?.sketch;
-  const unoLive = uno && telemetry?.components[uno.id];
+  /** The part that runs a program, and the program it has now. */
+  const brain = parts.find((p) => p.type in RUNNERS);
+  const runner = RUNNERS[brain?.type ?? ""];
+  const program = String(brain?.params?.[runner?.param]);
+  const stepProgram = stepLayout(circuit, activeStepIndex).components.find(
+    (p) => p.id === brain?.id,
+  )?.params?.[runner?.param];
+  const brainLive = brain && telemetry?.components[brain.id];
   const buttons = parts.filter((p) => p.type === "pushbutton");
   // a logic circuit answers with its lamps
   const lamps = parts.some((p) => isLogic(p.type))
@@ -428,8 +425,14 @@ export function BenchScene({
     ...new Set(
       (telemetry?.issues ?? [])
         .filter((i) => i.level === "error")
-        // the board needs no name of its own; a sketch error is its own title
-        .map((i) => i.message.replace(/^uno: (.)/, (_, c) => c.toUpperCase())),
+        // the only chip with a program needs no name; its error is a title
+        .map((i) =>
+          brain && i.message.startsWith(`${brain.id}: `)
+            ? i.message
+                .slice(brain.id.length + 2)
+                .replace(/^./, (c) => c.toUpperCase())
+            : i.message,
+        ),
     ),
   ];
 
@@ -476,28 +479,30 @@ export function BenchScene({
             </div>
           )}
 
-          {uno &&
-            showSketch &&
-            uno.params?.sketch !== EMPTY_SKETCH &&
-            (!selected || selected.id === uno.id) && (
+          {brain &&
+            showProgram &&
+            program !== runner.empty &&
+            (!selected || selected.id === brain.id) && (
               <div
                 className={`pointer-events-auto w-[min(400px,calc(100vw-2rem))] p-3.5 ${CARD_CLASS}`}
               >
-                <ArduinoCard
+                <ProgramCard
                   key={stepKey}
-                  sketch={String(uno.params?.sketch)}
-                  original={String(stepSketch)}
+                  runner={runner}
+                  program={program}
+                  original={String(stepProgram)}
                   running={playing}
-                  output={unoLive?.serial ?? ""}
-                  line={unoLive?.sketchLine}
-                  onUpload={(sketch) => {
-                    turn(uno.id, "sketch", sketch);
+                  output={brainLive?.serial ?? ""}
+                  registers={brainLive?.registers}
+                  line={brainLive?.sketchLine}
+                  onLoad={(text) => {
+                    turn(brain.id, runner.param, text);
                     setStartedStep(stepKey);
                   }}
-                  onSend={(text) => send(uno.id, "serialIn", text)}
+                  onSend={(text) => send(brain.id, "serialIn", text)}
                   onReset={() => {
-                    send(uno.id, "reset", true);
-                    send(uno.id, "reset", false);
+                    send(brain.id, "reset", true);
+                    send(brain.id, "reset", false);
                   }}
                 />
               </div>

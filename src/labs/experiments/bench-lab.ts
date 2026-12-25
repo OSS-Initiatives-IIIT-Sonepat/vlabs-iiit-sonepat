@@ -7,8 +7,8 @@
 // values worked out by hand; bench-labs.test.ts compares them with the engine.
 
 import { CHIPS } from "@/labs/bench/chips";
+import { type Pointed } from "@/labs/bench/programs";
 import { type BenchConfig, type BenchParams } from "@/labs/bench/types";
-import { type UnoPart } from "@/simulator/model/arduino-uno";
 import { type SchematicData } from "@/labs/CircuitSchematic";
 import {
   type LabContent,
@@ -34,8 +34,10 @@ export type BenchLabStep = {
   inputs?: Record<string, 0 | 1>;
   /** Clock pulses given after that. */
   pulses?: number;
-  /** The lamps that are on, without their `led_`; "" for none. */
+  /** The lamps that are on, without their `led_`, and the segments; "" for none. */
   lit?: string;
+  /** A drawing of the idea in place of the circuit, for a step that builds nothing. */
+  figure?: SchematicData;
   /** Heading and footnote of the schematic. */
   title: string;
   caption: string;
@@ -45,8 +47,8 @@ export type BenchLabStep = {
    * `id.max` are the other numbers on its screen.
    */
   expect?: Record<string, number | [value: number, tolerance: number]>;
-  /** Parts of the Arduino the arrows point at. */
-  point?: UnoPart[];
+  /** Parts of the board the arrows point at. */
+  point?: Pointed[];
   /** What the student turns or presses by hand in this step. */
   hand?: Record<string, BenchParams>;
   /** Time after the reset at which `expect` and `prints` hold (s). */
@@ -111,7 +113,7 @@ export function benchLab(source: BenchLabSource): BenchLab {
       show: [...shown],
       highlight: step.highlight,
       activeInputs: step.inputs,
-      schematic,
+      schematic: step.figure ?? schematic,
     };
   });
   const whole = drawStep(drawing, {

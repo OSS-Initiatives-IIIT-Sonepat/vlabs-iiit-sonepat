@@ -1,23 +1,365 @@
-import { buildCircuit, buildLabContent } from "@/labs/experiments/build";
-import { type ExperimentDefinition } from "@/labs/experiments/types";
+import { benchLab } from "@/labs/experiments/bench-lab";
+import {
+  adc0804,
+  capacitor,
+  inputTo,
+  knob,
+  led,
+  resistor,
+  supply,
+  voltmeter,
+  wire,
+} from "@/labs/experiments/bench-parts";
+import { type ComponentInstance } from "@/labs/types";
+import {
+  box,
+  flag,
+  gnd,
+  input,
+  line,
+  link,
+  mark,
+  sym,
+} from "@/labs/schematics/draw";
 
-import { aim } from "./01-aim";
-import { theory } from "./02-theory";
-import { apparatus } from "./03-apparatus";
-import { observations } from "./05-observations";
-import { conclusion } from "./06-conclusion";
-import { components } from "./components";
-import { procedureSteps } from "./04-procedure";
+const BITS = [7, 6, 5, 4, 3, 2, 1, 0];
+/** DB7 to DB4 above, DB3 to DB0 below: 1 kΩ and an LED to ground. */
+const lamps: ComponentInstance[] = BITS.flatMap((bit, i) => {
+  const up = i < 4;
+  const col = 36 + 5 * (i % 4);
+  return [
+    resistor(`r_b${bit}`, 1000, `${up ? "b" : "i"}${col}`),
+    led(`led_b${bit}`, up ? "red" : "yellow", `${up ? "c" : "h"}${col + 3}`),
+    wire(`w_db${bit}`, `adc:DB${bit}`, `r_b${bit}.p1`, up ? "green" : "blue"),
+    wire(
+      `w_b${bit}g`,
+      `led_b${bit}.cathode`,
+      `${up ? "" : "b"}-${col + 4}`,
+      "black",
+    ),
+  ];
+});
 
-export const adcDacExperiment: ExperimentDefinition = {
+/** Ladder: the nodes above, each with a jumper to its 20 kΩ below. */
+const NODE = [30, 33, 36, 39];
+const LOW = [14, 20, 26, 32];
+const ladder: ComponentInstance[] = [
+  resistor("r_end", 20000, "c27"),
+  wire("w_end", "r_end.p1", "-27", "black"),
+  resistor("r_s0", 10000, "e30"),
+  resistor("r_s1", 10000, "d33"),
+  resistor("r_s2", 10000, "e36"),
+  ...LOW.flatMap((col, k) => [
+    resistor(`r_d${k}`, 20000, `h${col}`),
+    wire(`w_n${k}`, `a${NODE[k]}`, `g${col}`, "white"),
+  ]),
+];
+const PART_A = [
+  "psu",
+  "w_rail",
+  "w_railv",
+  "adc",
+  "r_clk",
+  "c_clk",
+  "w_vcc",
+  "w_cs",
+  "w_rd",
+  "w_vinm",
+  "w_agnd",
+  "w_dgnd",
+  "w_free",
+  "w_clkr",
+  "w_clkin",
+  "w_cclk",
+  "pot",
+  "w_pot5",
+  "w_pot0",
+  "w_vin",
+  "vin",
+  ...lamps.map((p) => p.id),
+];
+
+export const adcDacLab = benchLab({
   id: "adc-dac",
   title: "ADC and DAC Interfacing",
   description:
-    "A 4-bit R-2R resistor ladder DAC (Digital-to-Analog Converter). Alternating 2 kΩ (shunt) and 1 kΩ (series) resistors form a binary-weighted voltage divider. Each input bit contributes a proportional voltage to the analog output. The green LED brightness indicates the output analog level.",
-  components,
-  sections: [aim, theory, apparatus, observations, conclusion],
-  procedureSteps,
-};
-
-export const AdcDacCircuit = buildCircuit(adcDacExperiment);
-export const AdcDacContent = buildLabContent(adcDacExperiment);
+    "Turn a voltage into an 8-bit number with an ADC0804, then turn a 4-bit number back into a voltage with an R-2R ladder.",
+  tags: ["adc", "dac", "adc0804", "analog", "r-2r", "potentiometer"],
+  aim: "To convert a voltage into an 8-bit code with an ADC0804, and to convert a 4-bit code into a voltage with an R-2R ladder.",
+  theory: [
+    "Sensors give voltages, computers work with numbers. An **ADC** (analog-to-digital converter) turns a voltage into a number. A **DAC** (digital-to-analog converter) does the reverse.",
+    "The ADC0804 has 8 bits, so it divides 0 to 5 V into 256 equal steps:",
+    "$$1\\text{ LSB} = \\frac{5\\text{ V}}{256} = 19.5\\text{ mV}$$",
+    "The code tells how many steps fit into the input voltage:",
+    "$$\\boxed{\\text{code} = \\frac{V_{IN}}{5\\text{ V}} \\times 256}$$",
+    "For example, 1.5 V gives 76.8, so the code is 77, which is 0100 1101 in binary.",
+    "The chip finds the code by **successive approximation**. It tries the largest bit first (is the input above 2.5 V?), keeps it or drops it, and goes on to the next bit. After 8 bits it is done, in about 0.1 ms.",
+    "A LOW pulse on WR starts a conversion, and INTR goes LOW when it is finished. If INTR is joined to WR, each conversion starts the next one. The chip then runs by itself: this is called **free running**.",
+    "The **R-2R ladder** is a DAC made of resistors only. Every bit feeds a node of the ladder through 2R, and between the nodes there is R. Each node nearer to the output counts twice as much as the one before, so for 4 bits:",
+    "$$\\boxed{V_{OUT} = 5\\text{ V} \\times \\frac{8D_3 + 4D_2 + 2D_1 + D_0}{16}}$$",
+    "One step is 5 / 16 = 0.3125 V. More bits make the steps finer.",
+  ],
+  apparatus: [
+    ["ADC0804", "8-bit A/D converter, 20 pins. Quantity: 1"],
+    ["Potentiometer", "10 kΩ, gives the input voltage. Quantity: 1"],
+    ["Resistor and capacitor", "10 kΩ and 150 pF, for the ADC clock"],
+    ["LEDs with 1 kΩ resistors", "One for each data bit. Quantity: 8"],
+    ["Resistors", "10 kΩ (R). Quantity: 3"],
+    ["Resistors", "20 kΩ (2R). Quantity: 5"],
+    ["Input switches", "Four: D3, D2, D1 and D0"],
+    ["Voltmeters", "0 to 10 V DC. Quantity: 2"],
+    ["DC power supply", "+5 V. Quantity: 1"],
+    ["Breadboard and wires", "830 tie points. Quantity: 1"],
+  ],
+  parts: { psu: { params: { voltage: 5 } } },
+  drawing: {
+    width: 640,
+    height: 470,
+    caption: "INTR joined to WR: the ADC0804 runs by itself",
+    elements: [
+      box(
+        "adc",
+        330,
+        230,
+        100,
+        "ADC0804",
+        [
+          "VCC",
+          "",
+          "CLKR",
+          "",
+          "",
+          "CLKIN",
+          "",
+          "VIN+",
+          "",
+          "",
+          "WR",
+          "INTR",
+          "",
+          "CS",
+          "RD",
+          "VIN-",
+          "AGND",
+          "DGND",
+        ],
+        BITS.flatMap((b) => [`DB${b}`, ""]),
+      ),
+      link("w_vcc", 260, 60, 240, 60, 240, 45),
+      flag("psu", 240, 45, "+5 V"),
+      // clock
+      line(260, 100, 215, 100),
+      sym("resistor", "r_clk", 215, 130, 90, "", "10 kΩ"),
+      line(215, 160, 260, 160),
+      line(215, 160, 150, 160),
+      sym("capacitor", "c_clk", 150, 180, 90, "", "150 pF"),
+      link("w_cclk", 150, 200, 150, 210),
+      gnd(150, 210),
+      // the input voltage
+      link("w_vin", 260, 200, 200, 200, 200, 335, 40, 335, 40, 245),
+      sym("knob", "pot", 70, 245, 270, "", "10 kΩ"),
+      link("w_pot5", 70, 215, 70, 195),
+      flag("psu", 70, 195, "+5 V"),
+      link("w_pot0", 70, 275, 70, 295),
+      gnd(70, 295),
+      line(130, 335, 130, 351),
+      mark("voltmeter", "vin", 130, 375, ""),
+      line(130, 399, 130, 410),
+      gnd(130, 410),
+      // free running
+      link("w_free", 260, 260, 235, 260, 235, 280, 260, 280),
+      link("w_cs", 260, 320, 220, 320, 220, 410),
+      link("w_rd", 260, 340, 220, 340),
+      link("w_vinm", 260, 360, 220, 360),
+      link("w_agnd", 260, 380, 220, 380),
+      link("w_dgnd", 260, 400, 220, 400),
+      gnd(220, 410),
+      ...BITS.flatMap((bit, i) => {
+        const y = 60 + 40 * i;
+        return [
+          line(400, y, 420, y),
+          sym("resistor", `r_b${bit}`, 450, y, 0, ""),
+          line(480, y, 500, y),
+          mark("led", `led_b${bit}`, 520, y, ""),
+          line(540, y, 580, y),
+        ];
+      }),
+      line(580, 60, 580, 370),
+      gnd(580, 370),
+    ],
+    swaps: [
+      ...[3, 2, 1, 0].flatMap((k, i) => {
+        const y = 90 + 80 * i;
+        return [
+          input(`d${k}`, 130, y),
+          line(130, y, 180, y),
+          sym("resistor", `r_d${k}`, 210, y, 180, "", "20 kΩ"),
+          link(`w_n${k}`, 240, y, 340, y),
+          sym(
+            "resistor",
+            k ? `r_s${k - 1}` : "r_end",
+            340,
+            y + 40,
+            270,
+            "",
+            k ? "10 kΩ" : "20 kΩ",
+          ),
+          line(340, y, 340, y + 10),
+          k ? line(340, y + 70, 340, y + 80) : line(340, y + 70, 340, y + 85),
+        ];
+      }),
+      link("w_end", 340, 400, 340, 415),
+      gnd(340, 415),
+      line(340, 90, 440, 90, 440, 106),
+      mark("voltmeter", "vout", 440, 130, ""),
+      line(440, 154, 440, 170),
+      gnd(440, 170),
+    ],
+  },
+  steps: [
+    {
+      label: "Place the ADC0804 and give it power.",
+      body: "Put the ADC0804 across the centre gap in columns 22 to 31, with its notch to the left. Pin 1 (CS) is at the lower left. Connect VCC to +5 V.\nGround AGND, DGND and VIN−, the zero of the input. Ground CS and RD as well: CS selects the chip, and RD puts the result on the data pins.",
+      add: [
+        supply("psu", "5 V", "+1", "-1"),
+        wire("w_rail", "-62", "b-62", "black"),
+        wire("w_railv", "+63", "b+63", "red"),
+        adc0804("adc", 22),
+        wire("w_vcc", "adc:VCC", "+22", "red"),
+        wire("w_cs", "adc:CS", "b-22", "black"),
+        wire("w_rd", "adc:RD", "b-23", "black"),
+        wire("w_vinm", "adc:VIN-", "b-28", "black"),
+        wire("w_agnd", "adc:AGND", "b-29", "black"),
+        wire("w_dgnd", "adc:DGND", "b-31", "black"),
+      ],
+      highlight: "adc",
+      title: "Power and Selection",
+      caption: "CS and RD are active LOW",
+    },
+    {
+      label: "Give it a clock and let it run.",
+      body: "The chip needs a clock, and it makes one with a resistor and a capacitor. Put 10 kΩ between CLKR and CLKIN and 150 pF from CLKIN to ground:\n$$f = \\frac{1}{1.1\\,RC} \\approx 600\\text{ kHz}$$\nThen join INTR to WR. The end of each conversion now starts the next one. (If a real chip does not start by itself, touch WR to ground for a moment.)",
+      add: [
+        resistor("r_clk", 10000, "b16"),
+        capacitor("c_clk", 150e-6, "c16"),
+        wire("w_clkr", "adc:CLKR", "r_clk.p2", "white"),
+        wire("w_clkin", "r_clk.p1", "adc:CLKIN", "white"),
+        wire("w_cclk", "c_clk.p2", "-17", "black"),
+        wire("w_free", "adc:WR", "adc:INTR", "purple"),
+      ],
+      highlight: "w_free",
+      title: "Clock and Free Running",
+      caption: "INTR starts the next conversion",
+    },
+    {
+      label: "Make an input voltage.",
+      body: "The potentiometer between +5 V and ground gives any voltage from 0 to 5 V at its middle leg. Take that leg to VIN+, and put a voltmeter on it. The knob is at 30 %:\n$$0.3 \\times 5\\text{ V} = 1.5\\text{ V}$$",
+      add: [
+        knob("pot", 10000, "h3"),
+        wire("w_pot5", "j7", "b+7", "red"),
+        wire("w_pot0", "j3", "b-3", "black"),
+        wire("w_vin", "j5", "adc:VIN+", "yellow"),
+        voltmeter("vin", "Vin", "j27", "b-9"),
+      ],
+      set: { pot: { position: 0.3 } },
+      highlight: "pot",
+      title: "Input Voltage",
+      caption: "VIN+ = 1.50 V",
+      expect: { vin: 1.5 },
+    },
+    {
+      label: "Show the code on eight LEDs.",
+      body: "Give each data pin an LED with 1 kΩ to ground. The data pins can give only a few milliamperes, so the resistors are larger than usual.\nThe upper row, from left to right, is DB7 to DB4 and the lower row is DB3 to DB0. The lamps show 0100 1101:\n$$64 + 8 + 4 + 1 = 77, \\quad \\frac{1.5}{5} \\times 256 = 76.8$$\nThe chip rounds to the nearest whole number.",
+      add: lamps,
+      highlight: "led_b6",
+      title: "1.5 V Gives 0100 1101",
+      caption: "Code 77",
+      lit: "b6 b3 b2 b0",
+      expect: { vin: 1.5 },
+    },
+    {
+      label: "Double the voltage.",
+      body: "The knob is now at 60 %, which is 3.0 V. The code doubles as well:\n$$\\frac{3.0}{5} \\times 256 = 153.6 \\approx 154 = 1001\\;1010_2$$\nTurn the knob slowly and watch: DB0 changes with every 19.5 mV, while DB7 changes only once, at 2.5 V.",
+      set: { pot: { position: 0.6 } },
+      highlight: "led_b7",
+      title: "3.0 V Gives 1001 1010",
+      caption: "Code 154",
+      lit: "b7 b4 b3 b1",
+      expect: { vin: 3 },
+    },
+    {
+      label: "Clear the board and build the ladder.",
+      body: "Now the other direction. Take the ADC, its parts and the supply off the board. The switches of the next step bring their own 5 V.\nThe ladder has four nodes, in columns 30, 33, 36 and 39 of the upper half. Put 10 kΩ between neighbours and 20 kΩ from column 30 to column 27, which goes to ground. Take each node with a white jumper to a 20 kΩ resistor in the lower half. These four will carry the bits.",
+      drop: PART_A,
+      add: ladder,
+      highlight: "r_s1",
+      title: "The R-2R Ladder",
+      caption: "R = 10 kΩ, 2R = 20 kΩ",
+    },
+    {
+      label: "Connect the bits and a voltmeter.",
+      body: "Four switches give the bits, 0 V or 5 V each. D3 feeds the last node, which is also the output, so it has the greatest weight. D0 feeds the first node, at the far end. All bits are 0 and the voltmeter shows 0 V.",
+      add: [
+        ...inputTo("d3", 2, ["r_d3.p2"], "red"),
+        ...inputTo("d2", 4, ["r_d2.p2"], "orange"),
+        ...inputTo("d1", 6, ["r_d1.p2"], "yellow"),
+        ...inputTo("d0", 8, ["r_d0.p2"], "green"),
+        voltmeter("vout", "Vout", "a39", "-42"),
+      ],
+      inputs: { d3: 0, d2: 0, d1: 0, d0: 0 },
+      highlight: "vout",
+      title: "Code 0000",
+      caption: "Vout = 0 V",
+      expect: { vout: [0, 0.01] },
+    },
+    {
+      label: "Set the lowest bit.",
+      body: "Set D0 to 1. The code is 0001 and the output rises by one step, the smallest this DAC can make:\n$$V_{OUT} = 5 \\times \\frac{1}{16} = 0.31\\text{ V}$$",
+      inputs: { d0: 1 },
+      highlight: "vout",
+      title: "Code 0001",
+      caption: "Vout = 0.31 V, one step",
+      expect: { vout: 0.3125 },
+    },
+    {
+      label: "Set the highest bit.",
+      body: "Set only D3 to 1. The code is 1000 and the output is half of 5 V:\n$$V_{OUT} = 5 \\times \\frac{8}{16} = 2.5\\text{ V}$$",
+      inputs: { d3: 1, d0: 0 },
+      highlight: "vout",
+      title: "Code 1000",
+      caption: "Vout = 2.50 V",
+      expect: { vout: 2.5 },
+    },
+    {
+      label: "Set all bits.",
+      body: "With 1111 the output is as high as it can go:\n$$V_{OUT} = 5 \\times \\frac{15}{16} = 4.69\\text{ V}$$\nIt is one step below 5 V, because 0 is one of the 16 codes. Try other codes and compare them with the formula.",
+      inputs: { d3: 1, d2: 1, d1: 1, d0: 1 },
+      highlight: "vout",
+      title: "Code 1111",
+      caption: "Vout = 4.69 V, one step below 5 V",
+      expect: { vout: 4.6875 },
+    },
+  ],
+  observations: {
+    paragraphs: [
+      "**ADC:** 1.5 V gives code 77 and 3.0 V gives code 154. The calculated values are 76.8 and 153.6.",
+      "**DAC:** output voltage for each code.",
+    ],
+    table: {
+      headers: ["Code", "D3 D2 D1 D0", "Vout = 5 V × code / 16"],
+      rows: [
+        [0, "0000", "0.00 V"],
+        [1, "0001", "0.31 V"],
+        [2, "0010", "0.63 V"],
+        [4, "0100", "1.25 V"],
+        [8, "1000", "2.50 V"],
+        [12, "1100", "3.75 V"],
+        [15, "1111", "4.69 V"],
+      ],
+    },
+  },
+  conclusion: [
+    "The ADC0804 turned a voltage into an 8-bit code in steps of 19.5 mV and kept it up to date by itself. The R-2R ladder turned a 4-bit code into a voltage in steps of 0.31 V, with nothing but resistors.",
+    "Together they are the two ends of every digital system that measures something and acts on it: a voltage goes in as a number, is worked on, and comes out as a voltage.",
+  ],
+});

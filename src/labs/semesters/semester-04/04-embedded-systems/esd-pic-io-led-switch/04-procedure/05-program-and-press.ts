@@ -8,11 +8,8 @@ import { ioPicDiagrams } from "@/labs/schematics/semester-04/04-embedded-systems
 
 export const step: SceneProcedureStep = {
   label: "Program and press the button",
-  body: "Compile this with MPLAB XC8 and program the PIC18F4550 with a PICkit on its ICSP pins (MCLR, RB6 and RB7):\n#include <xc.h>\nvoid main(void) {\n  ADCON1 = 0x0F;              // all pins digital\n  TRISBbits.TRISB0 = 1;       // RB0 input: the button\n  TRISDbits.TRISD0 = 0;       // RD0 output: the LED\n  while (1) {\n    LATDbits.LATD0 = PORTBbits.RB0;   // LED follows the button\n  }\n}\nWith the button open the LED is off. Press and hold the button and the LED turns on.",
+  body: "The chip now holds the program shown on the bench. In a real lab you compile it with MPLAB XC8 and load it with a PICkit through the ICSP pins (MCLR, RB6 and RB7). Here the chip is programmed as soon as you press Play.\n`ADCON1 = 0x0F` makes every pin digital. `TRISB0 = 1` makes RB0 an input and `TRISD0 = 0` makes RD0 an output. The loop then copies RB0 to RD0 again and again.\nPress Play, then press and hold the button on the bench: RB0 goes to 5 V and the LED turns on.",
   show: [...SUPPLY, ...SYSTEM_PIC, ...INPUT, ...LED],
   highlight: "btn1",
-  supplyVoltage: 5,
-  ledBrightness: { led1: 1 },
-  readings: { RB0: "HIGH while pressed" },
   schematic: ioPicDiagrams[4],
 };

@@ -40,6 +40,7 @@ import { buildLed, buildTo92 } from './meshes/semis'
 import { buildButton, buildDipSwitch, buildLogicSwitches, buildSlideSwitch } from './meshes/switches'
 import { buildDip, buildSevenSeg } from './meshes/ics'
 import { buildUno } from './meshes/arduino-uno'
+import { buildController, buildCrystal, buildEsp32Board } from './meshes/controllers'
 import { buildBattery, buildBuzzer, buildInstrumentBox, buildMainsTransformer, buildProbe } from './meshes/instruments'
 import {
   buildEsp32,
@@ -245,6 +246,12 @@ function dispatch(
         break
       case 'uno':
         return buildUno(comp, entry, pins)
+      case 'esp32devkitc':
+        return buildEsp32Board(comp, entry, pins)
+      case 'controller':
+        return buildController(comp, entry, pins)
+      case 'crystal':
+        return buildCrystal(comp, entry, pins)
       case 'nano':
         if (pins.length >= 8) return buildNano(comp, entry, pins)
         break

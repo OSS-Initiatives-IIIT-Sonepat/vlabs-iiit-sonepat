@@ -8,10 +8,8 @@ import { dac8051Diagrams } from "@/labs/schematics/semester-04/04-embedded-syste
 
 export const step: SceneProcedureStep = {
   label: "Program the ramp",
-  body: "Compile this with Keil C51 and write the hex file into the AT89S52 with an ISP programmer:\n#include <reg51.h>\nvoid delay(unsigned int ms) {\n  unsigned int i, j;\n  for (i = 0; i < ms; i++)\n    for (j = 0; j < 120; j++);\n}\nvoid main(void) {\n  unsigned char code = 0;\n  while (1) {\n    P1 = code & 0x0F;          // 4-bit code to the ladder\n    delay(100);                // hold each step\n    code = (code + 1) & 0x0F;  // 0 to 15, then wrap\n  }\n}\nThe voltmeter now rises in steps of about 0.31 V, from 0 V up to about 4.69 V, then drops back to 0 V.",
+  body: "The chip now holds the ramp program shown on the bench. In a real lab you compile it with Keil C51 and write the hex file into the chip with an ISP programmer. Here the chip is programmed as soon as you press Play.\n`level` counts from 0 to 15 and is written to P1 every 0.1 s. Each step adds about\n$$\\frac{5}{16} \\approx 0.31\\text{ V}$$\nso the meter climbs from about 0.1 V to 4.63 V and drops back. Code 8 gives about 2.43 V. That is slightly less than the ideal 2.50 V, because the 2.2 kΩ pull-up adds to the 20 kΩ of its bit. To hold one level, change the loop to write a fixed number, for example `P1 = 8;`.",
   show: [...SUPPLY, ...SYSTEM_8051, ...LADDER, ...BITS, ...METER],
   highlight: "vm",
-  supplyVoltage: 5,
-  readings: { vm: "2.50 V at code 8" },
-  schematic: dac8051Diagrams[5],
+  schematic: dac8051Diagrams[6],
 };
