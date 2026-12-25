@@ -1,9 +1,5 @@
-export { MathText } from "./Math";
-export {
-  StreamingMathText,
-  StreamingTheoryParagraphs,
-  tokenizeForStream,
-} from "./StreamingMathText";
+// Math and StreamingMathText bring KaTeX, so import them from their own files:
+// from here every page would download it.
 export { MarkedDivider } from "./MarkedDivider";
 export { NotchedCardShape } from "./NotchedCardShape";
 export { GuideCrosshair, type GuideCrosshairProps } from "./GuideCrosshair";

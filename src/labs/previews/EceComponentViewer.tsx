@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
+import { observeElementVisibility } from "@/platform/visuals/engine/observe-element-visibility";
 import { createVisualRenderer } from "@/platform/visuals/three-runtime/create-visual-renderer";
 import {
   buildBreadboardStandalone,
@@ -169,7 +170,7 @@ const ZOOM_PER_DELTA = 0.0025; // fraction of zoom per unit of deltaY
 const MAX_ZOOM_STEP = 0.12; // cap per event, so one mouse-wheel notch is one notch
 
 // ── Component ─────────────────────────────────────────────────────────────
-type Props = {
+export type EceComponentViewerProps = {
   kind: EceComponentKind;
   background?: string;
   autoRotate?: boolean;
@@ -182,7 +183,7 @@ export function EceComponentViewer({
   background = "#f7f6f3",
   autoRotate = true,
   zoom: zoomEnabled = false,
-}: Props) {
+}: EceComponentViewerProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -299,9 +300,15 @@ export function EceComponentViewer({
     canvas.addEventListener("wheel", onWheel, { passive: false });
     canvas.addEventListener("dblclick", onDblClick);
 
+    let isOnScreen = true;
+    const unobserve = observeElementVisibility(canvas, (isVisible) => {
+      isOnScreen = isVisible;
+    });
+
     let raf: number;
     function loop() {
       raf = requestAnimationFrame(loop);
+      if (!isOnScreen) return;
       if (!dragAction && autoRotate) ry += 0.005;
       pivot.rotation.y = ry;
       pivot.rotation.x = rx;
@@ -311,6 +318,7 @@ export function EceComponentViewer({
 
     return () => {
       cancelAnimationFrame(raf);
+      unobserve();
       ro.disconnect();
       canvas.removeEventListener("pointerdown", onDown);
       canvas.removeEventListener("contextmenu", onContextMenu);

@@ -216,7 +216,7 @@ export interface IBreadboardScene {
   /** OPTIONAL (additive): stand the bench on a wooden table, on plain white. Call before mount. */
   setTable?(on: boolean): void
   /** OPTIONAL (additive): light the bench like a product photo. Call before mount. */
-  setPhotoLook?(on: boolean): void
+  setPhotoLook?(on: boolean, reflections?: boolean): void
 }
 
 export interface HomeView {

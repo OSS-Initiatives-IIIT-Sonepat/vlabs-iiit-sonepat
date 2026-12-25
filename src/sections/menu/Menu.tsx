@@ -14,6 +14,7 @@ import { MenuNav } from "./components/MenuNav";
 import { CommandPalette } from "./components/MenuSearch";
 import { MenuSocial } from "./components/MenuSocial";
 import { LanguageSwitcher } from "./components/LanguageSwitcher";
+import { SimulationBanner } from "./components/SimulationBanner";
 import { useMenuData } from "./hooks/use-menu-data";
 import { CloseDrawerOnDesktopEffect } from "./effect-components/CloseDrawerOnDesktopEffect";
 import { ScrollStateEffect } from "./effect-components/ScrollStateEffect";
@@ -42,6 +43,7 @@ export function Menu({ scheme = "light" }: MenuProps) {
     <Drawer.Root open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
       <CloseDrawerOnDesktopEffect onClose={closeDrawer} />
       <ScrollStateEffect onScrollStateChange={handleScrollStateChange} />
+      <SimulationBanner />
       <header
         className="sticky top-0 w-full z-[200] transition-[background-color,box-shadow,color] duration-md ease-gentle data-[elevated]:shadow-header data-[pinned]:transition-[box-shadow] data-[pinned]:duration-[0.2s] data-[pinned]:ease-gentle"
         data-elevated={

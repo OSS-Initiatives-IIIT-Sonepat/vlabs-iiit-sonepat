@@ -9,17 +9,44 @@ import {
   useDeferredValue,
   type ReactNode,
 } from "react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 
-import { SEARCH_INDEX } from "@/sections/explore/search-index.output";
 import { type SearchIndexEntry } from "@/sections/explore/search-index.types";
-import { CircuitPreview } from "@/sections/explore/CircuitPreview";
 
-const OPTIMIZED_INDEX = SEARCH_INDEX.map((e) => ({
-  ...e,
-  textLower: e.text.toLowerCase(),
-  tagsLower: e.tags.map((t) => t.toLowerCase()),
-}));
+// The menu is on every page, and the index and the lab catalogue behind the
+// previews are megabytes. Both load when someone goes to search, not before.
+const CircuitPreview = dynamic(
+  () =>
+    import("@/sections/explore/CircuitPreview").then((m) => m.CircuitPreview),
+  { ssr: false },
+);
+
+type IndexedEntry = SearchIndexEntry & {
+  textLower: string;
+  tagsLower: string[];
+};
+
+const EMPTY_INDEX: IndexedEntry[] = [];
+let indexRequest: Promise<IndexedEntry[]> | null = null;
+
+function loadIndex(): Promise<IndexedEntry[]> {
+  indexRequest ??= import("@/sections/explore/search-index.output").then(
+    ({ SEARCH_INDEX }) =>
+      SEARCH_INDEX.map((e) => ({
+        ...e,
+        textLower: e.text.toLowerCase(),
+        tagsLower: e.tags.map((t) => t.toLowerCase()),
+      })),
+    (error: unknown) => {
+      indexRequest = null; // so opening the palette again retries
+      throw error;
+    },
+  );
+  return indexRequest;
+}
+
+const warmIndex = () => void loadIndex().catch(() => {});
 
 // ─── Icons ─────────────────────────────────────────────────────────────────
 function SearchIcon({ className }: { className?: string }) {
@@ -170,9 +197,31 @@ export function CommandPalette() {
 
   const deferredQuery = useDeferredValue(query);
 
+  const [index, setIndex] = useState<IndexedEntry[] | null>(null);
+  const [indexFailed, setIndexFailed] = useState(false);
+  const entries = index ?? EMPTY_INDEX;
+
+  useEffect(() => {
+    if (!open || index) return;
+    let current = true;
+    loadIndex().then(
+      (loaded) => {
+        if (!current) return;
+        setIndex(loaded);
+        setIndexFailed(false);
+      },
+      () => {
+        if (current) setIndexFailed(true);
+      },
+    );
+    return () => {
+      current = false;
+    };
+  }, [open, index]);
+
   const semesterOptions = useMemo(
-    () => Array.from(new Set(OPTIMIZED_INDEX.map((e) => e.semesterLabel))),
-    [],
+    () => Array.from(new Set(entries.map((e) => e.semesterLabel))),
+    [entries],
   );
 
   // Global ⌘K / Ctrl+K toggle, Escape to close.
@@ -210,7 +259,7 @@ export function CommandPalette() {
     if (!deferredQuery.trim()) return [];
     try {
       const regex = buildSearchRegex(deferredQuery);
-      return OPTIMIZED_INDEX.filter((e) => {
+      return entries.filter((e) => {
         if (
           selectedSemesters.length &&
           !selectedSemesters.includes(e.semesterLabel)
@@ -223,7 +272,7 @@ export function CommandPalette() {
     } catch (e) {
       return [];
     }
-  }, [deferredQuery, selectedSemesters]);
+  }, [entries, deferredQuery, selectedSemesters]);
 
   const groups = useMemo(() => groupMatches(matches), [matches]);
 
@@ -285,6 +334,8 @@ export function CommandPalette() {
         aria-label="Search circuits, labs and components"
         className="flex h-[32px] w-[200px] items-center gap-[8px] rounded-[calc(var(--radius-base)*2)] border border-[var(--line)] bg-transparent px-[12px] text-[var(--ink-subtle)] transition-colors duration-xs ease-[ease] hover:text-[var(--ink-muted)]"
         onClick={() => setOpen(true)}
+        onFocus={warmIndex}
+        onPointerEnter={warmIndex}
         type="button"
       >
         <SearchIcon className="text-[0.875rem]" />
@@ -428,7 +479,13 @@ export function CommandPalette() {
 
                 {query.trim() && groups.length === 0 && (
                   <p className="py-[24px] text-center font-sans text-[0.8125rem] text-[var(--ink-muted)]">
-                    No results for &ldquo;{query}&rdquo;
+                    {index ? (
+                      <>No results for &ldquo;{query}&rdquo;</>
+                    ) : indexFailed ? (
+                      "Search could not load. Close it and try again."
+                    ) : (
+                      "Loading…"
+                    )}
                   </p>
                 )}
 
