@@ -132,6 +132,48 @@ class MeterDevice extends BaseDevice {
   }
 }
 
+// ------------------------------------------------------------- wattmeter
+
+/** Mean of v·i over the meters' window. Pins: [M, L, C, V]; the current coil is M–L. */
+class WattmeterDevice extends BaseDevice {
+  private dt = 0
+  private span = 0
+  private energy = 0
+  private i = 0
+  private shown = 0
+  private filled = false
+
+  beginStep(_time: number, dt: number): void {
+    this.dt = dt
+  }
+
+  stamp(ctx: StampContext): void {
+    const [m, l, c, v] = this.nodes
+    ctx.addConductance(m, l, 1 / AMMETER_R)
+    ctx.addConductance(v, c, 1 / VOLTMETER_R)
+  }
+
+  endStep(x: Float64Array): void {
+    const [m, l, c, v] = this.nodes.map((n) => vAt(x, n))
+    this.i = (m - l) / AMMETER_R
+    this.span += this.dt
+    // the pressure coil measures from the line the current flows in, C, to V
+    this.energy += (c - v) * this.i * this.dt
+    const full = this.span >= METER_WINDOW - this.dt / 2
+    if (full || !this.filled) this.shown = this.span > 0 ? this.energy / this.span : 0
+    if (full) {
+      this.filled = true
+      this.span = this.energy = 0
+    }
+  }
+
+  fillTelemetry(t: ComponentTelemetry): void {
+    t.current = this.i
+    t.power = this.shown
+    t.reading = { value: this.shown, unit: 'W', text: formatReading(this.shown, 'W') }
+  }
+}
+
 // ------------------------------------------------------------- AC source
 
 /** Mains-style sine source, set by its RMS voltage. Pins: [L, N]. */
@@ -139,7 +181,7 @@ class AcSourceDevice extends BaseDevice {
   private readonly rout = clampResistance(this.num('resistance', 0.1))
   private rms = this.num('voltage', 12)
   private frequency = this.num('frequency', 50)
-  private phase = 0
+  private phase = (this.num('phase', 0) / 360 + 1) % 1
   private vNow = 0
   private i = 0
 
@@ -496,6 +538,7 @@ class OscilloscopeDevice extends BaseDevice {
 registerDevice('mains_transformer', MainsTransformerDevice)
 registerDevice('oscilloscope', OscilloscopeDevice)
 registerDevice('meter', MeterDevice)
+registerDevice('wattmeter', WattmeterDevice)
 registerDevice('ac_source', AcSourceDevice)
 registerDevice('transformer', TransformerDevice)
 registerDevice('bridge_rectifier', BridgeDevice)

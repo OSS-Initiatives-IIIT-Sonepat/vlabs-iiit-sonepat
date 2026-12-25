@@ -147,6 +147,16 @@ export function componentDisplayName(inst: ComponentInstance): string {
       return "P-Channel MOSFET";
     case "op-amp":
       return "Op-Amp";
+    case "n-jfet":
+      return "N-Channel JFET";
+    case "p-jfet":
+      return "P-Channel JFET";
+    case "timer-555":
+      return "555 Timer";
+    case "ac-source":
+      return inst.label ? `AC Source · ${inst.label}` : "AC Source";
+    case "wattmeter":
+      return inst.label ? `Wattmeter · ${inst.label}` : "Wattmeter";
     case "wire":
       return `${capitalize(inst.color)} Jumper Wire`;
     case "transformer":

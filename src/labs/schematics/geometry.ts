@@ -232,6 +232,8 @@ function localGeometry(el: SchematicElement): LocalGeometry | null {
           ...txt(0, -28, el.label, 10),
         ],
       };
+    case "n-jfet":
+    case "p-jfet":
     case "n-mosfet":
     case "p-mosfet":
       return {

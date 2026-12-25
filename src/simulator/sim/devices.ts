@@ -17,7 +17,7 @@
 
 import type { ComponentInstance, ComponentTelemetry, ParamValue } from '../model/types'
 import { switchLabels, type CatalogEntry } from '../model/catalog'
-import { BJT_MODELS, DIODE_MODELS, MOSFET_MODELS, modelOf } from '../model/device-models'
+import { BJT_MODELS, DIODE_MODELS, JFET_MODELS, MOSFET_MODELS, modelOf, type MosfetModel } from '../model/device-models'
 import {
   BaseDevice,
   G_OFF,
@@ -402,6 +402,11 @@ abstract class BjtDevice extends BaseDevice {
   private readonly br: number
   /** 1 / Early voltage; 0 = the collector current ignores vCE */
   private readonly early: number
+  /** base leakage current and its thermal voltage; 0 = none */
+  private readonly ise: number
+  private readonly neVt: number
+  /** 4 / knee current; 0 = the gain never drops */
+  private readonly knee: number
   private vbeLast = 0
   private vbcLast = 0
   private iC = 0
@@ -415,6 +420,15 @@ abstract class BjtDevice extends BaseDevice {
     this.bf = name === 'custom' ? Math.max(this.num('gain', m.bf), 1) : m.bf
     const va = name === 'custom' ? this.num('early', 0) : 0
     this.early = va > 0 ? 1 / va : 0
+    this.ise = m.ise ?? 0
+    this.neVt = (m.ne ?? 1.5) * VT
+    this.knee = m.ikf ? 4 / m.ikf : 0
+  }
+
+  /** Transport current after high injection, and its slope against the ideal one. */
+  private injected(f1: number): [number, number] {
+    const s = Math.sqrt(1 + Math.max(f1, 0) * this.knee)
+    return [(2 * f1) / (1 + s), 1 / s]
   }
 
   /** Base-width modulation factor and its slope, for the reverse voltage across B-C. */
@@ -450,12 +464,14 @@ abstract class BjtDevice extends BaseDevice {
     const kr = 1 + 1 / BR
     // npn-oriented terminal currents (into the terminal)
     const [w, dw] = this.widthFactor(u2)
-    const IC0 = f1 * w - f2 * kr
-    const IB0 = f1 / BF + f2 / BR
+    const [ft, dft] = this.injected(f1)
+    const eL = u1 / this.neVt
+    const IC0 = ft * w - f2 * kr
+    const IB0 = f1 / BF + f2 / BR + this.ise * (expSafe(eL) - 1)
     // partials wrt the effective junction voltages
-    const dIC1 = g1 * w
-    const dIC2 = f1 * dw - g2 * kr
-    const dIB1 = g1 / BF
+    const dIC1 = g1 * dft * w
+    const dIC2 = ft * dw - g2 * kr
+    const dIB1 = g1 / BF + (this.ise * expSafeDeriv(eL)) / this.neVt
     const dIB2 = g2 / BR
 
     // Matrix entries are independent of the npn/pnp sign (it cancels through
@@ -486,7 +502,7 @@ abstract class BjtDevice extends BaseDevice {
     const vC = vAt(x, this.nodes[2])
     const f1 = this.is * (expSafe((s * (vB - vE)) / VT) - 1)
     const f2 = this.is * (expSafe((s * (vB - vC)) / VT) - 1)
-    this.iC = s * (f1 * this.widthFactor(s * (vB - vC))[0] - f2 * (1 + 1 / this.br))
+    this.iC = s * (this.injected(f1)[0] * this.widthFactor(s * (vB - vC))[0] - f2 * (1 + 1 / this.br))
   }
 
   fillTelemetry(t: ComponentTelemetry): void {
@@ -531,10 +547,16 @@ abstract class MosfetDevice extends BaseDevice {
   private vdsLast = 0
   private iD = 0
 
-  constructor(comp: ComponentInstance, entry: CatalogEntry, nodes: number[], private readonly sgn: 1 | -1) {
+  constructor(
+    comp: ComponentInstance,
+    entry: CatalogEntry,
+    nodes: number[],
+    protected readonly sgn: 1 | -1,
+    models: Record<string, MosfetModel> = MOSFET_MODELS,
+  ) {
     super(comp, entry, nodes)
     const name = this.str('model', '')
-    const m = modelOf(MOSFET_MODELS, name)
+    const m = modelOf(models, name)
     this.k = name === 'custom' ? this.num('transconductance', m.k) : m.k
     this.lambda = name === 'custom' ? this.num('lambda', m.lambda) : m.lambda
     this.vth = name === 'custom' ? this.num('threshold', m.vth) : m.vth
@@ -634,6 +656,47 @@ class NmosDevice extends MosfetDevice {
 }
 
 class PmosDevice extends MosfetDevice {
+  constructor(comp: ComponentInstance, entry: CatalogEntry, nodes: number[]) {
+    super(comp, entry, nodes, -1)
+  }
+}
+
+/** Saturation current of a JFET's gate junctions (A). */
+const GATE_ISAT = 1e-14
+
+/**
+ * Junction FET: the square-law channel of the MOSFET, pinched off by a gate
+ * that is a real diode to either end of it. Pins: [drain, source, gate].
+ */
+abstract class JfetDevice extends MosfetDevice {
+  private readonly gateLast = [0, 0]
+
+  constructor(comp: ComponentInstance, entry: CatalogEntry, [d, s, g]: number[], sgn: 1 | -1) {
+    super(comp, entry, [s, g, d], sgn, JFET_MODELS)
+  }
+
+  stamp(ctx: StampContext, x: Float64Array): void {
+    super.stamp(ctx, x)
+    const [nS, nG, nD] = this.nodes
+    ;[nS, nD].forEach((end, k) => {
+      const v = pnLimit(this.sgn * (vAt(x, nG) - vAt(x, end)), this.gateLast[k])
+      this.gateLast[k] = v
+      const g = (GATE_ISAT * expSafeDeriv(v / VT)) / VT + 1e-12
+      const ieq = this.sgn * (GATE_ISAT * (expSafe(v / VT) - 1) - g * v)
+      ctx.addConductance(nG, end, g)
+      ctx.addCurrent(nG, -ieq)
+      ctx.addCurrent(end, ieq)
+    })
+  }
+}
+
+class NjfetDevice extends JfetDevice {
+  constructor(comp: ComponentInstance, entry: CatalogEntry, nodes: number[]) {
+    super(comp, entry, nodes, 1)
+  }
+}
+
+class PjfetDevice extends JfetDevice {
   constructor(comp: ComponentInstance, entry: CatalogEntry, nodes: number[]) {
     super(comp, entry, nodes, -1)
   }
@@ -1144,6 +1207,8 @@ registerDevice('npn', NpnDevice)
 registerDevice('pnp', PnpDevice)
 registerDevice('nmos', NmosDevice)
 registerDevice('pmos', PmosDevice)
+registerDevice('njfet', NjfetDevice)
+registerDevice('pjfet', PjfetDevice)
 registerDevice('pushbutton', PushbuttonDevice)
 registerDevice('slide_switch', SlideSwitchDevice)
 registerDevice('dip_switch_8', DipSwitch8Device)

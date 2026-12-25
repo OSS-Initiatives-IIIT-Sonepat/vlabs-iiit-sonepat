@@ -205,6 +205,7 @@ function dispatch(
       case 'fungen':
       case 'acsource':
       case 'meter':
+      case 'wattmeter':
       case 'scope':
         if (pins.length >= 1) return buildInstrumentBox(comp, entry, pins, shape)
         break

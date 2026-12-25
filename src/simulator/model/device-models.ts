@@ -19,6 +19,11 @@ export interface BjtModel {
   /** forward gain (hFE) */
   bf: number
   br: number
+  /** base leakage: saturation current (A) and emission coefficient; none if left out */
+  ise?: number
+  ne?: number
+  /** collector current where high injection halves the gain (A); none if left out */
+  ikf?: number
 }
 
 export interface MosfetModel {
@@ -40,6 +45,8 @@ export const BJT_MODELS: Record<string, BjtModel> = {
   '2N3904': { is: 1e-14, bf: 150, br: 3 },
   '2N2222': { is: 1.4e-14, bf: 200, br: 3 },
   BC547: { is: 1.8e-14, bf: 290, br: 3 },
+  // the BC547 with its leakage and high-injection regions, for a Gummel plot
+  BC547B: { is: 1.8e-14, bf: 290, br: 3, ise: 5e-14, ne: 1.8, ikf: 0.08 },
   '2N3906': { is: 1e-14, bf: 150, br: 3 },
   '2N2907': { is: 1.4e-14, bf: 200, br: 3 },
   BC557: { is: 1.8e-14, bf: 250, br: 3 },
@@ -52,6 +59,21 @@ export const MOSFET_MODELS: Record<string, MosfetModel> = {
   IRLZ44N: { k: 30, vth: 1.8, lambda: 0.01 },
   BS250: { k: 0.05, vth: 2.5, lambda: 0.01 },
   IRF9540: { k: 8, vth: 3.5, lambda: 0.01 },
+}
+
+/**
+ * Junction FETs follow the MOSFET's square law with a negative threshold, the
+ * pinch-off voltage: k = 2·IDSS / VP².
+ */
+export const jfet = (idss: number, pinchOff: number, lambda = 0.01): MosfetModel => ({
+  k: (2 * idss) / pinchOff ** 2,
+  vth: -Math.abs(pinchOff),
+  lambda,
+})
+
+export const JFET_MODELS: Record<string, MosfetModel> = {
+  '2N5457': jfet(3e-3, 3),
+  '2N5460': jfet(2.5e-3, 3),
 }
 
 /** The named model, or the table's first entry when the name is unknown. */

@@ -1,0 +1,192 @@
+// Short names for the parts of a bench lab.
+//
+// A place on the board is written the way the procedure says it:
+//   "c8"     hole c8                 "r1.p2"   the second lead of r1
+//   "+5"     top + rail, column 5    "u1:OUT"  a pin of an IC or transistor
+//   "-5"     top − rail, column 5    "b+5"     the same on the bottom rails
+
+import {
+  type ComponentInstance,
+  type LedColor,
+  type MountPoint,
+  type PinRef,
+  type WireColor,
+} from "@/labs/types";
+
+const board = "bb";
+
+export function at(ref: string): PinRef {
+  const hole = /^([a-j])(\d+)$/.exec(ref);
+  if (hole) return { board, col: +hole[2], row: hole[1] } as PinRef;
+  const rail = /^(b?)([+-])(\d+)$/.exec(ref);
+  if (rail)
+    return {
+      board,
+      rail: `${rail[2] === "+" ? "vcc" : "gnd"}_${rail[1] ? "bot" : "top"}`,
+      col: +rail[3],
+    } as PinRef;
+  const lead = /^(\w+)\.(\w+)$/.exec(ref);
+  if (lead)
+    return /^p[12]$/.test(lead[2])
+      ? { component: lead[1], end: lead[2] as "p1" | "p2" }
+      : { led: lead[1], end: lead[2] as "anode" | "cathode" };
+  const pin = /^(\w+):(.+)$/.exec(ref);
+  if (pin) return { ic: pin[1], pin: pin[2] };
+  throw new Error(`"${ref}" is not a place on the board`);
+}
+
+const mount = (ref: string): MountPoint => {
+  const pin = at(ref);
+  if (!("row" in pin)) throw new Error(`"${ref}" is not a hole`);
+  return pin;
+};
+/** Instruments stand behind the board; this only satisfies the type. */
+const beside: MountPoint = { board, col: 1, row: "a" };
+
+export const wire = (
+  id: string,
+  from: string,
+  to: string,
+  color: WireColor = "yellow",
+): ComponentInstance => ({
+  id,
+  type: "wire",
+  from: at(from),
+  to: at(to),
+  color,
+});
+
+/** Covers four columns: the second lead is three to the right. */
+export const resistor = (
+  id: string,
+  ohms: number,
+  hole: string,
+): ComponentInstance => ({
+  id,
+  type: "resistor",
+  ohms,
+  mountedAt: mount(hole),
+});
+/** In µF; the second lead is in the next column. */
+export const capacitor = (
+  id: string,
+  capacitance: number,
+  hole: string,
+): ComponentInstance => ({
+  id,
+  type: "capacitor",
+  capacitance,
+  mountedAt: mount(hole),
+});
+/** In henries; covers four columns. */
+export const inductor = (
+  id: string,
+  henrys: number,
+  hole: string,
+): ComponentInstance => ({
+  id,
+  type: "inductor",
+  henrys,
+  mountedAt: mount(hole),
+});
+/** Anode in `hole`, cathode three columns to the right. */
+export const diode = (
+  id: string,
+  hole: string,
+  model: "1N4148" | "1N4007" = "1N4148",
+): ComponentInstance => ({ id, type: "diode", model, mountedAt: mount(hole) });
+/** Anode in `hole`, cathode in the next column. */
+export const led = (
+  id: string,
+  color: LedColor,
+  hole: string,
+): ComponentInstance => ({ id, type: "led", color, mountedAt: mount(hole) });
+/** Middle lead in `hole`, the others in the columns beside it. */
+export const transistor = (
+  id: string,
+  type: "npn-bjt" | "pnp-bjt" | "n-mosfet" | "p-mosfet" | "n-jfet" | "p-jfet",
+  hole: string,
+): ComponentInstance => ({ id, type, mountedAt: mount(hole) });
+/** An 8-pin IC across the centre gap, its left end in column `col`. */
+export const dip8 = (
+  id: string,
+  type: "op-amp" | "timer-555",
+  col: number,
+): ComponentInstance => ({
+  id,
+  type,
+  mountedAt: { board, col, row: "e" },
+});
+
+export const supply = (
+  id: string,
+  label: string,
+  plus: string,
+  minus: string,
+): ComponentInstance => ({
+  id,
+  type: "dc-jack",
+  label,
+  mountedAt: beside,
+  terminals: [at(plus), at(minus)],
+});
+const probed =
+  (type: "ammeter" | "voltmeter") =>
+  (id: string, label: string, plus: string, minus: string) =>
+    ({
+      id,
+      type,
+      label,
+      mountedAt: beside,
+      probes: [at(plus), at(minus)],
+    }) satisfies ComponentInstance;
+export const ammeter = probed("ammeter");
+export const voltmeter = probed("voltmeter");
+export const generator = (
+  id: string,
+  out: string,
+  gnd: string,
+  label?: string,
+): ComponentInstance => ({
+  id,
+  type: "function-generator",
+  label,
+  mountedAt: beside,
+  probes: [at(out), at(gnd)],
+});
+export const acSource = (
+  id: string,
+  label: string,
+  line: string,
+  neutral: string,
+): ComponentInstance => ({
+  id,
+  type: "ac-source",
+  label,
+  mountedAt: beside,
+  probes: [at(line), at(neutral)],
+});
+export const scope = (
+  id: string,
+  ch1: string,
+  gnd: string,
+): ComponentInstance => ({
+  id,
+  type: "oscilloscope",
+  probes: [at(ch1), at(gnd)],
+});
+/** Current coil from `m` to `l`, pressure coil from `c` to `v`. */
+export const wattmeter = (
+  id: string,
+  label: string,
+  m: string,
+  l: string,
+  c: string,
+  v: string,
+): ComponentInstance => ({
+  id,
+  type: "wattmeter",
+  label,
+  mountedAt: beside,
+  leads: [at(m), at(l), at(c), at(v)],
+});

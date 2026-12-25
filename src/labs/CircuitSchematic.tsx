@@ -176,6 +176,16 @@ export type SchematicElement = (
       label?: string;
       highlight?: boolean;
     }
+  /** Junction FET with the pins of the MOSFET symbols: gate, drain, source. */
+  | {
+      type: "n-jfet" | "p-jfet";
+      id: string;
+      x: number;
+      y: number;
+      rotation?: number;
+      label?: string;
+      highlight?: boolean;
+    }
   // Op-amp
   | {
       type: "op-amp";
@@ -1722,6 +1732,80 @@ function NMosfet({
       <SymText rotation={rotation} x={16} y={28} fontSize={8} fill={PIN_COLOR}>
         S
       </SymText>
+      {label && (
+        <SymText
+          rotation={rotation}
+          x={-14}
+          y={-20}
+          textAnchor="end"
+          fontSize={10}
+          fill={PIN_COLOR}
+        >
+          {label}
+        </SymText>
+      )}
+    </g>
+  );
+}
+
+/* ── Junction FET ──────────────────────────────────────────────── */
+function Jfet({
+  x,
+  y,
+  rotation = 0,
+  label,
+  highlight,
+  channel,
+}: {
+  x: number;
+  y: number;
+  rotation?: number;
+  label?: string;
+  highlight?: boolean;
+  channel: "n" | "p";
+}) {
+  return (
+    <g transform={`translate(${x},${y}) rotate(${rotation})`}>
+      {highlight && <SelectionRect hw={24} hh={30} />}
+      <line x1={-24} y1={0} x2={-6} y2={0} {...sp} />
+      <line
+        x1={-6}
+        y1={-16}
+        x2={-6}
+        y2={16}
+        stroke={SYMBOL_STROKE}
+        strokeWidth={3}
+      />
+      <line x1={-6} y1={-12} x2={10} y2={-12} {...sp} />
+      <line x1={10} y1={-12} x2={10} y2={-30} {...sp} />
+      <line x1={-6} y1={12} x2={10} y2={12} {...sp} />
+      <line x1={10} y1={12} x2={10} y2={30} {...sp} />
+      {/* the arrow is the gate junction: towards an N channel, away from a P */}
+      <polygon
+        points={channel === "n" ? "-8,0 -16,-4 -16,4" : "-18,0 -10,-4 -10,4"}
+        fill={SYMBOL_STROKE}
+      />
+      <Pin x={-24} y={0} />
+      <Pin x={10} y={-30} />
+      <Pin x={10} y={30} />
+      {(
+        [
+          ["G", -18, -8],
+          ["D", 16, -24],
+          ["S", 16, 28],
+        ] as const
+      ).map(([name, tx, ty]) => (
+        <SymText
+          key={name}
+          rotation={rotation}
+          x={tx}
+          y={ty}
+          fontSize={8}
+          fill={PIN_COLOR}
+        >
+          {name}
+        </SymText>
+      ))}
       {label && (
         <SymText
           rotation={rotation}
@@ -3692,6 +3776,8 @@ const SYMBOL_BOUNDS: Partial<
   "pnp-bjt": [24, 32, 2],
   "n-mosfet": [26, 32, -4],
   "p-mosfet": [26, 32, -4],
+  "n-jfet": [26, 32, -4],
+  "p-jfet": [26, 32, -4],
   "op-amp": [38, 27, 5],
   led: [22, 20],
   probe: [10, 10],
@@ -4102,6 +4188,18 @@ function renderSymbol(el: SchematicElement): React.ReactNode {
           rotation={el.rotation}
           label={el.label}
           highlight={el.highlight}
+        />
+      );
+    case "n-jfet":
+    case "p-jfet":
+      return (
+        <Jfet
+          x={el.x}
+          y={el.y}
+          rotation={el.rotation}
+          label={el.label}
+          highlight={el.highlight}
+          channel={el.type === "n-jfet" ? "n" : "p"}
         />
       );
     // Op-amp

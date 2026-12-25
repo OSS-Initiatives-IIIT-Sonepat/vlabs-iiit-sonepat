@@ -130,13 +130,13 @@ interface Instrument {
   model: string
   knob: string
   /** legend next to each binding post */
-  posts: [string, string]
+  posts: string[]
   /** changes whenever the screen has to be redrawn */
   key(c: ComponentInstance, e: CatalogEntry, t: ComponentTelemetry | null): string
   draw(ctx: CanvasRenderingContext2D, c: ComponentInstance, e: CatalogEntry, t: ComponentTelemetry | null): void
 }
 
-export type InstrumentKind = 'psu' | 'fungen' | 'acsource' | 'meter' | 'scope'
+export type InstrumentKind = 'psu' | 'fungen' | 'acsource' | 'meter' | 'wattmeter' | 'scope'
 
 /** Title, one big value, one caption. */
 function drawValue(
@@ -188,6 +188,15 @@ const INSTRUMENTS: Record<InstrumentKind, Instrument> = {
     draw(ctx, c, e, t) {
       const mode = String(paramOf(c.params, e, 'mode') ?? '')
       drawValue(ctx, e.label.toUpperCase(), t?.reading?.text ?? '– – –', mode, '#b9f5c8', '#4d8060')
+    },
+  },
+  wattmeter: {
+    model: 'BS-WM10  WATTMETER',
+    knob: 'RANGE',
+    posts: ['M', 'L', 'C', 'V'],
+    key: (_c, _e, t) => t?.reading?.text ?? '',
+    draw(ctx, _c, _e, t) {
+      drawValue(ctx, 'WATTMETER', t?.reading?.text ?? '– – –', 'AVERAGE POWER', '#b9f5c8', '#4d8060')
     },
   },
   fungen: {
@@ -396,7 +405,7 @@ export function buildInstrumentBox(
   const group = new THREE.Group()
   const c = centroidOf(pins)
   const postZ = c.z
-  const bodyW = 6.5
+  const bodyW = pins.length > 2 ? 9.5 : 6.5
   const bodyH = 3.2
   const bodyD = 3.2
   const frontZ = postZ - 0.8 // front face, posts stand 0.8 in front of it
@@ -407,6 +416,7 @@ export function buildInstrumentBox(
     new THREE.MeshPhysicalMaterial({ color: 0x282c33, roughness: 0.55, metalness: 0.25 }),
   )
   const body = new THREE.Mesh(shellGeo, shellMat)
+  body.scale.x = bodyW / 6.5
   body.position.set(c.x, bodyH / 2, frontZ - bodyD / 2)
   group.add(body)
 
@@ -428,6 +438,7 @@ export function buildInstrumentBox(
     cachedGeometry('inst-faceplate-geo', () => new THREE.BoxGeometry(6.2, 2.96, 0.08)),
     faceplateMat,
   )
+  faceplate.scale.x = bodyW / 6.5
   faceplate.position.set(c.x, bodyH / 2, frontZ + 0.04)
   group.add(faceplate)
   const faceZ = frontZ + 0.08 + 0.02 // overlays sit clearly proud of the plate
@@ -644,7 +655,7 @@ export function buildInstrumentBox(
     const barrel = new THREE.Mesh(barrelGeo, insulator)
     barrel.position.set(p.x, axisY, plateFront + 0.38)
     statics.push(barrel)
-    for (const gz of [0.3, 0.48]) {
+    for (const gz of pins.length > 2 ? [0.48] : [0.3, 0.48]) {
       const groove = new THREE.Mesh(grooveGeo, insulator)
       groove.position.set(p.x, axisY, plateFront + gz)
       statics.push(groove)

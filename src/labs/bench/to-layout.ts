@@ -171,6 +171,13 @@ function toPart(inst: ComponentInstance): Omit<BenchPart, "id"> | null {
         holes: to92(-1, 0, 1),
         params: { model: "BS250" },
       };
+    // middle lead on the mounting hole, drain on its left
+    case "n-jfet":
+      return { type: "njfet", holes: to92(-1, 0, 1) };
+    case "p-jfet":
+      return { type: "pjfet", holes: to92(-1, 0, 1) };
+    case "timer-555":
+      return { type: "ne555", at: strip(m!.col, "f"), rotation: 180 };
     case "op-amp":
       // turned half a turn: pins 1-4 sit on the upper half, as in the procedures
       return { type: "lm741", at: strip(m!.col, "f"), rotation: 180 };
@@ -184,6 +191,10 @@ function toPart(inst: ComponentInstance): Omit<BenchPart, "id"> | null {
         type: "function_generator",
         params: { waveform: "sine", amplitude: 0, offset: 0, frequency: 1000 },
       };
+    case "ac-source":
+      return { type: "ac_source", params: { voltage: 0 } };
+    case "wattmeter":
+      return { type: "wattmeter" };
     case "oscilloscope":
       return { type: "oscilloscope" };
     case "voltmeter":
@@ -199,15 +210,17 @@ function toPart(inst: ComponentInstance): Omit<BenchPart, "id"> | null {
 }
 
 function leadsOf(inst: ComponentInstance): PinRef[] | undefined {
-  if (inst.type === "logic-switches") return inst.leads;
+  if (inst.type === "logic-switches" || inst.type === "wattmeter")
+    return inst.leads;
   if ("probes" in inst && inst.probes) return inst.probes;
   if ("terminals" in inst && inst.terminals) return inst.terminals;
   return undefined;
 }
 
-const LEAD_COLOURS: Record<string, [string, string]> = {
+const LEAD_COLOURS: Record<string, string[]> = {
   oscilloscope: ["yellow", "black"],
   function_generator: ["orange", "black"],
+  wattmeter: ["red", "yellow", "yellow", "blue"],
 };
 
 function place(circuit: Circuit): Placed {

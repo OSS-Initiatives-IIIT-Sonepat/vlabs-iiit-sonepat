@@ -1,6 +1,7 @@
 // Which pins are joined, read from the 2D drawing and from the 3D bench, so
 // the two can be compared step by step.
 
+import { pinsOf } from "@/labs/schematics/geometry";
 import { componentPinHoles } from "@/simulator/model/breadboard";
 import { getEntry } from "@/simulator/model/catalog";
 import { type CircuitLayout } from "@/simulator/model/types";
@@ -117,6 +118,26 @@ const SYMBOL_PINS: Partial<
     [10, -30],
     [10, 30],
   ],
+  "pnp-bjt": [
+    [-20, 0],
+    [20, -30],
+    [20, 30],
+  ],
+  "p-mosfet": [
+    [-24, 0],
+    [10, -30],
+    [10, 30],
+  ],
+  "n-jfet": [
+    [-24, 0],
+    [10, -30],
+    [10, 30],
+  ],
+  "p-jfet": [
+    [-24, 0],
+    [10, -30],
+    [10, 30],
+  ],
   // inverting, non-inverting, output
   "op-amp": [
     [-30, -12],
@@ -129,6 +150,8 @@ const SYMBOL_PINS: Partial<
 };
 
 function pinPoints(el: SchematicElement): Point[] {
+  // an IC drawn as a box has its pins by name
+  if (el.type === "chip") return pinsOf(el);
   const pins = SYMBOL_PINS[el.type];
   if (!pins || !("x" in el)) return [];
   const turn =
@@ -189,10 +212,20 @@ export function drawnNets(drawing: SchematicData): {
 
 // ── both ───────────────────────────────────────────────────────────────────
 
+/** Pin names of an IC box, in the order `pinsOf` lists them. */
+const boxPins = (el: SchematicElement) =>
+  el.type === "chip"
+    ? [...el.left, ...el.right].flatMap((p) => (p ? [p.name] : []))
+    : undefined;
+
 /** Simulator pins in the order SYMBOL_PINS lists them, where that is not the part's own order. */
 const PIN_ORDER: Partial<Record<SchematicElement["type"], string[]>> = {
   "npn-bjt": ["base", "collector", "emitter"],
+  "pnp-bjt": ["base", "collector", "emitter"],
   "n-mosfet": ["gate", "drain", "source"],
+  "p-mosfet": ["gate", "drain", "source"],
+  "n-jfet": ["gate", "drain", "source"],
+  "p-jfet": ["gate", "drain", "source"],
   "op-amp": ["IN-", "IN+", "OUT"],
   probe: ["CH1"],
 };
@@ -233,7 +266,7 @@ export function compare(
       continue;
     }
     seen.add(part.id);
-    let order = PIN_ORDER[el.type] ?? getEntry(part.type)!.pins;
+    let order = boxPins(el) ?? PIN_ORDER[el.type] ?? getEntry(part.type)!.pins;
     // each half of a centre-tapped secondary is drawn as its own source
     if (part.type === "mains_transformer")
       order = el.id === "S1" ? ["S1", "CT"] : ["CT", "S2"];

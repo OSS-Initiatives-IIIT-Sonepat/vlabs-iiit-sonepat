@@ -107,6 +107,9 @@ export type ComponentInstance =
   // ── Active: MOSFET ────────────────────────────────────────────────────
   | { id: string; type: "n-mosfet"; mountedAt: MountPoint } // 2N7000, pins: G, D, S
   | { id: string; type: "p-mosfet"; mountedAt: MountPoint }
+  // Junction FETs, bench labs only. Pins: D, S, G from left to right.
+  | { id: string; type: "n-jfet"; mountedAt: MountPoint } // 2N5457
+  | { id: string; type: "p-jfet"; mountedAt: MountPoint } // 2N5460
 
   // ── Logic gates — combinational (DigitalJS: gates.mjs) ────────────────
   // DIP-14, straddling centre gap at mountedAt.col
@@ -271,6 +274,11 @@ export type ComponentInstance =
   | { id: string; type: "register-4bit"; mountedAt: MountPoint } // 74HC173
   // 74HC273: 8-bit register, DIP-20
   | { id: string; type: "register-8bit"; mountedAt: MountPoint } // 74HC273
+  // Bench labs only: 4-bit universal and 8-bit serial-in shift registers
+  | { id: string; type: "shift-4bit"; mountedAt: MountPoint } // 74HC194
+  | { id: string; type: "shift-8bit"; mountedAt: MountPoint } // 74HC164
+  // 74HC85: 4-bit magnitude comparator, DIP-16. Bench labs only.
+  | { id: string; type: "comparator-4bit"; mountedAt: MountPoint }
   // 74HC374: 8-bit register (3-state), DIP-20
   | { id: string; type: "register-8bit-tri"; mountedAt: MountPoint } // 74HC374
 
@@ -305,6 +313,7 @@ export type ComponentInstance =
   // ── Op-amp (DigitalJS: io.mjs analog extension) ──────────────────────
   // LM741: DIP-8
   | { id: string; type: "op-amp"; mountedAt: MountPoint } // LM741
+  | { id: string; type: "timer-555"; mountedAt: MountPoint } // NE555, DIP-8, bench labs only
 
   // ── Input / Output nodes (DigitalJS: io.mjs) ─────────────────────────
   | {
@@ -418,6 +427,23 @@ export type ComponentInstance =
       mountedAt: MountPoint;
       /** Output wire targets [OUT, GND] — resolved to Vector3 by LabScene */
       probes?: [PinRef, PinRef];
+    }
+  // Mains-style sine source, set by its RMS voltage. Bench labs only.
+  | {
+      id: string;
+      type: "ac-source";
+      label?: string;
+      mountedAt: MountPoint;
+      /** Output wire targets [L, N] */
+      probes?: [PinRef, PinRef];
+    }
+  // Current coil M to L, pressure coil C to V. Bench labs only.
+  | {
+      id: string;
+      type: "wattmeter";
+      label?: string;
+      mountedAt: MountPoint;
+      leads: [m: PinRef, l: PinRef, c: PinRef, v: PinRef];
     }
   | {
       id: string;

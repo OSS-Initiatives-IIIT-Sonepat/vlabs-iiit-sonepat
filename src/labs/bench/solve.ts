@@ -27,6 +27,10 @@ const LEAD_IN_CYCLES = 10;
 const SCOPE_SCREENS = 2.5;
 /** Time a logic circuit gets for each position of its input switches (s). */
 const SWITCH_TIME = 0.02;
+/** Time steps per screen division of a circuit that oscillates by itself. */
+const STEPS_PER_DIV = 100;
+/** Parts that can make a waveform without a signal going in. */
+const SELF_RUNNING = ["ne555", "lm741"];
 /** Simulation steps between two looks at the clock. */
 const CHUNK = 250;
 /** The same while live, where the picture must stay smooth. */
@@ -69,13 +73,19 @@ export class BenchRun {
 
     const frequencies = [...mains, ...signals].map((c) => num(c, "frequency"));
     const slowest = Math.min(...frequencies);
-    const dt = 1 / (Math.max(...frequencies) * STEPS_PER_CYCLE);
-    this.liveDt = frequencies.length ? dt : SETTLE_DT;
     const scopes = of("oscilloscope");
+    const selfRunning =
+      !frequencies.length &&
+      scopes.length > 0 &&
+      of(...SELF_RUNNING).length > 0;
+    const dt = selfRunning
+      ? Math.min(...scopes.map((c) => num(c, "timePerDiv"))) / STEPS_PER_DIV
+      : 1 / (Math.max(...frequencies) * STEPS_PER_CYCLE);
+    this.liveDt = frequencies.length || selfRunning ? dt : SETTLE_DT;
     /** Forget the start-up, then record a settled screenful. */
     const record: Phase = {
       time: Math.max(
-        3 / slowest,
+        frequencies.length ? 3 / slowest : 0,
         ...scopes.map((c) => SCOPE_SCREENS * 10 * num(c, "timePerDiv")),
       ),
       dt,
@@ -92,6 +102,9 @@ export class BenchRun {
           dt: SETTLE_DT,
           start: () => on !== undefined && this.setInputs(on),
         });
+    } else if (selfRunning) {
+      // two screens to get going, then the picture
+      this.phases.push({ time: 2 * record.time, dt }, record);
     } else if (mains.length) {
       // capacitors charge from the mains itself, so there is no shortcut
       this.phases.push({ time: SETTLE, dt });

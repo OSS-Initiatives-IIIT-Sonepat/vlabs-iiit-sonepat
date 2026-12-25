@@ -123,6 +123,12 @@ export const CHIPS: Record<string, Chip> = {
     type: "sn74288",
     pins: { CS: "CE", ...numbered("D", (n) => `O${n + 1}`) },
   },
+  "comparator-4bit": {
+    type: "sn7485",
+    pins: { GT: "OGT", EQ: "OEQ", LT: "OLT" },
+  },
+  "shift-4bit": { type: "sn74194" },
+  "shift-8bit": { type: "sn74164" },
   "register-8bit": {
     type: "sn74273",
     pins: {

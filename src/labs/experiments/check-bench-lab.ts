@@ -1,0 +1,106 @@
+// What is wrong with a bench lab, in words. Used by the tests and by
+// scripts/check-bench-lab.ts; never part of a page.
+
+import { inputHistory } from "@/labs/bench/complete";
+import { solve } from "@/labs/bench/solve";
+import { placementProblems, stepLayout } from "@/labs/bench/to-layout";
+import { resolveSchematicRef } from "@/labs/lab-interaction";
+import { lintSchematic } from "@/labs/schematics/lint";
+import { validateLayout } from "@/simulator/model/validate";
+
+import { compare } from "../__tests__/helpers/netlist";
+import { type BenchLab } from "./bench-lab";
+
+export function readingsAt(lab: BenchLab, stepIndex: number) {
+  const t = solve(
+    stepLayout(lab.circuit, stepIndex),
+    inputHistory(lab.circuit, stepIndex),
+  );
+  return {
+    // an ohmmeter is its own source: without a supply that is only a warning
+    errors: t.issues.filter((i) => i.level === "error").map((i) => i.message),
+    readings: Object.fromEntries(
+      Object.entries(t.components).flatMap(([id, c]) =>
+        c.reading
+          ? [[id, c.reading.value] as const]
+          : c.ledBrightness !== undefined
+            ? [[id, c.ledBrightness] as const]
+            : [],
+      ),
+    ),
+  };
+}
+
+export function problemsOf(lab: BenchLab): string[] {
+  const { circuit } = lab;
+  const out = [...placementProblems(circuit)];
+  const known = new Set(circuit.components.map((c) => c.id));
+  for (const s of [
+    circuit.bench!.parts ?? {},
+    ...circuit.bench!.steps.map((x) => x.set ?? {}),
+  ])
+    for (const id of Object.keys(s))
+      if (!known.has(id)) out.push(`settings for unknown part ${id}`);
+
+  lab.drawings.forEach((drawing, i) => {
+    for (const issue of lintSchematic(drawing))
+      if (
+        issue.severity !== "info" &&
+        // a half-built circuit has loose ends; a measured one must not
+        !(
+          issue.code === "UNCONNECTED_PIN" &&
+          i > 0 &&
+          !circuit.bench!.steps[i - 1].read
+        )
+      )
+        out.push(
+          `drawing ${i || "of the theory"}: ${issue.code} ${issue.message}`,
+        );
+  });
+
+  circuit.steps.forEach((step, i) => {
+    const at = `step ${i + 1}`;
+    for (const id of step.show)
+      if (!known.has(id)) out.push(`${at}: shows unknown part ${id}`);
+    if (step.highlight && !step.show.includes(step.highlight))
+      out.push(`${at}: highlights ${step.highlight}, which is not shown`);
+    const layout = stepLayout(circuit, i);
+    out.push(
+      ...(validateLayout(layout).errors ?? []).map((e) => `${at}: ${e}`),
+    );
+    const drawn = new Set(
+      [...layout.components, ...layout.wires].map((x) => x.id),
+    );
+    for (const id of step.show)
+      if (id !== "bb" && !drawn.has(id))
+        out.push(`${at}: ${id} is missing on the bench`);
+    const visible = new Set(step.show);
+    const { wrong, onlyDrawn, notDrawn } = compare(
+      lab.drawings[i + 1],
+      layout,
+      (el) =>
+        resolveSchematicRef(
+          el,
+          circuit.components,
+          visible,
+          circuit.bench!.symbols,
+        ),
+    );
+    out.push(...wrong.map((w) => `${at}: ${w}`));
+    out.push(...onlyDrawn.map((w) => `${at}: ${w} is drawn but not shown`));
+    out.push(...notDrawn.map((w) => `${at}: ${w} is not drawn`));
+
+    const expected = Object.entries(lab.expect[i]);
+    if (!expected.length) return;
+    const { errors, readings } = readingsAt(lab, i);
+    out.push(...errors.map((e) => `${at}: ${e}`));
+    for (const [id, [value, tolerance]] of expected) {
+      const got = readings[id];
+      if (got === undefined || !(Math.abs(got - value) <= tolerance))
+        out.push(
+          `${at}: ${id} reads ${got?.toPrecision(5)}, the text says ${value}`,
+        );
+    }
+  });
+  return out;
+}
