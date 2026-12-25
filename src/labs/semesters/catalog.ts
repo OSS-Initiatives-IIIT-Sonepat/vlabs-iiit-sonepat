@@ -1880,7 +1880,7 @@ export const SEMESTER_SUBJECTS: readonly SemesterSubjectCatalog[] = [
     subjectId: "04-computer-organisation-architecture",
     subjectLabel: "C.O.A.",
     subjectDescription:
-      "Computer Organisation and Architecture, in the IIT Kharagpur virtual-lab order: ripple-carry and carry-lookahead adders, Wallace tree, flip-flop synthesis, registers, multipliers, the ALU, memory, both caches, a small CPU, then K-map and Quine–McCluskey.",
+      "Computer Organisation and Architecture: ripple-carry and carry-lookahead adders, Wallace tree, flip-flop synthesis, registers, multipliers, the ALU, memory, both caches, a small CPU, then K-map and Quine–McCluskey.",
     defaultCircuitId: "full-adder-ripple",
     experiments: [
       fromBuilt(
