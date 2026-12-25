@@ -5,5 +5,6 @@
 import './counters'
 import './decoders'
 import './mcu'
+import './arduino-uno'
 
 export {}

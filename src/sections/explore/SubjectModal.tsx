@@ -94,7 +94,7 @@ export function SubjectModal({ subject, onClose }: Props) {
   }
 
   function handleOpenLab() {
-    if (activeExp?.labRoute) {
+    if (activeExp) {
       router.push(activeExp.labRoute);
     }
   }
@@ -175,36 +175,24 @@ export function SubjectModal({ subject, onClose }: Props) {
               </Body>
             )}
 
-            {activeIndex !== null &&
-              (activeExp?.labRoute ? (
-                <button
-                  className={[
-                    "native-button-reset box-border w-full text-center cursor-pointer",
-                    "bg-[var(--ink)] text-white rounded-[4px]",
-                    "font-[family-name:var(--font-sans),sans-serif] text-[13px] font-medium",
-                    "mt-[calc(var(--spacing-base)*3)]",
-                    "py-[calc(var(--spacing-base)*2.5)] px-[calc(var(--spacing-base)*5)]",
-                    "transition-opacity duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
-                    "hover:opacity-[0.82]",
-                    "focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-blue)] focus-visible:outline-offset-2",
-                    "motion-reduce:transition-none",
-                  ].join(" ")}
-                  onClick={handleOpenLab}
-                >
-                  Open Lab →
-                </button>
-              ) : (
-                <span
-                  className={[
-                    "inline-block mt-[calc(var(--spacing-base)*2)] text-center",
-                    "border border-[var(--color-black-10)] rounded-[20px]",
-                    "text-[var(--ink-muted)] font-[family-name:var(--font-sans),sans-serif] text-[11px]",
-                    "py-[calc(var(--spacing-base)*1)] px-[calc(var(--spacing-base)*3)]",
-                  ].join(" ")}
-                >
-                  Coming soon
-                </span>
-              ))}
+            {activeIndex !== null && (
+              <button
+                className={[
+                  "native-button-reset box-border w-full text-center cursor-pointer",
+                  "bg-[var(--ink)] text-white rounded-[4px]",
+                  "font-[family-name:var(--font-sans),sans-serif] text-[13px] font-medium",
+                  "mt-[calc(var(--spacing-base)*3)]",
+                  "py-[calc(var(--spacing-base)*2.5)] px-[calc(var(--spacing-base)*5)]",
+                  "transition-opacity duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
+                  "hover:opacity-[0.82]",
+                  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-blue)] focus-visible:outline-offset-2",
+                  "motion-reduce:transition-none",
+                ].join(" ")}
+                onClick={handleOpenLab}
+              >
+                Open Lab →
+              </button>
+            )}
           </div>
         </div>
 

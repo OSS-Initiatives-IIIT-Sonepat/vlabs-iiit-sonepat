@@ -39,6 +39,7 @@ import {
 import { buildLed, buildTo92 } from './meshes/semis'
 import { buildButton, buildDipSwitch, buildLogicSwitches, buildSlideSwitch } from './meshes/switches'
 import { buildDip, buildSevenSeg } from './meshes/ics'
+import { buildUno } from './meshes/arduino-uno'
 import { buildBattery, buildBuzzer, buildInstrumentBox, buildMainsTransformer, buildProbe } from './meshes/instruments'
 import {
   buildEsp32,
@@ -242,6 +243,8 @@ function dispatch(
       case 'servo':
         if (pins.length >= 3) return buildServo(comp, entry, pins)
         break
+      case 'uno':
+        return buildUno(comp, entry, pins)
       case 'nano':
         if (pins.length >= 8) return buildNano(comp, entry, pins)
         break

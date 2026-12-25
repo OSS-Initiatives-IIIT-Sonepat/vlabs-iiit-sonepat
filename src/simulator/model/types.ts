@@ -285,6 +285,12 @@ export interface ComponentTelemetry {
   speed?: number
   /** What a meter displays: the value in base units, and the text on its screen */
   reading?: { value: number; unit: string; text: string }
+  /** Status LEDs of a microcontroller board, each 0..1 */
+  board?: { on: number; l: number; tx: number; rx: number }
+  /** What a microcontroller has printed to its Serial Monitor */
+  serial?: string
+  /** Line of the sketch being executed (1 = the first) */
+  sketchLine?: number
   /** What an oscilloscope screen shows: one triggered sweep, ten divisions wide */
   trace?: ScopeTrace
 }

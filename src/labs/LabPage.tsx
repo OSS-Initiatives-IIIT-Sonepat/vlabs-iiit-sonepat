@@ -9,7 +9,7 @@ import React, {
 } from "react";
 import dynamic from "next/dynamic";
 
-import { MathText } from "@/ui/Math";
+import { MathText, paragraphsOf } from "@/ui/Math";
 import { StreamingTheoryParagraphs } from "@/ui/StreamingMathText";
 import { ALL_CIRCUITS } from "@/labs/circuits";
 import {
@@ -394,7 +394,7 @@ function FloatingCardContent({
       <StreamingTheoryParagraphs
         key={streamKey}
         streamKey={streamKey}
-        paragraphs={step.body.split("\n").filter((line) => line.length > 0)}
+        paragraphs={paragraphsOf(step.body)}
         paragraphClassName={PARAGRAPH_CLASS}
       />
     );

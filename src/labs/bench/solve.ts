@@ -10,6 +10,7 @@ import { SimEngine } from "@/simulator/sim/engine";
 import {
   type CircuitLayout,
   type ComponentInstance,
+  type ParamValue,
   type SimTelemetry,
 } from "@/simulator/model/types";
 
@@ -31,6 +32,8 @@ const SWITCH_TIME = 0.02;
 const STEPS_PER_DIV = 100;
 /** Parts that can make a waveform without a signal going in. */
 const SELF_RUNNING = ["ne555", "lm741"];
+/** Short enough for the 490 Hz PWM of an Arduino. */
+const SKETCH_DT = 1e-4;
 /** Simulation steps between two looks at the clock. */
 const CHUNK = 250;
 /** The same while live, where the picture must stay smooth. */
@@ -40,6 +43,10 @@ type Phase = { time: number; dt: number; start?: () => void };
 
 /** A logic IC, whose circuit settles at once and has no waveforms to record. */
 export const isLogic = (type: string) => /^sn74/.test(type);
+
+/** The board runs a program, so time matters from the start. */
+export const hasSketch = (layout: CircuitLayout) =>
+  layout.components.some((c) => c.type === "arduino_uno");
 
 const num = (part: ComponentInstance, key: string) =>
   Number(paramOf(part.params, getEntry(part.type)!, key) ?? 0);
@@ -58,8 +65,13 @@ export class BenchRun {
   /**
    * `history` holds the input switch positions leading up to this step, oldest
    * first: a flip-flop shows what it was taught, not only what it is given.
+   * `runFor` (s) takes a circuit with a sketch that far before it goes live.
    */
-  constructor(layout: CircuitLayout, history: readonly string[] = []) {
+  constructor(
+    layout: CircuitLayout,
+    history: readonly string[] = [],
+    runFor = 0,
+  ) {
     const of = (...types: string[]) =>
       layout.components.filter((c) => types.includes(c.type));
     const mains = of("ac_source", "mains_transformer").filter(
@@ -69,6 +81,13 @@ export class BenchRun {
       (c) => num(c, "amplitude") > 0,
     );
     this.engine = new SimEngine(layout);
+    // A sketch is watched from its first line on, at the pace of the clock.
+    if (hasSketch(layout)) {
+      this.liveDt = SKETCH_DT;
+      if (runFor) this.phases.push({ time: runFor, dt: SKETCH_DT });
+      this.begin();
+      return;
+    }
     this.panel = of("logic_switches")[0]?.id;
 
     const frequencies = [...mains, ...signals].map((c) => num(c, "frequency"));
@@ -135,6 +154,11 @@ export class BenchRun {
     this.begin();
   }
 
+  /** Turn a knob, press a button or type into the serial line, live. */
+  set(id: string, key: string, value: ParamValue): void {
+    this.engine.setRuntimeParam(id, key, value);
+  }
+
   /** Move the input switches while the circuit runs. */
   setInputs(on: string): void {
     if (this.panel) this.engine.setRuntimeParam(this.panel, "on", on);
@@ -196,8 +220,9 @@ export class BenchRun {
 export function solve(
   layout: CircuitLayout,
   history?: readonly string[],
+  runFor?: number,
 ): SimTelemetry {
-  const run = new BenchRun(layout, history);
+  const run = new BenchRun(layout, history, runFor);
   run.work();
   return run.telemetry();
 }

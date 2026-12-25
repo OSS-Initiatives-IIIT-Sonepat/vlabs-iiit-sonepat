@@ -201,6 +201,8 @@ export interface IBreadboardScene {
   setViewOnly?(on: boolean): void
   /** OPTIONAL (additive): mark one object without moving the camera; null clears it */
   setHighlight?(id: string | null): void
+  /** OPTIONAL (additive): arrows onto these points of the bench (plan units, y up); [] for none. Call after mount */
+  setPointers?(points: readonly { x: number; y: number; z: number }[]): void
   /**
    * OPTIONAL (additive): pixels along each edge covered by the host's own
    * panels. The circuit is centred and fitted in what is left.

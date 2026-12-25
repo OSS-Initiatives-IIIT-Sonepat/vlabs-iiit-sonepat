@@ -8,10 +8,11 @@
 
 import { CHIPS } from "@/labs/bench/chips";
 import { type BenchConfig, type BenchParams } from "@/labs/bench/types";
+import { type UnoPart } from "@/simulator/model/arduino-uno";
 import { type SchematicData } from "@/labs/CircuitSchematic";
 import {
   type LabContent,
-  type ObservationTable,
+  type ObservationSection,
 } from "@/labs/lab-content.types";
 import { drawStep, type Drawing } from "@/labs/schematics/draw";
 import { type Circuit, type ComponentInstance } from "@/labs/types";
@@ -44,6 +45,14 @@ export type BenchLabStep = {
    * `id.max` are the other numbers on its screen.
    */
   expect?: Record<string, number | [value: number, tolerance: number]>;
+  /** Parts of the Arduino the arrows point at. */
+  point?: UnoPart[];
+  /** What the student turns or presses by hand in this step. */
+  hand?: Record<string, BenchParams>;
+  /** Time after the reset at which `expect` and `prints` hold (s). */
+  run?: number;
+  /** Last lines on the Serial Monitor by then. */
+  prints?: string;
 };
 
 export type BenchLabSource = {
@@ -57,7 +66,7 @@ export type BenchLabSource = {
   parts?: BenchConfig["parts"];
   drawing: Drawing;
   steps: BenchLabStep[];
-  observations: { paragraphs: string[]; table?: ObservationTable };
+  observations: Pick<ObservationSection, "paragraphs" | "table" | "figure">;
   conclusion: string[];
 };
 
@@ -70,6 +79,7 @@ export type BenchLab = {
   undrawn: string[];
   expect: Record<string, [value: number, tolerance: number]>[];
   lit: (string | undefined)[];
+  prints: (string | undefined)[];
 };
 
 export function benchLab(source: BenchLabSource): BenchLab {
@@ -117,8 +127,11 @@ export function benchLab(source: BenchLabSource): BenchLab {
       parts: source.parts,
       steps: source.steps.map((s) => ({
         set: s.set,
-        read: !!s.expect || s.lit !== undefined,
+        read: !!s.expect || s.lit !== undefined || s.prints !== undefined,
         pulse: s.pulses,
+        run: s.run,
+        hand: s.hand,
+        point: s.point,
       })),
     },
     sections: [
@@ -162,6 +175,7 @@ export function benchLab(source: BenchLabSource): BenchLab {
     drawings: [whole, ...drawings],
     undrawn: drawing.undrawn ?? [],
     lit: source.steps.map((s) => s.lit),
+    prints: source.steps.map((s) => s.prints),
     expect: source.steps.map((s) =>
       Object.fromEntries(
         Object.entries(s.expect ?? {}).map(([id, e]) => [

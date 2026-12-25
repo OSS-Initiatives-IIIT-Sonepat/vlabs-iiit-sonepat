@@ -44,6 +44,12 @@ import { kelvinDoubleBridgeLab } from "@/labs/semesters/semester-02/06-electrica
 import { megohmBridgeLab } from "@/labs/semesters/semester-02/06-electrical-measurements/11-megohm-bridge";
 import { wienRobinsonBridgeLab } from "@/labs/semesters/semester-02/06-electrical-measurements/12-wien-robinson-bridge";
 import { type BenchLab } from "@/labs/experiments/bench-lab";
+import { arduinoIntroLab } from "@/labs/semesters/semester-04/04-embedded-systems/arduino-intro";
+import { arduinoBlinkLab } from "@/labs/semesters/semester-04/04-embedded-systems/arduino-blink";
+import { arduinoButtonLab } from "@/labs/semesters/semester-04/04-embedded-systems/arduino-button";
+import { arduinoAnalogInputLab } from "@/labs/semesters/semester-04/04-embedded-systems/arduino-analog-input";
+import { arduinoPwmDimmerLab } from "@/labs/semesters/semester-04/04-embedded-systems/arduino-pwm-dimmer";
+import { arduinoTrafficLightLab } from "@/labs/semesters/semester-04/04-embedded-systems/arduino-traffic-light";
 
 export const BENCH_LABS: readonly BenchLab[] = [
   rcDifferentiatorIntegratorLab,
@@ -89,4 +95,10 @@ export const BENCH_LABS: readonly BenchLab[] = [
   kelvinDoubleBridgeLab,
   megohmBridgeLab,
   wienRobinsonBridgeLab,
+  arduinoIntroLab,
+  arduinoBlinkLab,
+  arduinoButtonLab,
+  arduinoAnalogInputLab,
+  arduinoPwmDimmerLab,
+  arduinoTrafficLightLab,
 ];

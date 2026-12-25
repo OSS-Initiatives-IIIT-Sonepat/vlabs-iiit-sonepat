@@ -174,6 +174,10 @@ export function componentDisplayName(inst: ComponentInstance): string {
       return "Input Switches";
     case "push-button":
       return "Push Button";
+    case "knob":
+      return `Potentiometer · ${formatOhms(inst.ohms)}`;
+    case "arduino-uno":
+      return "Arduino Uno";
     case "switch":
       return "Switch";
     case "logic-analyser":

@@ -329,6 +329,13 @@ function localGeometry(el: SchematicElement): LocalGeometry | null {
         texts,
       };
     }
+    case "knob":
+      return {
+        pins: [pt(-30, 0), pt(0, -30), pt(30, 0)],
+        body: box(-20, -7, 20, 7),
+        leads: [seg(-30, 0, -20, 0), seg(0, -30, 0, -7), seg(20, 0, 30, 0)],
+        texts: [...txt(0, 24, el.label, 10), ...txt(0, 36, el.value, 10)],
+      };
     case "pushbutton":
       return horizontal2(
         30,

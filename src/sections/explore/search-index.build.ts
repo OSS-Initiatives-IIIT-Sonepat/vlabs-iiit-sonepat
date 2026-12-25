@@ -27,7 +27,7 @@ export function buildSearchIndex(
       experimentTitle: exp.title,
       subjectTitle: exp.subjectTitle,
       semesterLabel: exp.semesterLabel,
-      labRoute: exp.labRoute ?? "/explore",
+      labRoute: exp.labRoute,
       tags: [...exp.tags],
     };
 

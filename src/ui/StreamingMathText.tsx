@@ -4,19 +4,20 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { usePrefersReducedMotion } from "@/platform/motion";
 
-import { MathText } from "./Math";
+import { MathText, VERBATIM } from "./Math";
 
 function isMathToken(token: string): boolean {
   return (
     (token.startsWith("$$") && token.endsWith("$$") && token.length > 4) ||
-    (token.startsWith("$") && token.endsWith("$") && token.length > 2)
+    (token.startsWith("$") && token.endsWith("$") && token.length > 2) ||
+    (token.startsWith("`") && token.endsWith("`") && token.length > 2)
   );
 }
 
 /** Split lab copy into reveal units — words for prose, whole blocks for math/markdown. */
 export function tokenizeForStream(text: string): string[] {
   const tokens: string[] = [];
-  const parts = text.split(/((?:\$\$[\s\S]*?\$\$|\$(?:[^$\n])+?\$))/g);
+  const parts = text.split(VERBATIM);
 
   for (const seg of parts) {
     if (!seg) continue;

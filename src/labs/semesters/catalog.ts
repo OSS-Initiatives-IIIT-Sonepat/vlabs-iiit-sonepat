@@ -871,29 +871,15 @@ import {
   pinLabelling8085Experiment,
 } from "./semester-04/03-microprocessors-and-microcontrollers/8085-pin-labelling";
 
-import {
-  ArduinoIntroCircuit,
-  ArduinoIntroContent,
-  arduinoIntroExperiment,
-} from "./semester-04/04-embedded-systems/arduino-intro";
+import { arduinoIntroLab } from "./semester-04/04-embedded-systems/arduino-intro";
 
-import {
-  ArduinoBlinkCircuit,
-  ArduinoBlinkContent,
-  arduinoBlinkExperiment,
-} from "./semester-04/04-embedded-systems/arduino-blink";
+import { arduinoBlinkLab } from "./semester-04/04-embedded-systems/arduino-blink";
 
-import {
-  ArduinoButtonCircuit,
-  ArduinoButtonContent,
-  arduinoButtonExperiment,
-} from "./semester-04/04-embedded-systems/arduino-button";
+import { arduinoButtonLab } from "./semester-04/04-embedded-systems/arduino-button";
 
-import {
-  ArduinoAnalogInputCircuit,
-  ArduinoAnalogInputContent,
-  arduinoAnalogInputExperiment,
-} from "./semester-04/04-embedded-systems/arduino-analog-input";
+import { arduinoPwmDimmerLab } from "./semester-04/04-embedded-systems/arduino-pwm-dimmer";
+import { arduinoTrafficLightLab } from "./semester-04/04-embedded-systems/arduino-traffic-light";
+import { arduinoAnalogInputLab } from "./semester-04/04-embedded-systems/arduino-analog-input";
 
 import {
   Esp32IntroCircuit,
@@ -1368,10 +1354,37 @@ export const SEMESTER_SUBJECTS: readonly SemesterSubjectCatalog[] = [
       ]),
 
       fromBuilt(
+        halfAdderSubtractorExperiment,
+        HalfAdderSubtractorCircuit,
+        HalfAdderSubtractorContent,
+        [
+          "adder",
+          "subtractor",
+          "half adder",
+          "half subtractor",
+          "xor",
+          "combinational logic",
+        ],
+      ),
+      fromBuilt(
         halfSubtractorExperiment,
         HalfSubtractorCircuit,
         HalfSubtractorContent,
         ["subtractor", "difference", "borrow", "xor", "not", "and"],
+      ),
+
+      fromBuilt(fullAdderExperiment, FullAdderCircuit, FullAdderContent, [
+        "adder",
+        "carry-in",
+        "sum",
+        "carry-out",
+        "combinational logic",
+      ]),
+      fromBuilt(
+        fullSubtractorExperiment,
+        FullSubtractorCircuit,
+        FullSubtractorContent,
+        ["subtractor", "borrow-in", "difference", "borrow-out", "multi-bit"],
       ),
 
       fromBuilt(mux2to1Experiment, Mux2to1Circuit, Mux2to1Content, [
@@ -1703,7 +1716,7 @@ export const SEMESTER_SUBJECTS: readonly SemesterSubjectCatalog[] = [
     subjectId: "03-combinational-logic",
     subjectLabel: "Combinational Logic",
     subjectDescription:
-      "Use MSI combinational ICs on a breadboard: decode a 3-bit address with the 74HC138 and encode eight inputs by priority with the 74HC148, including active-low outputs and enable cascading.",
+      "Use ready-made combinational ICs on a breadboard: decode a 3-bit address with the 74HC138, encode eight inputs by priority with the 74HC148, build any function from a decoder or a multiplexer, and compare two 4-bit numbers.",
     defaultCircuitId: "decoder-3to8-ic",
     experiments: [
       fromBuilt(
@@ -1732,6 +1745,14 @@ export const SEMESTER_SUBJECTS: readonly SemesterSubjectCatalog[] = [
           "combinational",
         ],
       ),
+      fromLab(decoderFunctionsLab),
+      fromBuilt(
+        muxBasedLogicExperiment,
+        MuxBasedLogicCircuit,
+        MuxBasedLogicContent,
+        ["mux", "lut", "fpga", "boolean function", "universal gate"],
+      ),
+      fromLab(magnitudeComparator4BitLab),
     ],
   },
   {
@@ -2691,30 +2712,12 @@ export const SEMESTER_SUBJECTS: readonly SemesterSubjectCatalog[] = [
       "Program Arduino, ESP32, 8051 and PIC18 microcontrollers on a 3D bench: pins, LEDs, buttons, timers, ADC, DAC and PWM.",
     defaultCircuitId: "arduino-blink",
     experiments: [
-      fromBuilt(
-        arduinoIntroExperiment,
-        ArduinoIntroCircuit,
-        ArduinoIntroContent,
-        ["arduino", "introduction", "microcontroller"],
-      ),
-      fromBuilt(
-        arduinoBlinkExperiment,
-        ArduinoBlinkCircuit,
-        ArduinoBlinkContent,
-        ["arduino", "digital output", "LED"],
-      ),
-      fromBuilt(
-        arduinoButtonExperiment,
-        ArduinoButtonCircuit,
-        ArduinoButtonContent,
-        ["arduino", "digital input", "pull-up"],
-      ),
-      fromBuilt(
-        arduinoAnalogInputExperiment,
-        ArduinoAnalogInputCircuit,
-        ArduinoAnalogInputContent,
-        ["arduino", "ADC", "voltage divider"],
-      ),
+      fromLab(arduinoIntroLab),
+      fromLab(arduinoBlinkLab),
+      fromLab(arduinoButtonLab),
+      fromLab(arduinoAnalogInputLab),
+      fromLab(arduinoPwmDimmerLab),
+      fromLab(arduinoTrafficLightLab),
       fromBuilt(esp32IntroExperiment, Esp32IntroCircuit, Esp32IntroContent, [
         "esp32",
         "introduction",

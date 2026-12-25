@@ -4,6 +4,7 @@
 //   "c8"     hole c8                 "r1.p2"   the second lead of r1
 //   "+5"     top + rail, column 5    "u1:OUT"  a pin of an IC or transistor
 //   "-5"     top − rail, column 5    "b+5"     the same on the bottom rails
+//   "uno:D13"  a header pin of the Arduino
 
 import {
   type ComponentInstance,
@@ -31,6 +32,7 @@ export function at(ref: string): PinRef {
       ? { component: lead[1], end: lead[2] as "p1" | "p2" }
       : { led: lead[1], end: lead[2] as "anode" | "cathode" };
   const pin = /^(\w+):(.+)$/.exec(ref);
+  if (pin?.[1] === "uno") return { dev: pin[1], pin: pin[2] };
   if (pin) return { ic: pin[1], pin: pin[2] };
   throw new Error(`"${ref}" is not a place on the board`);
 }
@@ -112,6 +114,24 @@ export const led = (
   color: LedColor,
   hole: string,
 ): ComponentInstance => ({ id, type: "led", color, mountedAt: mount(hole) });
+/** The Arduino Uno; it stands left of the board and starts unplugged and empty. */
+export const uno: ComponentInstance = {
+  id: "uno",
+  type: "arduino-uno",
+  side: "left",
+};
+/** Across the centre gap: contacts in column `col` and in `col` + 2. */
+export const button = (id: string, col: number): ComponentInstance => ({
+  id,
+  type: "push-button",
+  mountedAt: { board, col, row: "e" },
+});
+/** One end in `hole`, the wiper two columns on, the other end after two more. */
+export const knob = (
+  id: string,
+  ohms: number,
+  hole: string,
+): ComponentInstance => ({ id, type: "knob", ohms, mountedAt: mount(hole) });
 /** Middle lead in `hole`, the others in the columns beside it. */
 export const transistor = (
   id: string,

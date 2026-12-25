@@ -60,6 +60,7 @@ import type {
 import { looksSame } from './internal/telemetry-diff'
 import { installFixedLook, useRealGlass } from './internal/fixed-look'
 import { makeTable, type Table } from './internal/table'
+import { Pointers, type BenchPoint } from './internal/pointers'
 import { PHOTO, applyPhotoLook, type PhotoLook } from './internal/photo-look'
 import { buildBoard, type BoardBuild } from './internal/board'
 import { SpawnFX, type PuffRect } from './internal/spawn-fx'
@@ -932,6 +933,7 @@ export class BreadboardScene implements IBreadboardScene {
   private homeZoom = 1
   private withTable = false
   private table: Table | null = null
+  private pointers: Pointers | null = null
   private photo = false
   private reflections = true
   private photoLook: PhotoLook | null = null
@@ -1643,6 +1645,8 @@ export class BreadboardScene implements IBreadboardScene {
     m.scene.clear()
     this.table?.dispose()
     this.table = null
+    this.pointers?.dispose()
+    this.pointers = null
     this.photoLook?.dispose()
     this.photoLook = null
     m.renderer.dispose()
@@ -1741,6 +1745,18 @@ export class BreadboardScene implements IBreadboardScene {
     this.highlightId = id
     this.wake()
     if (this.m) this.applySelection()
+  }
+
+  setPointers(points: readonly BenchPoint[]): void {
+    const { m } = this
+    if (!m || (!points.length && !this.pointers)) return
+    if (!this.pointers) {
+      this.pointers = new Pointers()
+      m.scene.add(this.pointers.object)
+    }
+    this.pointers.set(points)
+    this.modes.invalidate()
+    this.wake()
   }
 
   setInsets(insets: ViewInsets): void {
@@ -2160,16 +2176,17 @@ export class BreadboardScene implements IBreadboardScene {
       for (let i = 0; i < terminalCount(comp); i++) {
         const pin = entry.pins[i]
         // explicit bench position (movable instruments) overrides the shelf
-        const p = offboardTerminalPosition(slot, i, comp.pos)
+        const p = offboardTerminalPosition(slot, i, comp.pos, entry.offboard)
+        const top = entry.offboard?.y ?? TERMINAL_TOP_Y
         pinPositions.push(new THREE.Vector3(p.x, 0, p.z))
-        attach.push(new THREE.Vector3(p.x, TERMINAL_TOP_Y, p.z))
+        attach.push(new THREE.Vector3(p.x, top, p.z))
 
         // invisible hit proxy aligned over the instrument mesh's panel-
         // mounted post (the ONLY rendered post) — raycasts/touch picking
         // keep their generous target without a second, floating visual
         const post = new THREE.Mesh(m.postGeo, m.postMat)
         post.visible = false
-        post.position.set(p.x, TERMINAL_TOP_Y + POST_PROXY_DY, p.z + POST_PROXY_DZ)
+        post.position.set(p.x, top + POST_PROXY_DY, p.z + (entry.offboard ? 0 : POST_PROXY_DZ))
         post.userData.terminalRef = `${comp.id}:${pin}`
         // static between edits (B2) — instrument drags updateMatrix explicitly
         post.updateMatrix()
@@ -3101,7 +3118,7 @@ export class BreadboardScene implements IBreadboardScene {
 
     // selected off-board instrument → bench drag (0.5-grid, validity tint)
     if (rec.entry.placement === 'offboard') {
-      const origin = rec.comp.pos ?? offboardBodyPosition(rec.slot)
+      const origin = offboardBodyPosition(rec.slot, rec.comp.pos, rec.entry.offboard)
       this.instDrag = {
         id: picked,
         origin: { x: origin.x, z: origin.z },
@@ -3319,7 +3336,7 @@ export class BreadboardScene implements IBreadboardScene {
     if (!d || d.tint) return
     const rec = this.components.get(d.id)
     if (!rec) return
-    const rect = offboardBodyRect(rec.slot, rec.comp.pos, terminalCount(rec.comp))
+    const rect = offboardBodyRect(rec.slot, rec.comp.pos, terminalCount(rec.comp), rec.entry.offboard)
     const mat = new THREE.MeshBasicMaterial({
       color: DRAG_TINT_VALID,
       transparent: true,
@@ -3927,8 +3944,9 @@ export class BreadboardScene implements IBreadboardScene {
     // movable) extend the framable bench; +margin past the terminal apron
     let slot = 0
     for (const comp of layout.components) {
-      if (getEntry(comp.type)?.placement !== 'offboard') continue
-      const r = offboardBodyRect(slot++, comp.pos, terminalCount(comp))
+      const entry = getEntry(comp.type)
+      if (entry?.placement !== 'offboard') continue
+      const r = offboardBodyRect(slot++, comp.pos, terminalCount(comp), entry.offboard)
       minX = Math.min(minX, r.minX - 0.8)
       maxX = Math.max(maxX, r.maxX + 0.8)
       minZ = Math.min(minZ, r.minZ - 0.5)

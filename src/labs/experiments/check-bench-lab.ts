@@ -12,11 +12,14 @@ import { compare } from "../__tests__/helpers/netlist";
 import { type BenchLab } from "./bench-lab";
 
 export function readingsAt(lab: BenchLab, stepIndex: number) {
+  const { run = 0.4, hand } = lab.circuit.bench!.steps[stepIndex];
   const t = solve(
-    stepLayout(lab.circuit, stepIndex),
+    stepLayout(lab.circuit, stepIndex, hand),
     inputHistory(lab.circuit, stepIndex),
+    run,
   );
   return {
+    printed: t.components.uno?.serial ?? "",
     // an ohmmeter is its own source: without a supply that is only a warning
     errors: t.issues.filter((i) => i.level === "error").map((i) => i.message),
     readings: Object.fromEntries(
@@ -31,9 +34,13 @@ export function readingsAt(lab: BenchLab, stepIndex: number) {
             ]
           : c.reading
             ? [[id, c.reading.value] as const]
-            : c.ledBrightness !== undefined
-              ? [[id, c.ledBrightness] as const]
-              : [],
+            : c.board
+              ? Object.entries(c.pinVoltages).map(
+                  ([pin, v]) => [`${id}.${pin}`, v] as const,
+                )
+              : c.ledBrightness !== undefined
+                ? [[id, c.ledBrightness] as const]
+                : [],
       ),
     ),
   };
@@ -112,7 +119,12 @@ export function problemsOf(lab: BenchLab): string[] {
 
     const expected = Object.entries(lab.expect[i]);
     if (!circuit.bench!.steps[i].read) return;
-    const { errors, readings } = readingsAt(lab, i);
+    const { errors, readings, printed } = readingsAt(lab, i);
+    const prints = lab.prints[i];
+    if (prints !== undefined && !printed.endsWith(`${prints}\n`))
+      out.push(
+        `${at}: prints ${JSON.stringify(printed.slice(-60))}, the text says ${JSON.stringify(prints)}`,
+      );
     const lit = layout.components
       .filter((c) => c.type === "led" && readings[c.id] > 0.05)
       .map((c) => c.id.replace("led_", ""));

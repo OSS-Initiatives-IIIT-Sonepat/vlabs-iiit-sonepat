@@ -1,3 +1,4 @@
+import { type UnoPart } from "@/simulator/model/arduino-uno";
 import { type ParamValue } from "@/simulator/model/types";
 
 /** Settings of one part, by simulator parameter name (see simulator/model/catalog.ts). */
@@ -31,5 +32,11 @@ export type BenchConfig = {
      * as many times as given.
      */
     pulse?: boolean | number;
+    /** How long the circuit of a sketch runs before a check reads it (s). */
+    run?: number;
+    /** What the student does by hand in this step; a check does the same. */
+    hand?: Record<string, BenchParams>;
+    /** Parts of the Arduino the arrows point at. */
+    point?: UnoPart[];
   }[];
 };

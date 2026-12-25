@@ -32,6 +32,11 @@ const nextConfig: NextConfig = {
         destination: "/labs/inverting-non-inverting-opamp",
         permanent: true,
       },
+      {
+        source: "/:locale(hi)?/subjects",
+        destination: "/explore",
+        permanent: false,
+      },
     ];
   },
 

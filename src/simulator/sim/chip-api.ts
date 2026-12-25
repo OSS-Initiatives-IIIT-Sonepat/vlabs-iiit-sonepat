@@ -19,13 +19,16 @@
  *  - A chip whose supply pin reads < 2V is unpowered: release all outputs.
  */
 
-import type { ComponentInstance } from '../model/types'
+import type { ComponentInstance, ComponentTelemetry, ParamValue } from '../model/types'
+import type { DeviceIssue } from './device-api'
 
 export interface PinDrive {
   /** Thevenin voltage of the driver */
   v: number
   /** Thevenin output resistance (Ω), must be > 0 */
   rout: number
+  /** The pin `v` is measured from; without it, the circuit's 0 V. */
+  from?: string
 }
 
 export interface ChipStepCtx {
@@ -51,6 +54,12 @@ export interface ChipInstance {
   outputs?(): Record<string, boolean>
   /** optional: smooth visual state that should not alias with pin chopping */
   visual?(): ChipVisual
+  /** optional: anything else the panels and the 3D part show */
+  fillTelemetry?(t: ComponentTelemetry): void
+  /** optional: a setting changed while the circuit runs */
+  setRuntimeParam?(key: string, value: ParamValue): void
+  /** optional: a problem the user should hear about, reported once per message */
+  issue?(): DeviceIssue | null
 }
 
 export type ChipFactory = (comp: ComponentInstance) => ChipInstance

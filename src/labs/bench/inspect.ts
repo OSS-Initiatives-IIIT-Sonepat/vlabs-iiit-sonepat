@@ -9,6 +9,7 @@ import {
 import {
   type ComponentInstance,
   type ComponentTelemetry,
+  type Wire,
 } from "@/simulator/model/types";
 import { DIODE_MODELS, modelOf } from "@/simulator/model/device-models";
 import { formatReading } from "@/simulator/sim/bench-devices";
@@ -22,13 +23,33 @@ function show(value: number, unit: string): string {
   return formatReading(Math.abs(value) < NOISE[unit] ? 0 : value, unit);
 }
 
+/** Voltages on the header pins of a board that something is plugged into. */
+function pinsInUse(
+  id: string,
+  t: ComponentTelemetry,
+  wires: readonly Wire[],
+): Reading[] {
+  const mine = wires
+    .flatMap((w) => [w.from, w.to])
+    .filter((ref) => ref.startsWith(`${id}:`))
+    .map((ref) => ref.slice(id.length + 1));
+  return [...new Set(mine)]
+    .filter((pin) => !pin.startsWith("GND"))
+    .map((pin) => ({
+      label: /^D\d/.test(pin) ? `Pin ${pin.slice(1)}` : `Pin ${pin}`,
+      value: show(t.pinVoltages[pin], "V"),
+    }));
+}
+
 /** Instantaneous values mean nothing for a part that carries AC, so `ac` hides them. */
 export function readingsOf(
   part: ComponentInstance,
   t: ComponentTelemetry | undefined,
   ac: boolean,
+  wires: readonly Wire[] = [],
 ): Reading[] {
   if (!t) return [];
+  if (t.board) return pinsInUse(part.id, t, wires);
   if (t.reading) return [{ label: "Reading", value: t.reading.text }];
   const entry = getEntry(part.type);
   if (!entry || ac) return [];

@@ -370,6 +370,9 @@ export type ComponentInstance =
       colors: WireColor[];
     }
   | { id: string; type: "push-button"; mountedAt: MountPoint }
+  // Three leads two columns apart: end, wiper, end. The multimeter already
+  // has the type "potentiometer". Bench labs only.
+  | { id: string; type: "knob"; ohms: number; mountedAt: MountPoint }
   | { id: string; type: "switch"; mountedAt: MountPoint }
   | {
       id: string;

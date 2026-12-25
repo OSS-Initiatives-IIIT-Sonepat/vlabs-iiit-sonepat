@@ -55,6 +55,8 @@ class ChipRuntime {
   readonly pinNodes: Int32Array
   readonly driveG: Float64Array // 0 = pin released (high-impedance)
   readonly driveV: Float64Array
+  /** node each drive is measured from (-1 = the circuit's 0 V) */
+  readonly driveFrom: Int32Array
   readonly ctx: ChipCtx
   readonly supplyPinIdx: number
   readonly supplyPinName: string
@@ -74,6 +76,7 @@ class ChipRuntime {
     }
     this.driveG = new Float64Array(n)
     this.driveV = new Float64Array(n)
+    this.driveFrom = new Int32Array(n).fill(-1)
     const supply = entry.pins.findIndex((p) => p === 'VCC' || p === 'VDD')
     this.supplyPinIdx = supply
     this.supplyPinName = supply >= 0 ? entry.pins[supply] : ''
@@ -108,6 +111,8 @@ class ChipCtx implements ChipStepCtx {
     const rout = drive.rout > 1e-3 ? drive.rout : 1e-3
     this.rt.driveG[i] = 1 / rout
     this.rt.driveV[i] = drive.v
+    const from = drive.from === undefined ? undefined : this.rt.pinIndex.get(drive.from)
+    this.rt.driveFrom[i] = from === undefined ? -1 : Math.max(this.rt.pinNodes[from], -1)
   }
 }
 
@@ -368,6 +373,13 @@ export class SimEngine {
           /* never throw from telemetry */
         }
       }
+      if (rt.chip?.chip.fillTelemetry) {
+        try {
+          rt.chip.chip.fillTelemetry(tele)
+        } catch {
+          /* never throw from telemetry */
+        }
+      }
       components[rt.comp.id] = tele
     }
 
@@ -381,10 +393,10 @@ export class SimEngine {
 
   /** Live tweaks while running: pot position, switch state, pressed, light, voltage… */
   setRuntimeParam(componentId: string, key: string, value: ParamValue): void {
-    const device = this.deviceById.get(componentId)
-    if (!device) return
+    const part =
+      this.deviceById.get(componentId) ?? this.chips.find((c) => c.comp.id === componentId)?.chip
     try {
-      device.setRuntimeParam(key, value)
+      part?.setRuntimeParam?.(key, value)
     } catch {
       /* never throw on bad runtime params */
     }
@@ -446,12 +458,9 @@ export class SimEngine {
         const g = driveG[p]
         if (g > 0) {
           const node = pinNodes[p]
-          if (node >= 0) {
-            // Norton drive between the pin and ground
-            sys.addElement(node, node, g)
-            sys.addCurrent(node, driveV[p] * g)
-          }
-          // node === -1 (pin wired to ground): driving ground is a no-op
+          const from = c.driveFrom[p]
+          // a drive from 0 V into 0 V does nothing; an unwired pin has no node
+          if (node > NO_NET && node !== from) sys.addNorton(node, from, driveV[p], 1 / g)
         }
       }
     }
@@ -464,6 +473,10 @@ export class SimEngine {
       if (!issue) continue
       this.addIssue(issue.level, issue.message, watched[i].comp.id)
       watched.splice(i, 1)
+    }
+    for (const { chip, comp } of this.chips) {
+      const issue = chip.issue?.()
+      if (issue) this.addIssue(issue.level, issue.message, comp.id)
     }
   }
 

@@ -27,7 +27,8 @@ type Of<T extends SchematicElement["type"]> = Extract<
   SchematicElement,
   { type: T }
 >;
-type TwoLead = "resistor" | "capacitor" | "inductor" | "acsource" | "vsource";
+type TwoLead =
+  "resistor" | "capacitor" | "inductor" | "acsource" | "vsource" | "knob";
 
 /** A two-lead symbol with a name and a value. Turned by 90 it stands upright. */
 export const sym = (
@@ -52,7 +53,8 @@ export const mark = (
     | "p-mosfet"
     | "n-jfet"
     | "p-jfet"
-    | "op-amp",
+    | "op-amp"
+    | "pushbutton",
   id: string,
   x: number,
   y: number,

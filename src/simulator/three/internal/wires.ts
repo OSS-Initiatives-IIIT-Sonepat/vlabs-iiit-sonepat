@@ -269,14 +269,14 @@ export function instrumentsForLayout(layout: CircuitLayout): InstrumentObstacle[
     const entry = getEntry(comp.type)
     if (entry?.placement !== 'offboard') continue
     const mySlot = slot++
-    const rect = offboardBodyRect(mySlot, comp.pos, terminalCount(comp))
+    const rect = offboardBodyRect(mySlot, comp.pos, terminalCount(comp), entry.offboard)
     out.push({
       id: comp.id,
       ...rect,
-      height: OFFBOARD_BODY_HEIGHT,
+      height: entry.offboard?.h ?? OFFBOARD_BODY_HEIGHT,
       terminals: entry.pins.slice(0, terminalCount(comp)).map((_pin, i) => {
-        const p = offboardTerminalPosition(mySlot, i, comp.pos)
-        return { x: p.x, z: p.z, exitDir: { x: 0, z: 1 } }
+        const p = offboardTerminalPosition(mySlot, i, comp.pos, entry.offboard)
+        return { x: p.x, z: p.z, exitDir: { x: 0, z: entry.offboard?.terminals[i].exit ?? 1 } }
       }),
     })
   }
@@ -359,8 +359,9 @@ function makeEndpointResolver(
     const pinIdx = rec.entry.pins.indexOf(term.pin)
     if (pinIdx < 0) return null
     // explicit instrument pos (movable instruments) overrides the slot shelf
-    const p = offboardTerminalPosition(rec.slot, pinIdx, rec.pos)
-    return { x: p.x, y: TERMINAL_TOP_Y, z: p.z }
+    const shape = rec.entry.offboard
+    const p = offboardTerminalPosition(rec.slot, pinIdx, rec.pos, shape)
+    return { x: p.x, y: shape?.y ?? TERMINAL_TOP_Y, z: p.z }
   }
 }
 

@@ -61,6 +61,9 @@ type Placed = {
   problems: string[];
 };
 
+/** What runs on a board nobody has programmed yet. */
+export const EMPTY_SKETCH = "void setup() {\n}\n\nvoid loop() {\n}\n";
+
 const strip = (col: number, row: string): HoleRef =>
   `${row.toLowerCase()}${col}`;
 
@@ -149,6 +152,20 @@ function toPart(inst: ComponentInstance): Omit<BenchPart, "id"> | null {
       };
     case "zener":
       return { type: "zener", holes: span(3), params: { vz: inst.vz } };
+    case "arduino-uno":
+      // out of the box: no cable, no sketch
+      return {
+        type: "arduino_uno",
+        params: { usb: false, sketch: EMPTY_SKETCH },
+      };
+    case "push-button":
+      return { type: "pushbutton", at: strip(m!.col, "f") };
+    case "knob":
+      return {
+        type: "potentiometer",
+        holes: [0, 2, 4].map((d) => strip(m!.col + d, m!.row)),
+        params: { resistance: inst.ohms, position: 0 },
+      };
     case "led":
       return {
         type: "led",
@@ -247,8 +264,14 @@ function place(circuit: Circuit): Placed {
   const lastCol = Math.max(
     ...all.map((c) => ("mountedAt" in c && c.mountedAt?.col) || 0),
   );
+  // an Arduino takes the room of half a board
+  const withUno = all.some((c) => c.type === "arduino-uno");
   const board: BoardSizeId =
-    lastCol + 8 > BOARD_SIZES.standard.cols ? "labxl" : "standard";
+    withUno && lastCol + 6 <= BOARD_SIZES.half.cols
+      ? "half"
+      : lastCol + 8 > BOARD_SIZES.standard.cols
+        ? "labxl"
+        : "standard";
   const config = circuit.bench!;
 
   // Two things may use one hole as long as no step shows both.
@@ -385,6 +408,8 @@ function place(circuit: Circuit): Placed {
     const { pin, owner, what } = end;
     if ("transformer" in pin) {
       end.ref = `${pin.transformer}:${pin.pin}`;
+    } else if ("dev" in pin) {
+      end.ref = `${pin.dev}:${pin.pin}`;
     } else if ("rail" in pin) {
       if (!exact)
         end.ref = claim(railHoles(pin.rail, pin.col, board), owner, what);
@@ -472,6 +497,8 @@ function groundFirst(all: ComponentInstance[], parts: Map<string, BenchPart>) {
 
 /** Plan position of the instruments: one row behind the board, facing the student. */
 const BENCH_ROW_Z = -7;
+/** The Arduino: left of the board, its pins level with the rows. */
+export const UNO_AT = { x: -34, z: -2 };
 
 /**
  * Stands the instruments side by side in the order they plug in, each as near
@@ -485,7 +512,11 @@ function placeInstruments(
 ) {
   const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
   const units = [...parts.values()]
-    .filter((p) => getEntry(p.type)?.placement === "offboard")
+    .filter((p) => {
+      const entry = getEntry(p.type);
+      if (entry?.offboard) p.pos = UNO_AT;
+      return entry?.placement === "offboard" && !entry.offboard;
+    })
     .map((part) => {
       const own = ends.filter(
         (e) =>
