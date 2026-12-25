@@ -1,0 +1,173 @@
+import { benchLab } from "@/labs/experiments/bench-lab";
+import {
+  capacitor,
+  generator,
+  mutualInductor,
+  resistor,
+  voltmeter,
+  wire,
+} from "@/labs/experiments/bench-parts";
+import { box, gnd, line, mark, sym } from "@/labs/schematics/draw";
+
+/*
+ * M = 10 mH, L2 = 20 mH, R2 = 1 kΩ: Cx = M / (R1·R2), L2 = M (1 + R4/R2)
+ *   0.1 µF at R1 = 100 Ω, R4 = 1 kΩ;  47 nF at R1 = 213 Ω
+ */
+export const careyFosterBridgeLab = benchLab({
+  id: "carey-foster-bridge",
+  title: "Capacitance by Carey Foster Bridge",
+  description:
+    "Measure a capacitor against a mutual inductance. One arm of the bridge is a plain wire, and C = M/(R1·R2) = 0.1 µF at the null.",
+  tags: ["carey foster bridge", "capacitance", "mutual inductance", "heydweiller", "ac bridge"],
+  aim: "To measure the capacitance of a capacitor in terms of a known mutual inductance with the Carey Foster bridge.",
+  theory: [
+    "The Carey Foster bridge compares a capacitance with a mutual inductance M. The same circuit, used the other way round to measure M, is called the Heydweiller bridge.",
+    "The primary of the mutual inductor carries the whole current of the source. Its secondary, with self-inductance $L_2$, is in the arm AB in series with $R_1$. The arm BC holds the unknown capacitor $C_x$ in series with $R_4$. The arm AD has no resistance at all: D is joined to A. The arm DC is the resistor $R_2$. The detector lies between B and D, that is across the arm AB.",
+    "The detector reads zero when the voltage that the primary induces in the secondary just cancels the voltage drop of the arm AB. With the currents $i_1$ through $C_x$ and $i_2$ through $R_2$: $$i_1(R_1 + j\\omega L_2) = j\\omega M(i_1 + i_2), \\qquad i_1\\left(R_4 + \\frac{1}{j\\omega C_x}\\right) = i_2R_2$$",
+    "Putting the second into the first gives two conditions: $$C_x = \\frac{M}{R_1R_2}, \\qquad L_2 = M\\left(1 + \\frac{R_4}{R_2}\\right)$$ $R_1$ balances the capacitance and $R_4$ the self-inductance of the secondary. The frequency does not appear. $R_1$ includes the resistance of the secondary, and $R_4$ includes the loss resistance of the capacitor. A balance needs $L_2 > M$.",
+  ],
+  apparatus: [
+    ["Audio oscillator", "1 kHz, 5 V peak. Quantity: 1"],
+    ["Mutual inductor", "M = 10 mH, secondary L2 = 20 mH. Quantity: 1"],
+    ["Standard resistors", "1 kΩ fixed; decade boxes to 1 kΩ and to 10 kΩ"],
+    ["Capacitors under test", "About 0.1 µF and 50 nF"],
+    ["Detector", "AC millivoltmeter. Quantity: 1"],
+    ["Breadboard and wires", "830 tie points. Quantity: 1"],
+  ],
+  parts: {
+    fg: { params: { resistance: 1 } },
+    det: { params: { mode: "AC V" } },
+  },
+  drawing: {
+    width: 540,
+    height: 300,
+    caption: "Cx = M / (R1·R2),  L2 = M (1 + R4/R2)",
+    elements: [
+      sym("acsource", "fg", 50, 170, 0, "", ""),
+      line(50, 140, 50, 90, 95, 90),
+      line(50, 200, 50, 250, 480, 250),
+      gnd(120, 250),
+      box("m", 145, 100, 60, "M = 10 mH", ["P2", "P1"], ["S1", "S2"]),
+      line(95, 110, 85, 110, 85, 175, 215, 175),
+      line(195, 90, 215, 90, 215, 175),
+      sym("resistor", "r1", 270, 110, 0, "R1", "100 Ω"),
+      line(195, 110, 240, 110),
+      line(300, 110, 380, 110),
+      line(215, 175, 270, 175),
+      mark("voltmeter", "det", 294, 175, "Detector", 90),
+      line(318, 175, 340, 175, 340, 110),
+      sym("capacitor", "cx", 400, 110, 0, "Cx", "0.1 µF"),
+      line(420, 110, 480, 110, 480, 160),
+      sym("resistor", "r4", 480, 190, 90, "R4", "1 kΩ"),
+      line(480, 220, 480, 250),
+      line(215, 175, 215, 185),
+      sym("resistor", "r2", 215, 215, 90, "R2", "1 kΩ"),
+      line(215, 245, 215, 250),
+    ],
+    swaps: [
+      sym("resistor", "r1a", 270, 110, 0, "R1", "220 Ω"),
+      sym("resistor", "r1c", 270, 110, 0, "R1", "213 Ω"),
+      sym("resistor", "r4a", 480, 190, 90, "R4", "470 Ω"),
+      sym("capacitor", "cx2", 400, 110, 0, "Cx", "47 nF"),
+    ],
+  },
+  steps: [
+    {
+      label: "Place the mutual inductor.",
+      body: "Set the mutual inductor across the centre gap in columns 8 and 11: the primary P1-P2 on the upper half, the secondary S1-S2 on the lower half. Join P1 (column 8, upper half) to S1 (column 8, lower half). This is point A of the bridge. The direction matters: with the primary the other way round the two voltages add and no null can be found.",
+      add: [
+        mutualInductor("m", 0.01, 8),
+        wire("w_a", "d8", "g8", "yellow"),
+      ],
+      highlight: "m",
+      title: "Mutual Inductor",
+      caption: "Primary in the source line, secondary in the arm AB",
+    },
+    {
+      label: "Build the arms.",
+      body: "On the lower half, put R1 = 220 Ω from S2 (column 11) to column 14, the capacitor between columns 14 and 15 and R4 = 470 Ω from column 15 to column 18, with column 18 to ground. On the upper half, put R2 = 1 kΩ from column 5 to P1 (column 8) and take column 5 to ground.",
+      add: [
+        resistor("r1a", 220, "i11"),
+        capacitor("cx", 0.1, "h14"),
+        resistor("r4a", 470, "i15"),
+        wire("w_c1", "j18", "b-18", "black"),
+        resistor("r2", 1000, "b5"),
+        wire("w_c2", "a5", "-5", "black"),
+        wire("w_gnd", "-1", "b-1", "black"),
+      ],
+      highlight: "cx",
+      title: "Arms of the Bridge",
+      caption: "The arm AD is a plain connection",
+    },
+    {
+      label: "Connect the source and the detector.",
+      body: "Connect the oscillator (1 kHz, 5 V peak) to P2 (column 11, upper half) and the detector between column 14 (B) and point A. It shows 258 mV.",
+      add: [
+        generator("fg", "a11", "-13"),
+        voltmeter("det", "Detector", "j14", "c8"),
+      ],
+      set: { fg: { frequency: 1000, amplitude: 5 } },
+      highlight: "det",
+      title: "Out of Balance",
+      caption: "Detector 258 mV",
+      expect: { det: [0.2576, 0.008] },
+    },
+    {
+      label: "Adjust R1.",
+      body: "Lower R1 to 100 Ω. The detector falls to 71 mV, the lowest value that R1 can give.",
+      drop: ["r1a"],
+      add: [resistor("r1", 100, "i11")],
+      highlight: "r1",
+      title: "R1 = 100 Ω",
+      caption: "Detector 71 mV",
+      expect: { det: [0.0707, 0.005] },
+    },
+    {
+      label: "Adjust R4 to the null.",
+      body: "Raise R4 to 1 kΩ. The detector falls to zero. $C_x = 0.01/(100 \\times 1000) = 0.1$ µF. The second condition is met too: $M(1 + 1) = 20$ mH $= L_2$.",
+      drop: ["r4a"],
+      add: [resistor("r4", 1000, "i15")],
+      highlight: "r4",
+      title: "Balance: R1 = 100 Ω, R4 = 1 kΩ",
+      caption: "Cx = 10 mH / (100 Ω × 1 kΩ) = 0.1 µF",
+      expect: { det: [0, 0.004] },
+    },
+    {
+      label: "Measure another capacitor.",
+      body: "Replace the capacitor by the second one. The detector rises to 113 mV.",
+      drop: ["cx"],
+      add: [capacitor("cx2", 0.047, "h14")],
+      highlight: "cx2",
+      title: "Second Capacitor",
+      caption: "Detector 113 mV",
+      expect: { det: [0.1127, 0.005] },
+    },
+    {
+      label: "Balance it.",
+      body: "Raise R1 to 213 Ω. The null is back, and $C_x = 0.01/(213 \\times 1000) = 47$ nF. R4 did not have to be changed, because its condition does not contain the capacitance.",
+      drop: ["r1"],
+      add: [resistor("r1c", 213, "i11")],
+      highlight: "r1c",
+      title: "Balance: R1 = 213 Ω",
+      caption: "Cx = 10 mH / (213 Ω × 1 kΩ) = 47 nF",
+      expect: { det: [0, 0.004] },
+    },
+  ],
+  observations: {
+    paragraphs: ["M = 10 mH, L2 = 20 mH, R2 = 1 kΩ, f = 1 kHz."],
+    table: {
+      headers: ["Capacitor", "R1", "R4", "Detector (mV)", "Cx = M/(R1R2)"],
+      rows: [
+        ["First", "220 Ω", "470 Ω", "258", "–"],
+        ["First", "100 Ω", "470 Ω", "71", "–"],
+        ["First", "100 Ω", "1 kΩ", "0", "0.1 µF"],
+        ["Second", "100 Ω", "1 kΩ", "113", "–"],
+        ["Second", "213 Ω", "1 kΩ", "0", "47 nF"],
+      ],
+    },
+  },
+  conclusion: [
+    "The two capacitors have 0.1 µF and 47 nF. Both were found from the mutual inductance and two resistors, without a standard capacitor.",
+    "Read the other way, with a known capacitor, the same balance gives the mutual inductance $M = C_xR_1R_2$.",
+  ],
+});

@@ -437,6 +437,15 @@ export type ComponentInstance =
       /** Output wire targets [L, N] */
       probes?: [PinRef, PinRef];
     }
+  // Two coupled coils without a core, across the centre gap: primary P1, P2
+  // above, secondary S1, S2 below, three columns apart. Bench labs only.
+  | {
+      id: string;
+      type: "mutual-inductor";
+      /** Mutual inductance; the secondary has twice the turns. */
+      henrys: number;
+      mountedAt: MountPoint;
+    }
   // Current coil M to L, pressure coil C to V. Bench labs only.
   | {
       id: string;

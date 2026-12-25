@@ -89,6 +89,17 @@ export const inductor = (
   henrys,
   mountedAt: mount(hole),
 });
+/** Two coupled coils over the centre gap, ends in `col` and three further. */
+export const mutualInductor = (
+  id: string,
+  henrys: number,
+  col: number,
+): ComponentInstance => ({
+  id,
+  type: "mutual-inductor",
+  henrys,
+  mountedAt: { board, col, row: "e" },
+});
 /** Anode in `hole`, cathode three columns to the right. */
 export const diode = (
   id: string,

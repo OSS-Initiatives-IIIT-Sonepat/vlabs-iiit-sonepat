@@ -155,6 +155,8 @@ export function componentDisplayName(inst: ComponentInstance): string {
       return "555 Timer";
     case "ac-source":
       return inst.label ? `AC Source · ${inst.label}` : "AC Source";
+    case "mutual-inductor":
+      return `Mutual Inductor · ${+(inst.henrys * 1000).toFixed(2)} mH`;
     case "wattmeter":
       return inst.label ? `Wattmeter · ${inst.label}` : "Wattmeter";
     case "wire":

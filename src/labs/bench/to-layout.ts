@@ -193,6 +193,23 @@ function toPart(inst: ComponentInstance): Omit<BenchPart, "id"> | null {
       };
     case "ac-source":
       return { type: "ac_source", params: { voltage: 0 } };
+    case "mutual-inductor":
+      return {
+        type: "transformer",
+        params: {
+          primary: 1,
+          secondary: 2,
+          magnetising: inst.henrys / 2,
+          primaryResistance: 0.1,
+          secondaryResistance: 0.1,
+        },
+        holes: [
+          strip(m!.col, "e"),
+          strip(m!.col + 3, "e"),
+          strip(m!.col, "f"),
+          strip(m!.col + 3, "f"),
+        ],
+      };
     case "wattmeter":
       return { type: "wattmeter" };
     case "oscilloscope":
