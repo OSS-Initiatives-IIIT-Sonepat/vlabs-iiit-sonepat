@@ -28,7 +28,7 @@ export const kelvinDoubleBridgeLab = benchLab({
     "Connecting wires and contacts have resistances of some milliohms to a tenth of an ohm. In the measurement of 1 kΩ this does not matter; in the measurement of 0.2 Ω it ruins the result.",
     "The unknown X and the standard S are joined by a thick link of resistance r. In a Wheatstone bridge the detector must be connected somewhere on this link. At the X end, r is counted with S; at the S end, r is counted with X. The two balances differ, and neither is right.",
     "The right place would be a point that divides r in the ratio X : S. Kelvin's double bridge makes such a point with a second pair of ratio arms, p and q, across the link. The detector is connected between the joint of P and Q and the joint of p and q.",
-    "The balance condition is $$X = \\frac{P}{Q}S + \\frac{qr}{p + q + r}\\left(\\frac{P}{Q} - \\frac{p}{q}\\right)$$ When the two pairs are always kept in the same ratio, $p/q = P/Q$, the second term is zero and r drops out: $$X = \\frac{P}{Q}\\,S$$",
+    "The balance condition is $$X = \\frac{P}{Q}S + \\frac{qr}{p + q + r}\\left(\\frac{P}{Q} - \\frac{p}{q}\\right)$$ When the two pairs are always kept in the same ratio, $p/q = P/Q$, the second term is zero and r drops out: $$\\boxed{X = \\frac{P}{Q}\\,S}$$",
     "X and S have four terminals each: two for the large current and two for the voltage. The contact resistances of the voltage leads are in series with P, Q, p and q, which are 1 kΩ and more, and so do no harm.",
   ],
   apparatus: [

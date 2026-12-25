@@ -16,7 +16,7 @@ export const owenBridgeLab = bridgeLab({
   aim: "To measure the self-inductance and the resistance of a coil in terms of capacitance with Owen's bridge.",
   theory: [
     "In Owen's bridge the arm opposite the coil is a fixed standard capacitor $C_1$. One of the other arms holds the two adjustable parts, $R_2$ and $C_2$ in series; the last arm is a fixed resistor $R_3$.",
-    "The balance condition is $\\frac{1}{j\\omega C_1}(R_x + j\\omega L_x) = R_3\\left(R_2 + \\frac{1}{j\\omega C_2}\\right)$, which gives $$L_x = C_1R_2R_3, \\qquad R_x = R_3\\frac{C_1}{C_2}$$",
+    "The balance condition is $\\frac{1}{j\\omega C_1}(R_x + j\\omega L_x) = R_3\\left(R_2 + \\frac{1}{j\\omega C_2}\\right)$, which gives $$\\boxed{\\begin{gathered} L_x = C_1R_2R_3 \\\\[4pt] R_x = R_3\\frac{C_1}{C_2} \\end{gathered}}$$",
     "$R_2$ sets the inductance and $C_2$ the resistance, so the two adjustments are independent and both are in the same arm. The frequency does not appear.",
     "The bridge measures a wide range of inductances. Its drawback is $C_2$: a coil with a low resistance (high Q) needs a large variable capacitor, which is costly.",
   ],

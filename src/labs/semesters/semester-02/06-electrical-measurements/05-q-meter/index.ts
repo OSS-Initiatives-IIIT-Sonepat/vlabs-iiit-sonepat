@@ -21,7 +21,7 @@ export const qMeterLab = benchLab({
   aim: "To measure the quality factor, the inductance and the resistance of a coil with the Q-meter method, and to check Q from the width of the resonance.",
   theory: [
     "A Q-meter is a series resonant circuit. An oscillator puts a small, known voltage E into a loop made of the coil under test ($L_x$, $R_x$) and a calibrated variable capacitor C. A voltmeter that draws no current reads the voltage across C.",
-    "At resonance the two reactances cancel, $\\omega L_x = 1/\\omega C_0$, and only $R_x$ limits the current: $I = E/R_x$. The voltage across the capacitor is then $$V_C = \\frac{I}{\\omega C_0} = E\\,\\frac{\\omega L_x}{R_x} = QE$$ With E fixed, the voltmeter can be marked directly in Q.",
+    "At resonance the two reactances cancel, $\\omega L_x = 1/\\omega C_0$, and only $R_x$ limits the current: $I = E/R_x$. The voltage across the capacitor is then $$\\boxed{V_C = \\frac{I}{\\omega C_0} = E\\,\\frac{\\omega L_x}{R_x} = QE}$$ With E fixed, the voltmeter can be marked directly in Q.",
     "The setting of C at resonance gives the inductance, $L_x = 1/(\\omega^2C_0)$, and then $R_x = \\omega L_x/Q$.",
     "Q can also be found from the width of the resonance. If the voltage falls to 0.707 of its peak at the capacitances $C_1$ and $C_2$ on either side, $$Q = \\frac{2C_0}{C_2 - C_1}$$ Commercial Q-meters work from 50 kHz to 50 MHz. At 1 kHz the same method is easy to follow and needs no special wiring.",
   ],

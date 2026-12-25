@@ -23,7 +23,7 @@ export const finiteStateMachinesLab = benchLab({
     "A finite state machine has a memory of a few flip-flops, called the state, and combinational logic. At each clock edge it goes to a new state, which depends on the present state and the input.",
     "In a Mealy machine the output depends on the state AND the input, so it can change between two clock edges. In a Moore machine the output depends on the state only. It changes only at a clock edge and is free of glitches, but it comes up to one clock period later.",
     "To detect 101, the machine must remember how much of the sequence it has seen: state 00 = nothing, state 01 = the last bit was 1, state 10 = the last two bits were 1, 0. If a 1 arrives in state 10, the sequence is complete. This last 1 can be the first 1 of the next sequence, so the machine goes to state 01 and not to 00 (overlapping detection).",
-    "With D flip-flops the inputs are read directly from the state table: $$D_0 = X, \\qquad D_1 = Q_0\\overline{X}, \\qquad Y_{Mealy} = Q_1X$$",
+    "With D flip-flops the inputs are read directly from the state table: $$\\boxed{\\begin{gathered} D_0 = X \\\\[4pt] D_1 = Q_0\\overline{X} \\\\[4pt] Y_{Mealy} = Q_1X \\end{gathered}}$$",
     "The Moore version needs one more state for “sequence complete”. The same effect is reached by storing the Mealy output in a third flip-flop.",
   ],
   apparatus: [

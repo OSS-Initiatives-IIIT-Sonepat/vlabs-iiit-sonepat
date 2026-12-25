@@ -15,7 +15,7 @@ export const deSautyBridgeLab = bridgeLab({
   ],
   aim: "To compare an unknown capacitor with a standard one in De Sauty's bridge, and to show why the modified form is needed when the capacitor has a loss.",
   theory: [
-    "De Sauty's bridge is the simplest way to compare two capacitors. The unknown $C_x$ and the standard $C_s$ form the upper arms and the resistors $R_3$ and $R_4$ the lower arms. At balance $$C_x = C_s\\frac{R_4}{R_3}$$",
+    "De Sauty's bridge is the simplest way to compare two capacitors. The unknown $C_x$ and the standard $C_s$ form the upper arms and the resistors $R_3$ and $R_4$ the lower arms. At balance $$\\boxed{C_x = C_s\\frac{R_4}{R_3}}$$",
     "Each side of the bridge is a capacitor and a resistor in series. Both middle points can have the same voltage only if the phases also agree, and that is true only when both capacitors are free of loss.",
     "A real capacitor has a small series resistance $r_x$. The plain bridge then gives a lowest reading, but no null. The modified bridge adds a small variable resistor $R_s$ in series with the standard capacitor. The balance condition gets a second part: $$r_x = R_s\\frac{R_3}{R_4}$$",
     "The dissipation factor follows as $D = \\omega C_xr_x = \\omega C_sR_s$. The capacitance formula does not change.",

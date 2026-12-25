@@ -17,7 +17,7 @@ export const scheringBridgeLab = bridgeLab({
   theory: [
     "A real capacitor loses a little power. It is described as an ideal capacitance $C_x$ in series with a small resistance $r_x$. The current leads the voltage by slightly less than 90°; the missing angle is the loss angle δ, and $D = \\tan\\delta = \\omega C_xr_x$ is the dissipation factor.",
     "In the Schering bridge, $C_x$ stands next to a loss-free standard capacitor $C_2$. The lower arms are the resistor $R_3$ and the resistor $R_4$ with a variable capacitor $C_4$ across it.",
-    "Balance requires $\\left(r_x + \\frac{1}{j\\omega C_x}\\right)\\frac{R_4}{1 + j\\omega C_4R_4} = \\frac{R_3}{j\\omega C_2}$, which gives $$C_x = C_2\\frac{R_4}{R_3}, \\qquad r_x = R_3\\frac{C_4}{C_2}, \\qquad D = \\omega C_4R_4$$",
+    "Balance requires $\\left(r_x + \\frac{1}{j\\omega C_x}\\right)\\frac{R_4}{1 + j\\omega C_4R_4} = \\frac{R_3}{j\\omega C_2}$, which gives $$\\boxed{\\begin{gathered} C_x = C_2\\frac{R_4}{R_3} \\\\[4pt] r_x = R_3\\frac{C_4}{C_2} \\\\[4pt] D = \\omega C_4R_4 \\end{gathered}}$$",
     "With $R_4$ and the frequency fixed, the dial of $C_4$ can be marked directly in tan δ. In high-voltage work nearly the whole voltage is across $C_x$ and $C_2$, and the adjustable arms stay near ground, safe to touch. The bridge is the standard test for insulators, cables and oil.",
   ],
   apparatus: [

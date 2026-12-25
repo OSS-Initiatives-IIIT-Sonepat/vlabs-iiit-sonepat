@@ -5,7 +5,7 @@ export const observations: ObservationSection = {
   type: "observation",
   title: "Observations",
   paragraphs: [
-    "DEMUX used as address decoder with I=1 (always enabled). S is the address bit. Only one output (device select line) is HIGH at a time.",
+    "DEMUX used as address decoder with I = 1 (enabled). S is the address bit. Only one output (device select line) is HIGH at a time. With I = 0 no device is selected.",
   ],
   table: {
     headers: [
@@ -19,6 +19,7 @@ export const observations: ObservationSection = {
     rows: [
       [1, 0, 1, 0, 1, 0],
       [1, 1, 0, 1, 0, 1],
+      [0, 0, 0, 0, 0, 0],
     ],
   },
 };

@@ -29,7 +29,7 @@ export const careyFosterBridgeLab = benchLab({
   theory: [
     "The Carey Foster bridge compares a capacitance with a mutual inductance M. The same circuit, used the other way round to measure M, is called the Heydweiller bridge.",
     "The primary of the mutual inductor carries the whole current of the source. Its secondary, with self-inductance $L_2$, is in the arm AB in series with $R_1$. The arm BC holds the unknown capacitor $C_x$ in series with $R_4$. The arm AD has no resistance at all: D is joined to A. The arm DC is the resistor $R_2$. The detector lies between B and D, that is across the arm AB.",
-    "The detector reads zero when the voltage that the primary induces in the secondary just cancels the voltage drop of the arm AB. With the currents $i_1$ through $C_x$ and $i_2$ through $R_2$: $$i_1(R_1 + j\\omega L_2) = j\\omega M(i_1 + i_2), \\qquad i_1\\left(R_4 + \\frac{1}{j\\omega C_x}\\right) = i_2R_2$$",
+    "The detector reads zero when the voltage that the primary induces in the secondary just cancels the voltage drop of the arm AB. With the currents $i_1$ through $C_x$ and $i_2$ through $R_2$: $$i_1(R_1 + j\\omega L_2) = j\\omega M(i_1 + i_2)$$ $$\\boxed{i_1\\left(R_4 + \\frac{1}{j\\omega C_x}\\right) = i_2R_2}$$",
     "Putting the second into the first gives two conditions: $$C_x = \\frac{M}{R_1R_2}, \\qquad L_2 = M\\left(1 + \\frac{R_4}{R_2}\\right)$$ $R_1$ balances the capacitance and $R_4$ the self-inductance of the secondary. The frequency does not appear. $R_1$ includes the resistance of the secondary, and $R_4$ includes the loss resistance of the capacitor. A balance needs $L_2 > M$.",
   ],
   apparatus: [

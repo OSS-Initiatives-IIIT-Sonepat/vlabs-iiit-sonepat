@@ -31,8 +31,8 @@ export const andersonBridgeLab = benchLab({
   theory: [
     "Anderson's bridge is a change of Maxwell's bridge. Instead of a variable standard capacitor it uses a FIXED one and a variable resistor r, which are cheaper and more exact. The price is a fifth point in the network and a longer formula.",
     "The coil ($R_x$, $L_x$) and a small resistor $r_1$ form the arm AB. $R_3$ is the arm BC, $R_2$ the arm AD and $R_4$ the arm DC. The resistor r goes from D to a new point E, and the capacitor C from E to the grounded point C of the bridge. The detector is between B and E.",
-    "For DC the capacitor carries no current, E is at the voltage of D and the bridge is a Wheatstone bridge. Its balance gives $$R_x = \\frac{R_2R_3}{R_4} - r_1$$",
-    "For AC, the voltage across C must equal that across $R_3$. Working this out, with the DC balance kept, gives $$L_x = C\\,\\frac{R_3}{R_4}\\left[r(R_2 + R_4) + R_2R_4\\right]$$ The frequency does not appear. The DC balance is done with $r_1$ and the AC balance with r, and the second does not disturb the first.",
+    "For DC the capacitor carries no current, E is at the voltage of D and the bridge is a Wheatstone bridge. Its balance gives $$\\boxed{R_x = \\frac{R_2R_3}{R_4} - r_1}$$",
+    "For AC, the voltage across C must equal that across $R_3$. Working this out, with the DC balance kept, gives $$\\boxed{L_x = C\\,\\frac{R_3}{R_4}\\left[r(R_2 + R_4) + R_2R_4\\right]}$$ The frequency does not appear. The DC balance is done with $r_1$ and the AC balance with r, and the second does not disturb the first.",
     "A null is possible only if $L_x > CR_2R_3$. The capacitor must be chosen small enough for this.",
   ],
   apparatus: [
