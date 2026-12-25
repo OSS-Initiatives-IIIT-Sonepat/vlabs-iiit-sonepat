@@ -43,7 +43,7 @@ export function BenchStill({
     scene.setViewOnly(true);
     scene.setRenderMode("performance");
     scene.setHomeView(VIEW);
-    scene.setShadows(false);
+    scene.setPhotoLook(true, false); // its shadows, without the reflections
     const host = hostRef.current!;
     scene.mount(host);
     sceneRef.current = scene;

@@ -933,7 +933,7 @@ export class BreadboardScene implements IBreadboardScene {
   private withTable = false
   private table: Table | null = null
   private photo = false
-  private shadows = true
+  private reflections = true
   private photoLook: PhotoLook | null = null
   private lastHoverObject: string | null = null
   private insets: ViewInsets = { left: 0, right: 0, top: 0, bottom: 0 }
@@ -976,7 +976,7 @@ export class BreadboardScene implements IBreadboardScene {
     renderer.outputColorSpace = THREE.SRGBColorSpace
     renderer.toneMapping = THREE.ACESFilmicToneMapping
     renderer.toneMappingExposure = EXPOSURE
-    renderer.shadowMap.enabled = this.shadows
+    renderer.shadowMap.enabled = true
     renderer.shadowMap.type = THREE.PCFShadowMap // "Soft" is gone in r182+; asking for it recompiles every shader
     // The shadow map depends only on geometry + the key light — never the
     // orbiting camera — and the scene is static between layout edits. Render
@@ -1060,7 +1060,7 @@ export class BreadboardScene implements IBreadboardScene {
     // fitted to the board in refitShadows) + a dim fill.
     const skyLight = new THREE.HemisphereLight(SKY_COLOR, BENCH_COLOR, SKY_INTENSITY)
     const keyLight = new THREE.DirectionalLight(KEY_COLOR, KEY_INTENSITY)
-    keyLight.castShadow = this.shadows
+    keyLight.castShadow = true
     keyLight.shadow.mapSize.set(SHADOW_MAP_SIZE, SHADOW_MAP_SIZE)
     keyLight.shadow.bias = -0.0002
     keyLight.shadow.normalBias = 0.02
@@ -1071,7 +1071,7 @@ export class BreadboardScene implements IBreadboardScene {
       this.table = makeTable(renderer.capabilities.getMaxAnisotropy())
       scene.add(this.table.object)
     }
-    if (this.photo) this.photoLook = applyPhotoLook(renderer, scene, keyLight, fillLight, !this.withTable)
+    if (this.photo) this.photoLook = applyPhotoLook(renderer, scene, keyLight, fillLight, !this.withTable, this.reflections)
 
     this.holeIndex.rebuild(boardConfig)
     const board = buildBoard(renderer.capabilities.getMaxAnisotropy(), boardConfig)
@@ -1767,13 +1767,9 @@ export class BreadboardScene implements IBreadboardScene {
     this.withTable = on
   }
 
-  setPhotoLook(on: boolean): void {
+  setPhotoLook(on: boolean, reflections = true): void {
     this.photo = on
-  }
-
-  /** Off is cheaper to start and to draw. Call it before mount. */
-  setShadows(on: boolean): void {
-    this.shadows = on
+    this.reflections = reflections
   }
 
   setHomeView(view: HomeView): void {
@@ -2398,7 +2394,7 @@ export class BreadboardScene implements IBreadboardScene {
       this.frameDue ||
       now < this.awakeUntil ||
       now - this.lastDraw > HEARTBEAT_MS ||
-      (this.shadows && m.renderer.shadowMap.needsUpdate) || // three never clears it with shadows off
+      m.renderer.shadowMap.needsUpdate ||
       m.spawnFx.live ||
       this.camTween !== null ||
       this.spawnTween !== null ||
