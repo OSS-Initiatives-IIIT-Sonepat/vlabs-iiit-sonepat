@@ -34,14 +34,19 @@ export function applyPhotoLook(
   fill: THREE.DirectionalLight,
   /** without a table, the page itself catches the shadows */
   shadowOnPage: boolean,
+  /** without them only the lamp and its shadows stay, which is much cheaper */
+  reflections: boolean,
 ): PhotoLook {
-  const room = new RoomEnvironment()
-  const pmrem = new THREE.PMREMGenerator(renderer)
-  const light = pmrem.fromScene(room, 0.04)
-  pmrem.dispose()
-  room.dispose()
-  scene.environment = light.texture
-  scene.environmentIntensity = PHOTO.room
+  let light: THREE.WebGLRenderTarget | null = null
+  if (reflections) {
+    const room = new RoomEnvironment()
+    const pmrem = new THREE.PMREMGenerator(renderer)
+    light = pmrem.fromScene(room, 0.04)
+    pmrem.dispose()
+    room.dispose()
+    scene.environment = light.texture
+    scene.environmentIntensity = PHOTO.room
+  }
 
   key.color.setHex(PHOTO.key)
   fill.color.setHex(PHOTO.fill)
@@ -70,7 +75,7 @@ export function applyPhotoLook(
       page.geometry.dispose()
       page.material.dispose()
       scene.environment = null
-      light.dispose()
+      light?.dispose()
     },
   }
 }

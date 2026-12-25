@@ -13,6 +13,7 @@ export const SITE_URLS: Record<
   | "linkedin"
   | "participateEmail"
   | "participateForm"
+  | "simulation"
   | "trustCenter"
   | "x",
   string
@@ -35,6 +36,7 @@ export const SITE_URLS: Record<
     "mailto:technicalsociety@iiitsonepat.ac.in?subject=VLabs%20Institutional%20Participation",
   participateForm:
     "https://docs.google.com/forms/d/e/1FAIpQLSfPLACEHOLDER/viewform",
+  simulation: "https://vlabs-simulation.vercel.app",
   trustCenter:
     "https://github.com/OSS-Initiatives-IIIT-Sonepat/vlabs-iiit-sonepat",
   x: "https://github.com/OSS-Initiatives-IIIT-Sonepat/vlabs-iiit-sonepat",

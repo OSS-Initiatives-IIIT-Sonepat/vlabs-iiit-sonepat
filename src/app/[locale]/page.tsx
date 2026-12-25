@@ -1,3 +1,5 @@
+import { setRequestLocale } from "next-intl/server";
+
 import { MenuStyleProvider } from "@/platform/menu-style";
 import { FeatureCards } from "@/sections/feature-cards";
 import { Helped } from "@/sections/helped";
@@ -7,7 +9,13 @@ import { Testimonials } from "@/sections/testimonials";
 import { ThreeCards } from "@/sections/three-cards";
 import { Footer } from "@/sections/footer";
 
-export default function HomePage() {
+export default async function HomePage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  setRequestLocale((await params).locale);
+
   return (
     <MenuStyleProvider>
       <div className="landing-fonts">

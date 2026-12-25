@@ -24,7 +24,17 @@ function pictureOf(circuit: Circuit) {
   };
 }
 
-export function BenchStill({ circuit }: { circuit: Circuit }) {
+/** The scene draws on the frame after its layout; one more puts it on screen. */
+const FRAMES_TO_SHOW = 3;
+
+export function BenchStill({
+  circuit,
+  onReady,
+}: {
+  circuit: Circuit;
+  /** The first picture is on screen. */
+  onReady?: () => void;
+}) {
   const hostRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<BreadboardScene | null>(null);
 
@@ -33,7 +43,7 @@ export function BenchStill({ circuit }: { circuit: Circuit }) {
     scene.setViewOnly(true);
     scene.setRenderMode("performance");
     scene.setHomeView(VIEW);
-    scene.setPhotoLook(true);
+    scene.setPhotoLook(true, false); // its shadows, without the reflections
     const host = hostRef.current!;
     scene.mount(host);
     sceneRef.current = scene;
@@ -54,6 +64,20 @@ export function BenchStill({ circuit }: { circuit: Circuit }) {
     sceneRef.current?.setHomeLayout(picture);
     sceneRef.current?.setLayout(picture);
   }, [circuit]);
+
+  const onReadyRef = useRef(onReady);
+  useEffect(() => {
+    onReadyRef.current = onReady;
+  });
+  useEffect(() => {
+    let left = FRAMES_TO_SHOW;
+    let frame = requestAnimationFrame(function tick() {
+      left -= 1;
+      if (left > 0) frame = requestAnimationFrame(tick);
+      else onReadyRef.current?.();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   return (
     <div ref={hostRef} className="h-full w-full [&_canvas]:!touch-pan-y" />

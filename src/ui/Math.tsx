@@ -11,7 +11,7 @@ import katex from "katex";
 //   Italic:  "*note*"
 //   Newline: literal \n in the string
 //
-// Import: import { MathText } from '@/ui'
+// Import: import { MathText } from '@/ui/Math'
 
 type Props = { text: string };
 

@@ -7,7 +7,7 @@ import { SITE_URLS } from "@/platform/site-urls";
 import { GRADIENT, HERO_COMPOSITION } from "@/tokens";
 import { APP_PREVIEW_STAGE } from "@/tokens/app-preview/app-preview-stage";
 import { Body, Button, Heading, HeadingPair, SectionShell } from "@/ui";
-import { HeroPreviewClient } from "./hero-preview/HeroPreviewClient";
+import { HeroPreview } from "./hero-preview/HeroPreview";
 
 const MOCKUP_WIDTH_PX = APP_PREVIEW_STAGE.windowScene.widthPx;
 
@@ -59,7 +59,7 @@ export function HomeHero() {
           marginTop: HERO_COMPOSITION.ctaToVisualGapPx,
         }}
       >
-        <HeroPreviewClient />
+        <HeroPreview />
       </div>
     </SectionShell>
   );

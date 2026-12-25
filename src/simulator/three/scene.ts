@@ -933,6 +933,7 @@ export class BreadboardScene implements IBreadboardScene {
   private withTable = false
   private table: Table | null = null
   private photo = false
+  private reflections = true
   private photoLook: PhotoLook | null = null
   private lastHoverObject: string | null = null
   private insets: ViewInsets = { left: 0, right: 0, top: 0, bottom: 0 }
@@ -1070,7 +1071,7 @@ export class BreadboardScene implements IBreadboardScene {
       this.table = makeTable(renderer.capabilities.getMaxAnisotropy())
       scene.add(this.table.object)
     }
-    if (this.photo) this.photoLook = applyPhotoLook(renderer, scene, keyLight, fillLight, !this.withTable)
+    if (this.photo) this.photoLook = applyPhotoLook(renderer, scene, keyLight, fillLight, !this.withTable, this.reflections)
 
     this.holeIndex.rebuild(boardConfig)
     const board = buildBoard(renderer.capabilities.getMaxAnisotropy(), boardConfig)
@@ -1766,8 +1767,9 @@ export class BreadboardScene implements IBreadboardScene {
     this.withTable = on
   }
 
-  setPhotoLook(on: boolean): void {
+  setPhotoLook(on: boolean, reflections = true): void {
     this.photo = on
+    this.reflections = reflections
   }
 
   setHomeView(view: HomeView): void {
