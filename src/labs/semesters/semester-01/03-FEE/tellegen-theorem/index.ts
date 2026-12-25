@@ -21,7 +21,7 @@ export const tellegenTheoremLab = benchLab({
   tags: ["tellegen", "power balance", "network theorem", "branch power"],
   aim: "To verify Tellegen's theorem: the sum of $v_k i_k$ over all branches of a network is zero, and stays zero when the voltages come from another network with the same graph.",
   theory: [
-    "Give every branch of a network a voltage $v_k$ and a current $i_k$, with the current entering at the + end of the voltage. Tellegen's theorem says $$\\sum_k v_k i_k = 0$$ The power given by the sources equals the power taken by all other branches.",
+    "Give every branch of a network a voltage $v_k$ and a current $i_k$, with the current entering at the + end of the voltage. Tellegen's theorem says $$\\boxed{\\sum_k v_k i_k = 0}$$ The power given by the sources equals the power taken by all other branches.",
     "The proof uses nothing but Kirchhoff's two laws. It does not ask what the branches are made of, so the theorem holds for resistors, diodes, capacitors and sources alike, linear or not.",
     "It also follows that the voltages and the currents need not belong together. If a second network has the same graph, the voltages $v_k'$ of the second and the currents $i_k$ of the first still give $\\sum v_k' i_k = 0$. These products are not real powers; the sum is sometimes called quasi-power.",
     "In this experiment E = 10 V feeds a ladder with $R_1$ = 1 kΩ, $R_2$ = 2.2 kΩ, $R_3$ = 1 kΩ and $R_4$ = 2.2 kΩ. The resistance seen by the source is $R_1 + R_2 \\parallel (R_3 + R_4) = 2.304$ kΩ, so $I_1$ = 4.34 mA, of which $I_2$ = 2.57 mA goes through $R_2$ and $I_3$ = 1.77 mA through $R_3$ and $R_4$. In the source, the current leaves at the + end, so its product is negative.",
@@ -155,7 +155,7 @@ export const tellegenTheoremLab = benchLab({
     },
     {
       label: "Finish the second set of voltages.",
-      body: "Move the voltmeters back to R1 and R2: V1′ = 4.88 V and V2′ = 5.12 V. Now multiply these new voltages by the OLD currents of step 3: $-10(4.34) + 4.88(4.34) + 5.12(2.57) + 2.56(1.77) + 2.56(1.77) = 0$ within rounding.",
+      body: "Move the voltmeters back to R1 and R2: V1′ = 4.88 V and V2′ = 5.12 V. Now multiply these **new** voltages by the **old** currents of step 3. The source comes first, and its product is negative:\n$$-10 \\times 4.34 = -43.4$$\n$$4.88 \\times 4.34 = 21.2$$\n$$5.12 \\times 2.57 = 13.2$$\n$$2 \\times (2.56 \\times 1.77) = 9.1$$\nThe sum is $-43.4 + 21.2 + 13.2 + 9.1 \\approx 0$, within rounding, although the voltages and the currents come from two different circuits.",
       drop: ["vm3", "vm4"],
       add: [
         voltmeter("vm1", "V1", "d6", "d9"),

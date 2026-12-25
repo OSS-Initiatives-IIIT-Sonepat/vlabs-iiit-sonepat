@@ -3,7 +3,7 @@ import { step09 as schematic } from "@/labs/schematics/semester-01/03-FEE/kirchh
 
 export const step: SceneProcedureStep = {
   label: "Measure I3 and check KCL.",
-  body: "Put the I3 ammeter between node A and R3. It reads 2.02 mA, out of the node to ground. KCL: 2.33 + (−0.31) − 2.02 = 0.",
+  body: "Put the I3 ammeter between node A and R3. It reads 2.02 mA, out of the node to ground. Now add up the node, with currents that flow in counted as positive:\n$$2.33 + (-0.31) - 2.02 = 0$$\nThe current law holds.",
   show: [
     "bb",
     "psu1",

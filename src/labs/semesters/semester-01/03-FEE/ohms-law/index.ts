@@ -23,7 +23,7 @@ export const ohmsLawLab = benchLab({
   ],
   aim: "To verify Ohm's law by measuring the current through a resistor at several voltages, and to find its resistance from the slope of the V-I graph.",
   theory: [
-    "Ohm's law says that the current through a conductor is proportional to the voltage across it, as long as its temperature does not change: $$V = IR$$ The constant R is the resistance, in ohms.",
+    "Ohm's law says that the current through a conductor is proportional to the voltage across it, as long as its temperature does not change: $$\\boxed{V = IR}$$ The constant R is the resistance, in ohms.",
     "The graph of V against I is a straight line through the origin, and its slope is $R = \\Delta V/\\Delta I$. A conductor with such a graph is called ohmic. Diodes, transistors and hot lamps are not ohmic.",
     "The ammeter is connected in series, so that the whole current flows through it; its own resistance is very small. The voltmeter is connected in parallel; its resistance (10 MΩ here) is so large that it takes almost no current.",
     "A resistor turns the power $P = VI = V^2/R$ into heat. For a 1 kΩ, 1/4 W resistor the voltage must stay below $\\sqrt{0.25 \\times 1000} = 15.8$ V.",

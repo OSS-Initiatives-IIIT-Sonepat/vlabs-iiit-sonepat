@@ -3,7 +3,7 @@ import { step12 as schematic } from "@/labs/schematics/semester-01/03-FEE/kirchh
 
 export const step: SceneProcedureStep = {
   label: "Raise V1 to 12 V.",
-  body: "Leave V2 at 6.00 V and turn V1 up to 12.00 V. The meters move to I1 = 3.62 mA, I2 = −1.08 mA, I3 = 2.54 mA, and VR1 = 3.62 V, VR2 = −2.38 V, VR3 = 8.38 V. Both sums are still zero.",
+  body: "Leave V2 at 6.00 V and turn V1 up to 12.00 V. All meters change:\nI1 = 3.62 mA, I2 = −1.08 mA, I3 = 2.54 mA.\nVR1 = 3.62 V, VR2 = −2.38 V, VR3 = 8.38 V.\nCheck the node and both loops again:\n$$3.62 - 1.08 - 2.54 = 0$$\n$$12.00 - 3.62 - 8.38 = 0$$\n$$6.00 + 2.38 - 8.38 = 0$$",
   show: [
     "bb",
     "psu1",

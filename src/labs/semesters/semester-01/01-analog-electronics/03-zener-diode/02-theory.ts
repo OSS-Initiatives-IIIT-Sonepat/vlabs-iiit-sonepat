@@ -249,21 +249,18 @@ export const theory: TheorySection = {
   schematic: THEORY_SCHEMATIC,
   circuitDiagram,
   paragraphs: [
-    "A Zener diode is a heavily-doped PN junction designed to conduct reliably in **reverse breakdown**. " +
-      "Two mechanisms cause breakdown: *Zener breakdown* (quantum tunnelling, $V_Z < 5\\,\\text{V}$) and " +
-      "*avalanche breakdown* (impact ionisation, $V_Z > 7\\,\\text{V}$). " +
-      "The 1N4733A uses both mechanisms at $V_Z = 5.1\\,\\text{V}$.",
-
-    "In **forward bias** it behaves like a normal silicon diode — current rises exponentially above $V_f \\approx 0.65\\,\\text{V}$:" +
-      "$$I_Z = I_s\\left(e^{qV/nkT} - 1\\right)$$" +
-      "In **reverse pre-breakdown** only leakage $I_s < 1\\,\\mu\\text{A}$ flows. " +
-      "At $V = -V_Z$, a sharp breakdown knee occurs and current increases steeply while voltage stays nearly constant.",
-
-    "The **Zener impedance** characterises knee sharpness:" +
-      "$$Z_Z = \\frac{\\Delta V_Z}{\\Delta I_Z}$$" +
-      "An ideal Zener has $Z_Z = 0$. For the 1N4733A at $I_Z = 20\\,\\text{mA}$, $Z_Z \\approx 7\\,\\Omega$.",
-
-    "The series resistor limits current. At any supply voltage $V_s$:" +
-      "$$I_Z = \\frac{V_s - V_Z}{R_S} = \\frac{9 - 5.1}{470} \\approx 8.3\\,\\text{mA}$$",
+    "A Zener diode is a PN junction with heavy doping, made to work in **reverse breakdown**, where an ordinary diode would be destroyed. In breakdown its voltage hardly changes, and this makes it a simple voltage reference.",
+    "**Two kinds of breakdown.** Below about 5 V, electrons tunnel straight through the very thin junction (*Zener breakdown*). Above about 7 V, fast electrons knock others loose, and the number grows like an avalanche (*avalanche breakdown*). In the 1N4733A with its 5.1 V, both happen at once.",
+    "**Forward bias.** It behaves like any silicon diode. The current rises exponentially above about 0.65 V:",
+    "$$I = I_s\\left(e^{V/(nV_T)} - 1\\right)$$",
+    "**Reverse bias.** Up to the knee only a leakage current below 1 µA flows. At $-V_Z$ the curve drops almost vertically: the current rises steeply while the voltage stays nearly constant.",
+    "**How steep is it?** The slope is called the Zener impedance. An ideal diode would have zero; the 1N4733A has about 7 Ω at 49 mA:",
+    "$$\\boxed{Z_Z = \\frac{\\Delta V_Z}{\\Delta I_Z}}$$",
+    "**The series resistor.** Nothing in the diode limits the current, so $R_S$ must do it. It takes whatever voltage the diode leaves over:",
+    "$$\\boxed{I_Z = \\frac{V_s - V_Z}{R_S}}$$",
+    "For $V_s = 9$ V and $R_S = 470\\ \\Omega$:",
+    "$$I_Z = \\frac{9 - 5.1}{470} = 8.3\\text{ mA}$$",
+    "$$P_Z = 5.1 \\times 8.3 = 42\\text{ mW}$$",
+    "The diode can stand 1 W, so it stays cool.",
   ],
 };

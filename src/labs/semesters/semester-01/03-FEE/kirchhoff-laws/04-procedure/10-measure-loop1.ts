@@ -3,7 +3,7 @@ import { step10 as schematic } from "@/labs/schematics/semester-01/03-FEE/kirchh
 
 export const step: SceneProcedureStep = {
   label: "Check KVL around loop 1.",
-  body: "Loop 1 is V1, R1 and R3. The voltmeter across R1 reads 2.33 V. The voltmeter from node A to ground reads 6.67 V. KVL: 9.00 − 2.33 − 6.67 = 0.",
+  body: "Loop 1 is V1, R1 and R3. The voltmeter across R1 reads 2.33 V. The voltmeter from node A to ground reads 6.67 V. Go around the loop:\n$$9.00 - 2.33 - 6.67 = 0$$",
   show: [
     "bb",
     "psu1",

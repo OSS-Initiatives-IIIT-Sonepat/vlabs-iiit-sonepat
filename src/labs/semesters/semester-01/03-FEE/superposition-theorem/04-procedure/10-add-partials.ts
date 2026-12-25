@@ -3,7 +3,7 @@ import { step10 as schematic } from "@/labs/schematics/semester-01/03-FEE/superp
 
 export const step: SceneProcedureStep = {
   label: "Add the two partial results.",
-  body: "Remove both shorts and turn both supplies back on. The partial currents add: 1.55 + 0.47 = 2.02 mA. The voltages add: 5.12 + 1.55 = 6.67 V. The meters are back on those two-source readings.",
+  body: "Remove both shorts and turn both supplies back on. Add the two partial results:\n$$I = 1.55 + 0.47 = 2.02\\text{ mA}$$\n$$V = 5.12 + 1.55 = 6.67\\text{ V}$$\nThese are the readings that the meters show again now.",
   show: [
     "bb",
     "psu1",
