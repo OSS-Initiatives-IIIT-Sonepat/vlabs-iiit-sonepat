@@ -78,11 +78,7 @@ export const sevenSegmentDisplayLab = benchLab({
       ...SEGMENTS.flatMap((s, i) => {
         const y = 100 + 20 * i;
         const resistorAt = sym("resistor", `r_${s}`, 345, y, 0, "");
-        return [
-          line(295, y, 315, y),
-          resistorAt,
-          line(375, y, 425, y),
-        ];
+        return [line(295, y, 315, y), resistorAt, line(375, y, 425, y)];
       }),
       box(
         "ssd",

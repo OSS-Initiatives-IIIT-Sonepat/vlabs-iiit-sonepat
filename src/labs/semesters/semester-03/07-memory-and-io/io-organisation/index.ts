@@ -1,13 +1,6 @@
 import { benchLab } from "@/labs/experiments/bench-lab";
 import { chip, inputTo, lampOn, wire } from "@/labs/experiments/bench-parts";
-import {
-  box,
-  flag,
-  input,
-  lampAt,
-  line,
-  link,
-} from "@/labs/schematics/draw";
+import { box, flag, input, lampAt, line, link } from "@/labs/schematics/draw";
 import { ioOrganisationFigures as fig } from "@/labs/schematics/semester-03/07-memory-and-io/io-organisation";
 
 const BITS = [3, 2, 1, 0];

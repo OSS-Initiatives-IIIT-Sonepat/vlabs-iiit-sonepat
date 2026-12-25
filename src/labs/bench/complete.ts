@@ -15,7 +15,9 @@ import { type BenchParams } from "./types";
 
 /** `s0` → S0, `clk` → CLK, `and` → AND, `cout` → Cout. */
 export const signalName = (id: string) =>
-  /^([a-z]{1,2}\d*|clk|clr|stb|ack|load|new|and|not|xor|nand|nor|xnor)$/.test(id)
+  /^([a-z]{1,2}\d*|clk|clr|stb|ack|load|new|and|not|xor|nand|nor|xnor)$/.test(
+    id,
+  )
     ? id.toUpperCase()
     : id.charAt(0).toUpperCase() + id.slice(1);
 
@@ -190,8 +192,7 @@ export function completeBench(lab: Circuit): Circuit {
   const { bench } = lab;
   const board = lab.components.find((c) => c.type.endsWith("breadboard"));
   const digital =
-    lab.components.some((c) => c.type in CHIPS) ||
-    inputWires(lab).size > 0;
+    lab.components.some((c) => c.type in CHIPS) || inputWires(lab).size > 0;
   if (!bench || !board || !digital) return lab;
   const circuit = { ...lab, components: turnChips(lab.components) };
 
