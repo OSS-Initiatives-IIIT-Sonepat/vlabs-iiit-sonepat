@@ -340,6 +340,11 @@ class ZenerDevice extends DiodeDevice {
   }
 }
 
+/** time constant of the eye watching an LED (s) */
+const LED_EYE_TIME = 8e-3
+/** longer than the pauses of 490 Hz PWM (s) */
+const LED_STEADY_TIME = 2.2e-3
+
 export class LedDevice extends DiodeDevice {
   burned = false
   /** current (mA) captured at the moment of burnout, for the issue message */
@@ -347,6 +352,8 @@ export class LedDevice extends DiodeDevice {
   brightness = 0
   private overTime = 0
   private dtLast = 0
+  private light = 0
+  private steady = 0
 
   constructor(comp: ComponentInstance, entry: CatalogEntry, nodes: number[]) {
     super(comp, entry, nodes)
@@ -376,7 +383,13 @@ export class LedDevice extends DiodeDevice {
       }
     }
     // burned LEDs keep conducting but stop emitting light
-    this.brightness = this.burned ? 0 : Math.min(Math.max(this.i / LED_FULL_CURRENT, 0), 1)
+    const light = this.burned ? 0 : Math.min(Math.max(this.i / LED_FULL_CURRENT, 0), 1)
+    // the eye blurs fast switching, so PWM shows as a dimmer LED, not a flicker;
+    // light that has held still is simply what it is
+    this.steady = Math.abs(light - this.light) < 0.02 ? this.steady + this.dtLast : 0
+    this.light = light
+    if (this.burned || this.steady > LED_STEADY_TIME) this.brightness = light
+    else this.brightness += (light - this.brightness) * Math.min(1, this.dtLast / LED_EYE_TIME)
   }
 
   issue(): DeviceIssue | null {
@@ -1110,9 +1123,12 @@ class DcMotorDevice extends BaseDevice {
 
 /**
  * Hobby servo (SG90-style). Pins: [vcc, gnd, sig].
- * Decodes a 50 Hz pulse: 1.0 ms → 0°, 1.5 ms → 90°, 2.0 ms → 180°.
+ * Decodes a 50 Hz pulse: 0.544 ms → 0°, 1.472 ms → 90°, 2.4 ms → 180°.
  * Signal pin is a high-Z input. Draws ~8 mA from VCC while powered.
  */
+/** Pulse lengths of 0° and 180° (µs): what an SG90 follows and the Arduino Servo library sends. */
+const SERVO_US = [544, 2400]
+
 class ServoDevice extends BaseDevice {
   private angle = 90
   private highUs = 0
@@ -1126,7 +1142,7 @@ class ServoDevice extends BaseDevice {
     if (this.sigHigh) this.highUs += dus
     const gap = this.frameUs - this.highUs
     if (!this.sigHigh && this.highUs > 400 && gap > 3000) {
-      const t = (this.highUs - 1000) / 1000
+      const t = (this.highUs - SERVO_US[0]) / (SERVO_US[1] - SERVO_US[0])
       this.angle = Math.min(180, Math.max(0, t * 180))
       this.highUs = 0
       this.frameUs = 0

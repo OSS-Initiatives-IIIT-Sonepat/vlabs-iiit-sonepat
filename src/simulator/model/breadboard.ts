@@ -601,8 +601,11 @@ export function offboardTerminalPosition(
   slot: number,
   pinIndex: number,
   pos?: { x: number; z: number },
+  shape?: OffboardShape,
 ): { x: number; z: number } {
-  const a = offboardBodyPosition(slot, pos)
+  const a = offboardBodyPosition(slot, pos, shape)
+  const t = shape?.terminals[pinIndex]
+  if (t) return { x: a.x + t.x, z: a.z + t.z }
   return { x: a.x + 2 + pinIndex * 2.5, z: a.z + 2 }
 }
 
@@ -613,8 +616,26 @@ export function offboardTerminalPosition(
 export function offboardBodyPosition(
   slot: number,
   pos?: { x: number; z: number },
+  shape?: OffboardShape,
 ): { x: number; z: number } {
+  // a unit with its own shape stands left of the shelf, clear of the next one
+  if (shape) return pos ?? { x: -12 - shape.w, z: slot * (shape.d + 3) }
   return pos ?? { x: -10, z: 0 + slot * 7 }
+}
+
+/**
+ * An off-board unit that is not a standard bench box: its anchor is the back
+ * left corner, and every terminal has its own place (plan units).
+ */
+export interface OffboardShape {
+  w: number
+  d: number
+  /** height wires have to clear */
+  h: number
+  /** height at which a wire plugs in */
+  y: number
+  /** `exit`: which way (z) a wire leaves the unit */
+  terminals: { x: number; z: number; exit: 1 | -1 }[]
 }
 
 /** Default obstacle-box height of an off-board instrument unit (plan units). */
@@ -632,7 +653,9 @@ export function offboardBodyRect(
   slot: number,
   pos?: { x: number; z: number },
   terminals = 2,
+  shape?: OffboardShape,
 ): { minX: number; maxX: number; minZ: number; maxZ: number } {
-  const a = offboardBodyPosition(slot, pos)
+  const a = offboardBodyPosition(slot, pos, shape)
+  if (shape) return { minX: a.x, maxX: a.x + shape.w, minZ: a.z, maxZ: a.z + shape.d }
   return { minX: a.x, maxX: a.x + Math.max(6.5, 1.5 + 2.5 * terminals), minZ: a.z - 2, maxZ: a.z + 2.5 }
 }

@@ -286,6 +286,17 @@ export type SchematicElement = (
       right: (ChipPin | null)[];
       highlight?: boolean;
     }
+  /** Potentiometer: ends at -30 and +30, wiper above the middle at -30. */
+  | {
+      type: "knob";
+      id: string;
+      x: number;
+      y: number;
+      rotation?: number;
+      label?: string;
+      value?: string;
+      highlight?: boolean;
+    }
   /** Normally-open push-button, pins at -30 and +30. */
   | {
       type: "pushbutton";
@@ -2215,6 +2226,60 @@ function Chip({
   );
 }
 
+/* ── Potentiometer ─────────────────────────────────────────────── */
+function KnobSymbol({
+  x,
+  y,
+  rotation = 0,
+  label,
+  value,
+  highlight,
+}: {
+  x: number;
+  y: number;
+  rotation?: number;
+  label?: string;
+  value?: string;
+  highlight?: boolean;
+}) {
+  const text = {
+    textAnchor: "middle",
+    fontSize: 10,
+    fill: PIN_COLOR,
+  } as const;
+  return (
+    <g transform={`translate(${x},${y}) rotate(${rotation})`}>
+      {highlight && <SelectionRect hw={30} hh={12} />}
+      <line x1={-30} y1={0} x2={-20} y2={0} {...sp} />
+      <line x1={20} y1={0} x2={30} y2={0} {...sp} />
+      <rect
+        x={-20}
+        y={-7}
+        width={40}
+        height={14}
+        fill={SYMBOL_BODY}
+        stroke={SYMBOL_STROKE}
+        strokeWidth={SW}
+      />
+      <line x1={0} y1={-30} x2={0} y2={-14} {...sp} />
+      <path d="M-4.5 -16 L4.5 -16 L0 -7.5 Z" fill={SYMBOL_STROKE} />
+      <Pin x={-30} y={0} />
+      <Pin x={0} y={-30} />
+      <Pin x={30} y={0} />
+      {label && (
+        <SymText rotation={rotation} x={0} y={24} {...text}>
+          {label}
+        </SymText>
+      )}
+      {value && (
+        <SymText rotation={rotation} x={0} y={36} {...text}>
+          {value}
+        </SymText>
+      )}
+    </g>
+  );
+}
+
 /* ── Normally-open push-button ─────────────────────────────────── */
 function PushButton({
   x,
@@ -3789,6 +3854,7 @@ const SYMBOL_BOUNDS: Partial<
   "xor-gate": [32, 19],
   "xnor-gate": [36, 19, 4],
   pushbutton: [32, 18],
+  knob: [32, 36],
   crystal: [26, 14],
 };
 
@@ -4016,6 +4082,17 @@ function renderSymbol(el: SchematicElement): React.ReactNode {
           label={el.label}
           left={el.left}
           right={el.right}
+          highlight={el.highlight}
+        />
+      );
+    case "knob":
+      return (
+        <KnobSymbol
+          x={el.x}
+          y={el.y}
+          rotation={el.rotation}
+          label={el.label}
+          value={el.value}
           highlight={el.highlight}
         />
       );

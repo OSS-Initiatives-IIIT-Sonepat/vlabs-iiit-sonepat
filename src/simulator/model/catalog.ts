@@ -6,8 +6,10 @@
  */
 
 import type { ComponentInstance, StripRow } from './types'
+import { BLINK_SKETCH, UNO_PINS, UNO_SHAPE } from './arduino-uno'
 import { BJT_MODELS, DIODE_MODELS } from './device-models'
 import { LOGIC_PARTS } from './parts-logic'
+import type { OffboardShape } from './breadboard'
 
 export type PlacementKind =
   | 'leads' // free 2/3-lead part: instance lists one HoleRef per pin in `holes`
@@ -56,6 +58,8 @@ export interface ParamDef {
   step?: number
   unit?: string
   options?: string[]
+  /** text of many lines (a program), edited as a whole and then applied */
+  multiline?: boolean
   /** runtime params are adjustable while the simulation runs (knobs, switches) */
   runtime?: boolean
 }
@@ -69,6 +73,8 @@ export interface CatalogEntry {
   pins: string[]
   /** for placement 'footprint': hole offsets per pin, relative to the pin-1 anchor */
   footprintOffsets?: { dCol: number; row: StripRow }[]
+  /** for placement 'offboard': size and terminals of a unit that is not a standard bench box */
+  offboard?: OffboardShape
   /** pin-name pairs permanently connected inside the part (merged in the netlist) */
   internalBridges?: [string, string][]
   /**
@@ -833,7 +839,7 @@ export const CATALOG: Record<string, CatalogEntry> = {
     pins: ['vcc', 'gnd', 'sig'],
     sim: { kind: 'device', model: 'servo' },
     visual: { shape: 'servo' },
-    doc: 'Hobby servo. Power vcc/gnd (needs about 5 V). sig is a high-Z input: a 50 Hz pulse of 1.0 ms, 1.5 ms, 2.0 ms sets the horn to 0°, 90°, 180°. The Arduino "servo" sketch emits a 1.5 ms pulse on D9.',
+    doc: 'Hobby servo. Power vcc/gnd (needs about 5 V). sig is a high-Z input: a 50 Hz pulse of 0.544 ms, 1.472 ms, 2.4 ms sets the horn to 0°, 90°, 180°, as Servo.write() of the Arduino library does. The Arduino Nano "servo" sketch emits the 90° pulse on D9.',
   }),
   arduino_nano: E({
     type: 'arduino_nano',
@@ -851,7 +857,25 @@ export const CATALOG: Record<string, CatalogEntry> = {
     sim: { kind: 'chip', model: 'arduino_nano' },
     visual: { shape: 'nano' },
     bodyFootprint: { dCols: [0, 14], rows: ['e', 'f'] },
-    doc: 'Arduino Nano across the channel (`at` = D2, row f, 15 columns). Wire 5V and GND to the supply; 3V3 is a 3.3 V regulator output. Sketches drive real GPIO: blink/fade toggle D13 (onboard LED), button reads D2 with a pull-up, traffic is D11–D13, chase walks D2–D9, meter PWMs D9 from A0, servo emits 1.5 ms pulses on D9. Outputs are 50 Ω push-pull; PWM is 490 Hz.',
+    doc: 'Arduino Nano across the channel (`at` = D2, row f, 15 columns). Wire 5V and GND to the supply; 3V3 is a 3.3 V regulator output. Sketches drive real GPIO: blink/fade toggle D13 (onboard LED), button reads D2 with a pull-up, traffic is D11–D13, chase walks D2–D9, meter PWMs D9 from A0, servo holds 90° with pulses on D9. Outputs are 50 Ω push-pull; PWM is 490 Hz.',
+  }),
+  arduino_uno: E({
+    type: 'arduino_uno',
+    label: 'Arduino Uno',
+    category: 'ic',
+    placement: 'offboard',
+    pins: [...UNO_PINS],
+    offboard: UNO_SHAPE,
+    internalBridges: [['GND', 'GND2'], ['GND', 'GND3'], ['5V', 'IOREF'], ['A4', 'SDA'], ['A5', 'SCL']],
+    idPrefix: 'UNO',
+    params: [
+      { key: 'sketch', label: 'Sketch', kind: 'text', default: BLINK_SKETCH, multiline: true },
+      { key: 'usb', label: 'USB cable plugged in', kind: 'boolean', default: true, runtime: true },
+    ],
+    source: { hot: '5V', ref: 'GND', rank: 1, dc: true },
+    sim: { kind: 'chip', model: 'arduino_uno' },
+    visual: { shape: 'uno' },
+    doc: 'Arduino Uno R3, off-board, running its "sketch" param: real Arduino C++ with setup() and loop(). Wire its headers by name, e.g. {"from":"UNO1:D13","to":"a5"} and "UNO1:GND" to the ground rail; in the sketch pin D13 is just 13. USB powers it, so 5V and 3V3 can feed the circuit; with "usb": false give VIN 7-12 V. Outputs are 5 V behind 25Ω and must stay below 40 mA: always put a resistor in series with an LED. PWM pins: 3, 5, 6, 9, 10, 11. analogRead gives 0-1023 for 0-5 V. Serial.print shows on its Serial Monitor. Libraries: Servo only.',
   }),
   esp32: E({
     type: 'esp32',

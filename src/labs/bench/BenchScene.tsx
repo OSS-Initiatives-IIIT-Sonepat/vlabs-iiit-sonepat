@@ -15,6 +15,7 @@ import {
 import { NavPill, PILL_SURFACE_CLASS } from "@/labs/NavPill";
 import { type Circuit } from "@/labs/types";
 import { encodeLayout, SHARE_KEY } from "@/simulator/bridge/share";
+import { unoPartTop } from "@/simulator/model/arduino-uno";
 import { getEntry, type ParamDef } from "@/simulator/model/catalog";
 import {
   type ComponentInstance as BenchPart,
@@ -32,8 +33,15 @@ import {
   travelOf,
 } from "./inspect";
 import { INPUTS, inputHistory, signalName } from "./complete";
-import { BenchRun, isLogic } from "./solve";
-import { ownerOf, stepLayout, wholeBench } from "./to-layout";
+import { ArduinoCard, HoldButton } from "./ArduinoCard";
+import { BenchRun, hasSketch, isLogic } from "./solve";
+import {
+  EMPTY_SKETCH,
+  ownerOf,
+  stepLayout,
+  UNO_AT,
+  wholeBench,
+} from "./to-layout";
 import { type BenchParams } from "./types";
 
 const SIMULATOR_URL =
@@ -48,8 +56,13 @@ const LIVE_BUDGET = 2.5;
 const REFRESH = 200;
 /** The same while the readings are still climbing to their value. */
 const REFRESH_SETTLING = 60;
+/** A sketch blinks and prints: it is followed closely, with more solver time. */
+const REFRESH_SKETCH = 50;
+const SKETCH_BUDGET = 6;
 /** Space the lab page's own cards take from the picture (px). */
 const INSETS = { left: 300, right: 0, top: 72, bottom: 110 };
+/** The sketch card is wider and stays open; the Uno stands beside it. */
+const SKETCH_INSET = { of: 0.36, max: 520 };
 const NO_INSETS = { left: 0, right: 0, top: 0, bottom: 0 };
 
 const CARD_CLASS =
@@ -58,6 +71,32 @@ const CARD_CLASS =
 type Knobs = Record<string, BenchParams>;
 
 type Layout = ReturnType<typeof stepLayout>;
+/** Settings of a running circuit that change without starting it again. */
+function splitKnobs(layout: Layout, knobs: Knobs): [fixed: Knobs, live: Knobs] {
+  if (!hasSketch(layout)) return [knobs, {}];
+  const pick = (runtime: boolean) =>
+    Object.fromEntries(
+      Object.entries(knobs).flatMap(([id, params]) => {
+        const type = layout.components.find((c) => c.id === id)?.type;
+        const defs = (type && getEntry(type)?.params) || [];
+        const own = Object.entries(params).filter(
+          ([key]) => !!defs.find((d) => d.key === key)?.runtime === runtime,
+        );
+        return own.length ? [[id, Object.fromEntries(own)]] : [];
+      }),
+    );
+  return [pick(false), pick(true)];
+}
+
+function withKnobs(layout: Layout, knobs: Knobs): Layout {
+  return {
+    ...layout,
+    components: layout.components.map((c) =>
+      knobs[c.id] ? { ...c, params: { ...c.params, ...knobs[c.id] } } : c,
+    ),
+  };
+}
+
 type Live = { layout: Layout; telemetry: SimTelemetry; time: number };
 
 /**
@@ -71,7 +110,9 @@ function useEngine(
   once: boolean,
   history: readonly string[],
   inputs: string,
-): Live | null {
+  /** JSON of the settings that change while it runs. */
+  liveKnobs: string,
+): { live: Live | null; send: OnTurn } {
   const [state, setState] = useState<Live | null>(null);
   const engine = useRef<{ layout: Layout; run: BenchRun } | null>(null);
   useEffect(() => {
@@ -79,6 +120,7 @@ function useEngine(
     if (engine.current?.layout !== layout)
       engine.current = { layout, run: new BenchRun(layout, history) };
     const { run } = engine.current;
+    const sketch = hasSketch(layout);
     let frame = 0;
     let last = performance.now();
     let shown = 0;
@@ -86,10 +128,19 @@ function useEngine(
       const settling = !run.done;
       if (settling) run.work(FRAME_BUDGET);
       // after a hidden tab the clock has jumped: do not chase it
-      else run.live(Math.min(Math.max(now - last, 0), 100) / 1000, LIVE_BUDGET);
+      else
+        run.live(
+          Math.min(Math.max(now - last, 0), 100) / 1000,
+          sketch ? SKETCH_BUDGET : LIVE_BUDGET,
+        );
       last = now;
       const settled = settling && run.done;
-      if (settled || now - shown >= (settling ? REFRESH_SETTLING : REFRESH)) {
+      const wait = settling
+        ? REFRESH_SETTLING
+        : sketch
+          ? REFRESH_SKETCH
+          : REFRESH;
+      if (settled || now - shown >= wait) {
         shown = now;
         setState({ layout, telemetry: run.telemetry(), time: run.time });
       }
@@ -104,9 +155,21 @@ function useEngine(
     if (playing && now?.layout === layout && now.run.done)
       now.run.setInputs(inputs);
   }, [layout, playing, inputs]);
+  const send = useCallback<OnTurn>(
+    (id, key, value) => engine.current?.run.set(id, key, value),
+    [],
+  );
+  useEffect(() => {
+    if (!playing || engine.current?.layout !== layout) return;
+    for (const [id, params] of Object.entries(JSON.parse(liveKnobs) as Knobs))
+      for (const [key, value] of Object.entries(params)) send(id, key, value);
+  }, [layout, playing, liveKnobs, send]);
   // While running, the old readings stay up until the new circuit has its
   // first ones; a circuit that was never started has none.
-  return playing || state?.layout === layout ? state : null;
+  return {
+    live: playing || state?.layout === layout ? state : null,
+    send,
+  };
 }
 
 /** Link that opens this exact circuit on the simulator site. */
@@ -150,9 +213,17 @@ export function BenchScene({
   const knobs = turned.step === stepKey ? turned.knobs : undefined;
   const { [INPUTS]: switched, ...others } = knobs ?? {};
   const turnedKnobs = JSON.stringify(others);
-  const layout = useMemo(
-    () => stepLayout(circuit, activeStepIndex, JSON.parse(turnedKnobs)),
+  const [fixedKnobs, liveKnobs] = useMemo(
+    () =>
+      splitKnobs(
+        stepLayout(circuit, activeStepIndex),
+        JSON.parse(turnedKnobs),
+      ).map((k) => JSON.stringify(k)),
     [circuit, activeStepIndex, turnedKnobs],
+  );
+  const layout = useMemo(
+    () => stepLayout(circuit, activeStepIndex, JSON.parse(fixedKnobs)),
+    [circuit, activeStepIndex, fixedKnobs],
   );
   const history = useMemo(
     () => inputHistory(circuit, activeStepIndex),
@@ -162,13 +233,12 @@ export function BenchScene({
   const inputs = String(switched?.on ?? panel?.params?.on ?? "");
   /** The circuit with the switches as they stand now, for the picture and the link. */
   const shownLayout = useMemo(
-    () => ({
-      ...layout,
-      components: layout.components.map((c) =>
-        c.id === INPUTS ? { ...c, params: { ...c.params, on: inputs } } : c,
-      ),
-    }),
-    [layout, inputs],
+    () =>
+      withKnobs(layout, {
+        ...(JSON.parse(liveKnobs) as Knobs),
+        [INPUTS]: { on: inputs },
+      }),
+    [layout, inputs, liveKnobs],
   );
   const turn = useCallback(
     (id: string, key: string, value: ParamValue) =>
@@ -186,7 +256,14 @@ export function BenchScene({
   const [startedStep, setStartedStep] = useState<string | null>(null);
   if (startedStep && startedStep !== stepKey) setStartedStep(null);
   const playing = startedStep === stepKey;
-  const live = useEngine(layout, preview || playing, preview, history, inputs);
+  const { live, send } = useEngine(
+    layout,
+    preview || playing,
+    preview,
+    history,
+    inputs,
+    liveKnobs,
+  );
   const telemetry = live?.telemetry ?? null;
   const href = useSimulatorLink(shownLayout);
 
@@ -229,10 +306,17 @@ export function BenchScene({
     });
   }, [circuit, hover, unhover, setSelectedId, preview]);
 
-  useEffect(
-    () => sceneRef.current?.setHomeLayout(wholeBench(circuit)),
-    [circuit, preview],
-  );
+  useEffect(() => {
+    const bench = wholeBench(circuit);
+    const scene = sceneRef.current;
+    if (!preview && hasSketch(bench)) {
+      const { of, max } = SKETCH_INSET;
+      const width = hostRef.current?.clientWidth ?? 0;
+      const left = Math.max(INSETS.left, Math.min(max, width * of));
+      scene?.setInsets({ ...INSETS, left });
+    }
+    scene?.setHomeLayout(bench);
+  }, [circuit, preview]);
   useEffect(
     () => sceneRef.current?.setLayout(shownLayout),
     [shownLayout, preview],
@@ -240,6 +324,17 @@ export function BenchScene({
   useEffect(
     () => sceneRef.current?.setTelemetry(telemetry),
     [telemetry, preview],
+  );
+  const { point: pointed, run: watched } =
+    circuit.bench?.steps[activeStepIndex] ?? {};
+  // a step that only shows a part of the board keeps the view free
+  const showSketch = !pointed || watched !== undefined;
+  useEffect(
+    () =>
+      sceneRef.current?.setPointers(
+        (pointed ?? []).map((part) => unoPartTop(part, UNO_AT)),
+      ),
+    [pointed, preview],
   );
   useEffect(
     () => sceneRef.current?.setHighlight(hovered?.id ?? null),
@@ -278,6 +373,7 @@ export function BenchScene({
     const onKey = (e: KeyboardEvent) => {
       if (
         e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement ||
         e.target instanceof HTMLSelectElement
       )
         return;
@@ -318,6 +414,12 @@ export function BenchScene({
       def.kind === "number" && keys.includes(def.key) ? [{ part, def }] : [],
     );
   });
+  const uno = parts.find((p) => p.type === "arduino_uno");
+  const stepSketch = stepLayout(circuit, activeStepIndex).components.find(
+    (p) => p.id === uno?.id,
+  )?.params?.sketch;
+  const unoLive = uno && telemetry?.components[uno.id];
+  const buttons = parts.filter((p) => p.type === "pushbutton");
   // a logic circuit answers with its lamps
   const lamps = parts.some((p) => isLogic(p.type))
     ? parts.filter((p) => p.type === "led")
@@ -326,7 +428,8 @@ export function BenchScene({
     ...new Set(
       (telemetry?.issues ?? [])
         .filter((i) => i.level === "error")
-        .map((i) => i.message),
+        // the board needs no name of its own; a sketch error is its own title
+        .map((i) => i.message.replace(/^uno: (.)/, (_, c) => c.toUpperCase())),
     ),
   ];
 
@@ -348,6 +451,7 @@ export function BenchScene({
                 <PartValues
                   part={selectedPart}
                   telemetry={telemetry}
+                  wires={layout.wires}
                   ac={ac}
                   used={Object.keys(stepSettings[selectedPart.id] ?? {})}
                   onTurn={turn}
@@ -367,6 +471,48 @@ export function BenchScene({
                   def={def}
                   title={nameOf(part.id)}
                   onTurn={turn}
+                />
+              ))}
+            </div>
+          )}
+
+          {uno &&
+            showSketch &&
+            uno.params?.sketch !== EMPTY_SKETCH &&
+            (!selected || selected.id === uno.id) && (
+              <div
+                className={`pointer-events-auto w-[min(400px,calc(100vw-2rem))] p-3.5 ${CARD_CLASS}`}
+              >
+                <ArduinoCard
+                  key={stepKey}
+                  sketch={String(uno.params?.sketch)}
+                  original={String(stepSketch)}
+                  running={playing}
+                  output={unoLive?.serial ?? ""}
+                  line={unoLive?.sketchLine}
+                  onUpload={(sketch) => {
+                    turn(uno.id, "sketch", sketch);
+                    setStartedStep(stepKey);
+                  }}
+                  onSend={(text) => send(uno.id, "serialIn", text)}
+                  onReset={() => {
+                    send(uno.id, "reset", true);
+                    send(uno.id, "reset", false);
+                  }}
+                />
+              </div>
+            )}
+
+          {!selected && playing && buttons.length > 0 && (
+            <div className="pointer-events-auto flex gap-2">
+              {buttons.map((p, i) => (
+                <HoldButton
+                  key={p.id}
+                  label={
+                    buttons.length > 1 ? `button ${i + 1}` : "the push-button"
+                  }
+                  pressed={p.params?.pressed === true}
+                  onPress={(pressed) => turn(p.id, "pressed", pressed)}
                 />
               ))}
             </div>
@@ -563,19 +709,21 @@ type OnTurn = (id: string, key: string, value: ParamValue) => void;
 function PartValues({
   part,
   telemetry,
+  wires,
   ac,
   used,
   onTurn,
 }: {
   part: BenchPart;
   telemetry: SimTelemetry | null;
+  wires: Layout["wires"];
   ac: boolean;
   used: string[];
   onTurn: OnTurn;
 }) {
   const readings = [
     ...ratingsOf(part),
-    ...readingsOf(part, telemetry?.components[part.id], ac),
+    ...readingsOf(part, telemetry?.components[part.id], ac, wires),
   ];
   const knobs = knobsOf(part, used);
   return (
@@ -613,7 +761,12 @@ const PREFIXES: [number, string][] = [
   [1e-6, "µ"],
 ];
 
-function formatSetting(value: number, unit = ""): string {
+/** How far a knob is turned has no unit; it is read as a share. */
+const unitOf = (def: ParamDef) =>
+  def.key === "position" ? "%" : (def.unit ?? "");
+
+function formatSetting(value: number, unit: string): string {
+  if (unit === "%") return `${Math.round(value * 100)} %`;
   if (value === 0) return `0 ${unit}`;
   const [scale, prefix] =
     PREFIXES.find(([s]) => Math.abs(value) >= s * 0.9999) ??
@@ -676,7 +829,7 @@ function NumberKnob({
   const [size, setSize] = useState(Math.min(1, steps.length - 1));
   const press = (by: -1 | 1) =>
     onTurn(part.id, def.key, nudge(travel, n, by, size));
-  const step = formatSetting(steps[size], def.unit);
+  const step = formatSetting(steps[size], unitOf(def));
   const round =
     "flex h-7 w-7 shrink-0 cursor-pointer appearance-none items-center justify-center rounded-full border border-[var(--color-black-10)] bg-white text-[16px] leading-none text-[var(--ink)] transition-colors hover:bg-[var(--color-black-10)] disabled:cursor-default disabled:opacity-35";
   return (
@@ -684,7 +837,7 @@ function NumberKnob({
       <div className="flex items-baseline justify-between gap-3">
         {label}
         <span className="shrink-0 font-mono text-[12.5px] text-[var(--ink)] tabular-nums">
-          {formatSetting(n, def.unit)}
+          {formatSetting(n, unitOf(def))}
         </span>
       </div>
       <div className="mt-1.5 flex items-center gap-2">

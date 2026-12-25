@@ -8,7 +8,7 @@
 import type { ComponentTelemetry } from '../../model/types'
 
 /** Electrical readouts for the panels; no mesh reads these. */
-const NOT_VISUAL = new Set(['pinVoltages', 'current', 'power'])
+const NOT_VISUAL = new Set(['pinVoltages', 'current', 'power', 'serial', 'sketchLine'])
 /** Below this, a brightness or angle step is not visible. */
 const EPS = 1 / 128
 

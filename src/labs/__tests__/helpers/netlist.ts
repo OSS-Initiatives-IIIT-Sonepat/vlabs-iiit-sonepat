@@ -144,6 +144,16 @@ const SYMBOL_PINS: Partial<
     [-30, 12],
     [40, 0],
   ],
+  pushbutton: [
+    [-30, 0],
+    [30, 0],
+  ],
+  // end, wiper, end
+  knob: [
+    [-30, 0],
+    [0, -30],
+    [30, 0],
+  ],
   probe: [[0, 0]],
   // a rail mark: this point is the supply's +, and its return is the ground symbol
   supply: [[0, 0]],
@@ -230,6 +240,8 @@ const PIN_ORDER: Partial<Record<SchematicElement["type"], string[]>> = {
   "p-jfet": ["gate", "drain", "source"],
   "op-amp": ["IN-", "IN+", "OUT"],
   probe: ["CH1"],
+  // the upper leg of each contact
+  pushbutton: ["A2", "B2"],
 };
 /** Symbols that look the same either way round. */
 const EITHER_WAY = new Set([
@@ -238,6 +250,7 @@ const EITHER_WAY = new Set([
   "ammeter",
   "voltmeter",
   "acsource",
+  "pushbutton",
 ]);
 
 export type Comparison = {

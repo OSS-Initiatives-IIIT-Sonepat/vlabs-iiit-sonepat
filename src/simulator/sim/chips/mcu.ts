@@ -104,13 +104,13 @@ function runSketch(id: string, s: SketchApi, p: BoardMap): void {
     }
     case 'servo': {
       s.mode(p.servo, 'out')
-      s.write(p.servo, s.time % 0.02 < 0.0015)
+      s.write(p.servo, s.time % 0.02 < 0.001472)
       return
     }
     case 'servo-sweep': {
       s.mode(p.servo, 'out')
       const sweep = 0.5 + 0.5 * Math.sin(2 * Math.PI * 0.25 * s.time)
-      const pulse = 0.001 + 0.001 * sweep
+      const pulse = 0.000544 + 0.001856 * sweep
       s.write(p.servo, s.time % 0.02 < pulse)
       return
     }

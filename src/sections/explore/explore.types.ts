@@ -3,7 +3,7 @@ export type ExploreExperiment = {
   title: string;
   description: string;
   circuitId: string;
-  labRoute?: string;
+  labRoute: string;
   tags: readonly string[];
 };
 

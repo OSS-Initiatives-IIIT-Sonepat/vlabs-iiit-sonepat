@@ -607,6 +607,7 @@ export class Netlist {
         // ── Unmodelled physically (render only) ───────────────────────
         case "potentiometer":
         case "push-button":
+        case "knob":
         case "switch":
         case "dip-switch":
         case "battery":

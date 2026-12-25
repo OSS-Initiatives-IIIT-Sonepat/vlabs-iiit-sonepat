@@ -7,7 +7,7 @@ import {
 } from "@/labs/schematics/semester-03/diagram";
 import { P, Sheet, at, pinOf } from "./sheet";
 
-// 2D schematics for the Arduino and ESP32 experiments of the Embedded Systems
+// 2D schematics for the ESP32 experiments of the Embedded Systems
 // subject. Each is the real circuit, drawn with the board as an IC symbol, and
 // it builds up step by step: a procedure step takes the frame that matches the
 // circuit on the 3D bench.
@@ -77,11 +77,9 @@ function anatomy(board: string): SchematicData[] {
   ]);
 }
 
-export const arduinoAnatomyDiagrams = anatomy("Arduino");
 export const esp32AnatomyDiagrams = anatomy("ESP32");
 
 type Board = { name: string; w: number };
-const UNO: Board = { name: "Arduino Uno", w: 80 };
 const ESP: Board = { name: "ESP32-DevKitC", w: 90 };
 
 /** The board as an IC, powered from USB: its USB input on the left. */
@@ -156,7 +154,6 @@ function ledChain(board: Board, pin: string, ohms: string): SchematicData[] {
   ]);
 }
 
-export const arduinoBlinkDiagrams = ledChain(UNO, "D13", "220 Ω");
 export const esp32BlinkDiagrams = ledChain(ESP, "GPIO2", "330 Ω");
 export const esp32PwmDiagrams = ledChain(ESP, "GPIO5", "330 Ω");
 
@@ -218,7 +215,6 @@ function buttonChain(
   ]);
 }
 
-export const arduinoButtonDiagrams = buttonChain(UNO, "D2", "+5 V", "20–50 kΩ");
 export const esp32ButtonDiagrams = buttonChain(
   ESP,
   "GPIO4",
@@ -227,54 +223,3 @@ export const esp32ButtonDiagrams = buttonChain(
 );
 
 // ── Voltage divider read by the ADC ──────────────────────────────────────
-
-function analogDivider(): SchematicData[] {
-  const s = new Sheet(430, 260);
-  const chip = boardChip(s, UNO, 120, 150, [
-    { name: "5V" },
-    null,
-    null,
-    { name: "A0" },
-    null,
-    null,
-    { name: "GND" },
-  ]);
-  const v5 = at(chip, "5V");
-  const a0 = at(chip, "A0");
-  const gnd = at(chip, "GND");
-  const x = v5.x + 90;
-  s.wire("r1", "w_5v", v5, P(x, v5.y));
-  s.add("r1", {
-    type: "resistor",
-    id: "r_top",
-    x,
-    y: v5.y + 30,
-    rotation: 90,
-    label: "R1",
-    value: "10 kΩ",
-  });
-  s.wire("tap", "w_a0", a0, P(x, a0.y));
-  s.text("tap", "t_v", x + 16, a0.y + 4, "2.5 V → analogRead = 512", "start");
-  s.add("r2", {
-    type: "resistor",
-    id: "r_bot",
-    x,
-    y: a0.y + 30,
-    rotation: 90,
-    label: "R2",
-    value: "10 kΩ",
-  });
-  s.dot("r2", "j_tap", P(x, a0.y));
-  s.wire("gnd", "w_gnd", gnd, P(x, gnd.y));
-  s.add("gnd", { type: "ground", id: "gnd", x, y: gnd.y });
-  s.dot("gnd", "j_gnd", P(x, gnd.y));
-  return s.frames([
-    { tag: "board", title: "Supply", focus: "board" },
-    { tag: "r1", title: "Top resistor", focus: "r_top" },
-    { tag: "tap", title: "Tap to A0", focus: "w_a0" },
-    { tag: "r2", title: "Bottom resistor", focus: "r_bot" },
-    { tag: "gnd", title: "Return to GND", focus: "w_gnd" },
-  ]);
-}
-
-export const arduinoAnalogDiagrams = analogDivider();
