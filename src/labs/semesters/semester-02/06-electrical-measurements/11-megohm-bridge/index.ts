@@ -25,7 +25,7 @@ export const megohmBridgeLab = benchLab({
   ],
   aim: "To measure a resistance of several megohms with a megohm bridge, and to show how a guard terminal removes the error due to surface leakage.",
   theory: [
-    "The megohm bridge is a Wheatstone bridge for resistances above 1 MΩ. The unknown $R_x$ and the resistor $R_C$ form one side, the ratio arms $R_A$ and $R_B$ the other. At balance $$R_x = R_C\\,\\frac{R_A}{R_B}$$ A large ratio $R_A/R_B$ lets an ordinary resistor $R_C$ balance a very high one.",
+    "The megohm bridge is a Wheatstone bridge for resistances above 1 MΩ. The unknown $R_x$ and the resistor $R_C$ form one side, the ratio arms $R_A$ and $R_B$ the other. At balance $$\\boxed{R_x = R_C\\,\\frac{R_A}{R_B}}$$ A large ratio $R_A/R_B$ lets an ordinary resistor $R_C$ balance a very high one.",
     "The currents are tiny. A high voltage (500 V in commercial instruments, 30 V here) and a detector with a high input resistance are needed.",
     "Moisture and dirt on the surface of the sample form a second path from one terminal to the other. This leakage resistance is in parallel with $R_x$ and makes the reading too low.",
     "A guard ring around the sample cuts the leakage path into two parts. The ring is connected to the joint of $R_A$ and $R_B$. The first part of the leakage is then across $R_A$, which is so small that it does not matter. The second part is across the detector, which has no voltage across it at balance, so no current flows there.",

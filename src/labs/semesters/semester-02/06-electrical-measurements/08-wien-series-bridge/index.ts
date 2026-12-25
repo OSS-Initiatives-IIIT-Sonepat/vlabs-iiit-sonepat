@@ -16,7 +16,7 @@ export const wienSeriesBridgeLab = bridgeLab({
   aim: "To measure the capacitance and the equivalent series resistance of a capacitor with the Wien series bridge, and to find its dissipation factor at two frequencies.",
   theory: [
     "The Wien series bridge treats the unknown capacitor as $C_x$ in series with a resistance $r_x$, and compares it with a standard capacitor $C_s$ in series with a variable resistor $R_s$. The other two arms are the resistors $R_3$ and $R_4$.",
-    "The balance condition $\\left(r_x + \\frac{1}{j\\omega C_x}\\right)R_4 = \\left(R_s + \\frac{1}{j\\omega C_s}\\right)R_3$ splits into $$C_x = C_s\\frac{R_4}{R_3}, \\qquad r_x = R_s\\frac{R_3}{R_4}$$",
+    "The balance condition $\\left(r_x + \\frac{1}{j\\omega C_x}\\right)R_4 = \\left(R_s + \\frac{1}{j\\omega C_s}\\right)R_3$ splits into $$\\boxed{\\begin{gathered} C_x = C_s\\frac{R_4}{R_3} \\\\[4pt] r_x = R_s\\frac{R_3}{R_4} \\end{gathered}}$$",
     "Since $C_s$ is a fixed standard, $R_4$ is used to balance the capacitance and $R_s$ to balance the resistance. $R_4$ appears in both formulas, so the two are adjusted in turn until the detector reads zero.",
     "The formulas do not contain the frequency. The dissipation factor $D = \\omega C_xr_x$ does: a series resistance matters more at a higher frequency. For a capacitor whose loss is better described by a parallel resistance, the parallel form of the bridge is used.",
   ],

@@ -29,6 +29,9 @@ export const components: ComponentInstance[] = [
   // I tied HIGH on AND pins 1 and 4
   tie("w_en_and1", { ic: "and1", pin: "1A" }, "vcc", 16),
   tie("w_en_and2", { ic: "and1", pin: "2A" }, "vcc", 19),
+  // the last step disables the decoder: I to ground
+  tie("w_dis_and1", { ic: "and1", pin: "1A" }, "gnd", 16),
+  tie("w_dis_and2", { ic: "and1", pin: "2A" }, "gnd", 19),
 
   ...lamp("y0", { ic: "and1", pin: "1Y" }, 24, "green", "w_y0_r", "w_gnd1"),
   ...lamp("y1", { ic: "and1", pin: "2Y" }, 29, "red", "w_y1_r", "w_gnd2"),

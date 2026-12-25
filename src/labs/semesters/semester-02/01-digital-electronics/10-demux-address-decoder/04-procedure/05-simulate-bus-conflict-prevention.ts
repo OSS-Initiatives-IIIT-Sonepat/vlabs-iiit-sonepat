@@ -1,8 +1,8 @@
 import { type SceneProcedureStep } from "@/labs/experiments/types";
 
 export const step: SceneProcedureStep = {
-  label: "Simulate bus conflict prevention",
-  body: "With I permanently tied HIGH, simulate a bus conflict scenario by momentarily connecting both AND gate inputs to HIGH manually (if feasible in the gate-level build). In a real system this cannot occur because only one address is valid at a time. Discuss how the enable input (I) of a practical 74HC139 DEMUX is used as an additional layer of control — asserting the enable signal only during valid address cycles prevents glitches from activating wrong devices during address transitions.",
+  label: "Disable the decoder",
+  body: "So far I was fixed at +5 V. Move its two wires (pins 1 and 4 of the 74HC08) to ground: both LEDs go out, whatever S is. No device is selected.\nThis is how a real system avoids conflicts while the address is changing. The processor keeps the enable input inactive, puts the new address on the lines, waits until it is stable, and only then enables the decoder. \n**Never** try to force both outputs to 1 by connecting a gate output to +5 V. That is a short circuit and can destroy the gate.",
   show: [
     "bb",
     "psu",
@@ -16,8 +16,8 @@ export const step: SceneProcedureStep = {
     "w_a0_not",
     "w_na0_and1",
     "w_a0_and2",
-    "w_en_and1",
-    "w_en_and2",
+    "w_dis_and1",
+    "w_dis_and2",
     "r_y0",
     "r_y1",
     "led_y0",

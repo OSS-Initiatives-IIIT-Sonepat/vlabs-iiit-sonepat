@@ -10,7 +10,7 @@ export const hayBridgeLab = bridgeLab({
   aim: "To measure the inductance, the resistance and the quality factor of a high-Q coil with Hay's bridge.",
   theory: [
     "Hay's bridge is Maxwell's bridge with $R_1$ and $C_1$ in SERIES. For a coil with a high Q this needs a small $R_1$, where Maxwell's bridge would need a very large one.",
-    "The balance condition is $(R_1 + 1/j\\omega C_1)(R_x + j\\omega L_x) = R_2R_3$. Its two parts give $$L_x = \\frac{R_2R_3C_1}{1 + \\omega^2C_1^2R_1^2}, \\qquad R_x = \\frac{\\omega^2C_1^2R_1R_2R_3}{1 + \\omega^2C_1^2R_1^2}$$",
+    "The balance condition is $(R_1 + 1/j\\omega C_1)(R_x + j\\omega L_x) = R_2R_3$. Its two parts give $$\\boxed{\\begin{gathered} L_x = \\frac{R_2R_3C_1}{1 + \\omega^2C_1^2R_1^2} \\\\[4pt] R_x = \\frac{\\omega^2C_1^2R_1R_2R_3}{1 + \\omega^2C_1^2R_1^2} \\end{gathered}}$$",
     "The quality factor is $Q = \\omega L_x/R_x = 1/(\\omega C_1R_1)$. With it the first formula becomes $L_x = R_2R_3C_1/(1 + 1/Q^2)$. For Q above 10 the bracket differs from 1 by less than 1%, and $L_x \\approx R_2R_3C_1$.",
     "The frequency does appear in the formulas, so the balance holds at one frequency only and $R_x$ is only as good as the value of ω. For a coil of low Q this is a drawback, and Maxwell's bridge is better.",
   ],

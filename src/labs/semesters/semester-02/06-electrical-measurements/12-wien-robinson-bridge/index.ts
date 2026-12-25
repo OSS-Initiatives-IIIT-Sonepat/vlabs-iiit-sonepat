@@ -27,7 +27,7 @@ export const wienRobinsonBridgeLab = bridgeLab({
   theory: [
     "Most AC bridges are designed so that the frequency drops out of the balance conditions. In the Wien-Robinson bridge it is the unknown. One arm has $R_1$ and $C_1$ in series and the next one $R_2$ and $C_2$ in parallel. The other two arms are the resistors $R_3$ and $R_4$.",
     "The real part of the balance condition gives $\\frac{R_3}{R_4} = \\frac{R_1}{R_2} + \\frac{C_2}{C_1}$ and the imaginary part gives $\\omega^2R_1R_2C_1C_2 = 1$.",
-    "With $R_1 = R_2 = R$ and $C_1 = C_2 = C$ the first condition becomes $R_3 = 2R_4$, which is built in once and for all, and the second one $$f = \\frac{1}{2\\pi RC}$$ The two resistors R are turned together on one shaft, whose dial is marked in hertz. C is switched to change the range.",
+    "With $R_1 = R_2 = R$ and $C_1 = C_2 = C$ the first condition becomes $R_3 = 2R_4$, which is built in once and for all, and the second one $$\\boxed{f = \\frac{1}{2\\pi RC}}$$ The two resistors R are turned together on one shaft, whose dial is marked in hertz. C is switched to change the range.",
     "At any other frequency the series-parallel branch passes less than one third of the source voltage, and with a phase shift, so the detector never reads zero. The same network sets the frequency of the Wien-bridge oscillator. Harmonics of the source are not balanced, so a source with distortion does not give a perfect null.",
   ],
   apparatus: [

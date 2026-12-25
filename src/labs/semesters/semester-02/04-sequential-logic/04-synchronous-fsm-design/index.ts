@@ -41,7 +41,7 @@ export const synchronousFsmDesignLab = benchLab({
     "The design of a synchronous machine always follows the same steps: (1) describe the behaviour in a state diagram, (2) give each state a binary code, (3) write the state table, (4) find the flip-flop inputs with Karnaugh maps, (5) find the outputs, (6) draw and test the circuit.",
     "Behaviour: the main road is green until the sensor X of the side road reports a car. Then come main yellow, side green, side yellow and main green again. The side road stays green as long as X = 1.",
     "State codes Q1Q0: main green = 00, main yellow = 01, side green = 11, side yellow = 10. Between neighbouring states only one bit changes. This Gray order keeps the logic small and the outputs free of glitches.",
-    "Next states: 00 goes to 01 if X = 1, else it stays. 01 goes to 11. 11 stays if X = 1, else it goes to 10. 10 goes to 00. With D flip-flops, where the next state is simply D, the Karnaugh maps give $$D_1 = Q_0, \\qquad D_0 = XQ_0 + \\overline{Q_1}(X + Q_0)$$",
+    "Next states: 00 goes to 01 if X = 1, else it stays. 01 goes to 11. 11 stays if X = 1, else it goes to 10. 10 goes to 00. With D flip-flops, where the next state is simply D, the Karnaugh maps give $$\\boxed{\\begin{gathered} D_1 = Q_0 \\\\[4pt] D_0 = XQ_0 + \\overline{Q_1}(X + Q_0) \\end{gathered}}$$",
     "Outputs (Moore): a 2-to-4 decoder makes one line for each state, which drives the green and yellow lamps. The main road is red when Q1 = 1, the side road when Q1 = 0. There is no state in which both are green.",
   ],
   apparatus: [

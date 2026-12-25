@@ -26,7 +26,7 @@ export const decoderFunctionsLab = benchLab({
     "A 3-to-8 decoder has one output for each combination of its three select inputs. Output number i is active only when the inputs form the binary number i. The outputs are therefore the eight minterms of the inputs.",
     "Any logic function is a sum of minterms. So any function of three variables can be made with one decoder and one OR gate, without a Karnaugh map. Several functions of the same variables can share one decoder.",
     "The outputs of the 74HC138 are active LOW: the selected output is 0, all others are 1. In place of an OR gate a NAND gate is used, because by De Morgan's theorem $$\\overline{\\overline{m_1}\\cdot\\overline{m_2}\\cdot\\overline{m_4}\\cdot\\overline{m_7}} = m_1 + m_2 + m_4 + m_7$$",
-    "For a full adder with inputs A, B and Cin, where A is the most significant select input: $$S = \\sum m(1,2,4,7), \\qquad C_{out} = \\sum m(3,5,6,7)$$",
+    "For a full adder with inputs A, B and Cin, where A is the most significant select input: $$\\boxed{\\begin{gathered} S = \\sum m(1,2,4,7) \\\\[4pt] C_{out} = \\sum m(3,5,6,7) \\end{gathered}}$$",
     "The decoder works only while its enable inputs are right: G1 = 1, G2A = 0 and G2B = 0. Otherwise all outputs are 1.",
   ],
   apparatus: [

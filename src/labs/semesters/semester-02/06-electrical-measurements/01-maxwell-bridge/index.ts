@@ -17,7 +17,7 @@ export const maxwellBridgeLab = bridgeLab({
   theory: [
     "An AC bridge has four arms between a source and a detector. The detector reads zero when $Z_1 Z_4 = Z_2 Z_3$, where $Z_1$ and $Z_4$ are opposite arms. This is one condition for the size and one for the phase, so two parts must be adjusted.",
     "In Maxwell's bridge the unknown coil, $R_x$ in series with $L_x$, stands opposite an arm with $R_1$ and $C_1$ in PARALLEL. The other two arms are the resistors $R_2$ and $R_3$. At balance $$R_x + j\\omega L_x = R_2 R_3\\left(\\frac{1}{R_1} + j\\omega C_1\\right)$$",
-    "Comparing the two parts gives $$R_x = \\frac{R_2R_3}{R_1}, \\qquad L_x = R_2R_3C_1$$ The frequency does not appear, so the source need not be exact or pure. $R_1$ affects only $R_x$ and $C_1$ only $L_x$, so the two adjustments do not disturb each other.",
+    "Comparing the two parts gives $$\\boxed{\\begin{gathered} R_x = \\frac{R_2R_3}{R_1} \\\\[4pt] L_x = R_2R_3C_1 \\end{gathered}}$$ The frequency does not appear, so the source need not be exact or pure. $R_1$ affects only $R_x$ and $C_1$ only $L_x$, so the two adjustments do not disturb each other.",
     "The quality factor is $Q = \\omega L_x/R_x = \\omega C_1R_1$. The bridge suits coils with Q from 1 to 10. For a higher Q, $R_1$ would have to be very large; Hay's bridge is used instead.",
   ],
   apparatus: [
