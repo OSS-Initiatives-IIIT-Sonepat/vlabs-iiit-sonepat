@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 
+import { useAfterLoad } from "@/platform/visuals/engine/use-after-load";
 import { HalftoneImageBackdrop } from "@/platform/visuals/rigs/HalftoneImageBackdrop";
 
 import { HERO_BACKDROP } from "./hero-backdrop-config";
 
 export function HeroBackdrop() {
   const [isReady, setIsReady] = useState(false);
+  const isAfterLoad = useAfterLoad();
 
   return (
     <div
@@ -17,13 +19,15 @@ export function HeroBackdrop() {
       aria-hidden
       data-illustration="hero-campus"
     >
-      <HalftoneImageBackdrop
-        imageUrl={HERO_BACKDROP.imageUrl}
-        loading="eager"
-        onFirstFrame={() => setIsReady(true)}
-        priority
-        settings={HERO_BACKDROP.settings}
-      />
+      {isAfterLoad && (
+        <HalftoneImageBackdrop
+          imageUrl={HERO_BACKDROP.imageUrl}
+          loading="eager"
+          onFirstFrame={() => setIsReady(true)}
+          priority
+          settings={HERO_BACKDROP.settings}
+        />
+      )}
     </div>
   );
 }
