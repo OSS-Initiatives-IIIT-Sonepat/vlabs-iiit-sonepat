@@ -19,8 +19,10 @@
   "menu": {
     "simulationBanner": {
       "label": "Announcement",
-      "message": "Simulation platform is now live.",
-      "visit": "Visit",
+      "tag": "New",
+      "message": "The VLabs simulation platform is live.",
+      "detail": "Wire up circuits on a 3D breadboard and watch them run, right in your browser.",
+      "visit": "Try it",
       "close": "Close announcement"
     },
     "nav": {

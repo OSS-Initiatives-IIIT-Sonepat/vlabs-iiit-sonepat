@@ -43,6 +43,7 @@ export function Menu({ scheme = "light" }: MenuProps) {
     <Drawer.Root open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
       <CloseDrawerOnDesktopEffect onClose={closeDrawer} />
       <ScrollStateEffect onScrollStateChange={handleScrollStateChange} />
+      <SimulationBanner />
       <header
         className="sticky top-0 w-full z-[200] transition-[background-color,box-shadow,color] duration-md ease-gentle data-[elevated]:shadow-header data-[pinned]:transition-[box-shadow] data-[pinned]:duration-[0.2s] data-[pinned]:ease-gentle"
         data-elevated={
@@ -100,7 +101,6 @@ export function Menu({ scheme = "light" }: MenuProps) {
           </div>
         </Container>
       </header>
-      <SimulationBanner />
       <MenuDrawer
         scheme={resolvedScheme}
         navItems={menuData.navItems}
