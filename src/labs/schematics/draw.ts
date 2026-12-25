@@ -123,6 +123,13 @@ export const line = (...xy: number[]): SchematicElement => ({
   points: xy.flatMap((x, i) => (i % 2 ? [] : [{ x, y: xy[i + 1] }])),
 });
 
+/** A line that is one jumper of the bench, and comes and goes with it. */
+export const link = (ref: string, ...xy: number[]): SchematicElement => ({
+  ...line(...xy),
+  id: `link_${ref}`,
+  ref,
+});
+
 const key = (p: Pt) => `${Math.round(p.x)},${Math.round(p.y)}`;
 const FURNITURE = new Set(["wire", "ground", "label", "junction"]);
 
@@ -219,7 +226,10 @@ export function drawStep(
     (el) =>
       !FURNITURE.has(el.type) && (!view.shown || view.shown.has(partOf(el))),
   );
-  const lines = all.filter((el) => el.type === "wire");
+  const lines = all.filter(
+    (el) =>
+      el.type === "wire" && (!el.ref || !view.shown || view.shown.has(el.ref)),
+  ) as Of<"wire">[];
   const grounds = all.filter((el) => el.type === "ground");
   const pins = symbols.flatMap(pinsOf);
   const groundPins = grounds.flatMap(pinsOf);
@@ -260,7 +270,7 @@ export function drawStep(
       ...chain(edges, new Set([...held, ...dots])).map(
         (points, i): SchematicElement => ({
           type: "wire",
-          id: `w${i}`,
+          id: `line${i}`,
           points,
         }),
       ),

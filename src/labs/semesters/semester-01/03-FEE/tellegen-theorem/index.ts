@@ -1,0 +1,190 @@
+import { benchLab } from "@/labs/experiments/bench-lab";
+import {
+  ammeter,
+  resistor,
+  supply,
+  voltmeter,
+  wire,
+} from "@/labs/experiments/bench-parts";
+import { gnd, line, mark, sym } from "@/labs/schematics/draw";
+
+/*
+ * 10 V, R1 = 1k, R2 = 2.2k, R3 = 1k, R4 = 2.2k:
+ *   I1 = 4.341 mA, I2 = 2.572 mA, I3 = 1.768 mA
+ * with R4 = 1k: V1 = 4.884, V2 = 5.116, V3 = V4 = 2.558 V
+ */
+export const tellegenTheoremLab = benchLab({
+  id: "tellegen-theorem",
+  title: "Tellegen's Theorem",
+  description:
+    "Measure the voltage and current of every branch. The products add up to zero, even with voltages and currents taken from two different networks of the same shape.",
+  tags: ["tellegen", "power balance", "network theorem", "branch power"],
+  aim: "To verify Tellegen's theorem: the sum of $v_k i_k$ over all branches of a network is zero, and stays zero when the voltages come from another network with the same graph.",
+  theory: [
+    "Give every branch of a network a voltage $v_k$ and a current $i_k$, with the current entering at the + end of the voltage. Tellegen's theorem says $$\\sum_k v_k i_k = 0$$ The power given by the sources equals the power taken by all other branches.",
+    "The proof uses nothing but Kirchhoff's two laws. It does not ask what the branches are made of, so the theorem holds for resistors, diodes, capacitors and sources alike, linear or not.",
+    "It also follows that the voltages and the currents need not belong together. If a second network has the same graph, the voltages $v_k'$ of the second and the currents $i_k$ of the first still give $\\sum v_k' i_k = 0$. These products are not real powers; the sum is sometimes called quasi-power.",
+    "In this experiment E = 10 V feeds a ladder with $R_1$ = 1 kΩ, $R_2$ = 2.2 kΩ, $R_3$ = 1 kΩ and $R_4$ = 2.2 kΩ. The resistance seen by the source is $R_1 + R_2 \\parallel (R_3 + R_4) = 2.304$ kΩ, so $I_1$ = 4.34 mA, of which $I_2$ = 2.57 mA goes through $R_2$ and $I_3$ = 1.77 mA through $R_3$ and $R_4$. In the source, the current leaves at the + end, so its product is negative.",
+  ],
+  apparatus: [
+    ["DC power supply", "0–30 V, set to 10 V. Quantity: 1"],
+    ["Resistors", "1 kΩ (3) and 2.2 kΩ (2), 1/4 W, ±5%"],
+    ["Digital ammeters", "0–20 mA DC. Quantity: 3"],
+    ["Digital voltmeters", "0–20 V DC. Quantity: 2"],
+    ["Breadboard", "830 tie points. Quantity: 1"],
+    ["Connecting wires", "Single-strand jumper wires. As required"],
+  ],
+  drawing: {
+    width: 500,
+    height: 300,
+    caption: "Σ v·i = 0 over the source and R1 to R4",
+    elements: [
+      sym("vsource", "e", 60, 170, 0, "E", "10 V"),
+      line(60, 140, 60, 90, 76, 90),
+      mark("ammeter", "am1", 100, 90, "I1", -90),
+      line(124, 90, 150, 90),
+      sym("resistor", "r1", 180, 90, 0, "R1", "1 kΩ"),
+      line(210, 90, 320, 90),
+      mark("ammeter", "am2", 240, 130, "I2"),
+      line(240, 90, 240, 106),
+      line(240, 154, 240, 170),
+      sym("resistor", "r2", 240, 200, 90, "R2", "2.2 kΩ"),
+      line(240, 230, 240, 250),
+      sym("resistor", "r3", 350, 90, 0, "R3", "1 kΩ"),
+      line(380, 90, 420, 90, 420, 106),
+      mark("ammeter", "am3", 420, 130, "I3"),
+      line(420, 154, 420, 170),
+      sym("resistor", "r4", 420, 200, 90, "R4", "2.2 kΩ"),
+      line(420, 230, 420, 250),
+      line(60, 200, 60, 250, 420, 250),
+      gnd(150, 250),
+    ],
+    swaps: [
+      sym("resistor", "r4b", 420, 200, 90, "R4", "1 kΩ"),
+      mark("voltmeter", "vm1", 180, 45, "V1", -90),
+      line(156, 45, 140, 45, 140, 90),
+      line(204, 45, 220, 45, 220, 90),
+      mark("voltmeter", "vm2", 285, 200, "V2"),
+      line(285, 176, 285, 165, 240, 165),
+      line(285, 224, 285, 250),
+      mark("voltmeter", "vm3", 350, 45, "V3", -90),
+      line(326, 45, 310, 45, 310, 90),
+      line(374, 45, 390, 45, 390, 90),
+      mark("voltmeter", "vm4", 345, 200, "V4"),
+      line(345, 176, 345, 165, 420, 165),
+      line(345, 224, 345, 250),
+    ],
+  },
+  steps: [
+    {
+      label: "Build the ladder network.",
+      body: "Insert R1 (1 kΩ) in row b from column 6 to column 9. Column 9 is node A. Insert R2 (2.2 kΩ) in row b from column 12 to column 15 and take column 15 to ground. Insert R3 (1 kΩ) in row d from column 9 to column 12 on the lower half of the board after joining the two halves of column 9; R4 (2.2 kΩ) goes from column 20 to column 23, with column 23 to ground.",
+      add: [
+        resistor("r1", 1000, "b6"),
+        resistor("r2", 2200, "b12"),
+        wire("w_r2", "r2.p2", "-14", "black"),
+        wire("w_a", "e9", "f9"),
+        resistor("r3", 1000, "g9"),
+        resistor("r4", 2200, "b20"),
+        wire("w_r4", "r4.p2", "-21", "black"),
+      ],
+      highlight: "r1",
+      title: "The Ladder R1 to R4",
+      caption: "Node A joins R1, R2 and R3",
+    },
+    {
+      label: "Put an ammeter in each branch.",
+      body: "Connect the supply through ammeter I1 to column 6. Ammeter I2 goes from node A (column 9) to R2 (column 12). Ammeter I3 goes from the end of R3 (column 12, lower half) to R4 (column 20).",
+      add: [
+        supply("e", "E", "a3", "-1"),
+        ammeter("am1", "I1", "b3", "a6"),
+        ammeter("am2", "I2", "a9", "a12"),
+        ammeter("am3", "I3", "j12", "a20"),
+      ],
+      highlight: "am2",
+      title: "One Ammeter in Each Branch",
+      caption: "I3 flows through both R3 and R4",
+    },
+    {
+      label: "Measure the branch currents.",
+      body: "Set the supply to 10 V. The meters show I1 = 4.34 mA, I2 = 2.57 mA and I3 = 1.77 mA. Check that $I_1 = I_2 + I_3$.",
+      set: { e: { voltage: 10 } },
+      highlight: "am1",
+      title: "Branch Currents",
+      caption: "4.34 = 2.57 + 1.77 mA",
+      expect: {
+        am1: [4.341e-3, 0.005e-3],
+        am2: [2.572e-3, 0.005e-3],
+        am3: [1.768e-3, 0.005e-3],
+      },
+    },
+    {
+      label: "Measure the voltages of R1 and R2.",
+      body: "Connect one voltmeter across R1 and one across R2, + on the side where the current enters. They show V1 = 4.34 V and V2 = 5.66 V. The powers are $4.34 \\times 4.34 = 18.8$ mW and $5.66 \\times 2.57 = 14.6$ mW.",
+      add: [
+        voltmeter("vm1", "V1", "d6", "d9"),
+        voltmeter("vm2", "V2", "c12", "c15"),
+      ],
+      highlight: "vm1",
+      title: "Voltages of R1 and R2",
+      caption: "V1 = 4.34 V, V2 = 5.66 V",
+      expect: { vm1: [4.341, 0.005], vm2: [5.659, 0.005] },
+    },
+    {
+      label: "Measure the voltages of R3 and R4.",
+      body: "Move the voltmeters to R3 and R4. They show V3 = 1.77 V and V4 = 3.89 V, so the powers are 3.13 mW and 6.88 mW. The source gives $10 \\times 4.34 = 43.4$ mW and the four resistors take $18.8 + 14.6 + 3.1 + 6.9 = 43.4$ mW: the sum is zero.",
+      drop: ["vm1", "vm2"],
+      add: [
+        voltmeter("vm3", "V3", "h9", "h12"),
+        voltmeter("vm4", "V4", "c20", "c23"),
+      ],
+      highlight: "vm4",
+      title: "Voltages of R3 and R4",
+      caption: "−43.4 + 18.8 + 14.6 + 3.1 + 6.9 = 0 mW",
+      expect: { vm3: [1.768, 0.005], vm4: [3.891, 0.005] },
+    },
+    {
+      label: "Make a second network of the same shape.",
+      body: "Replace R4 by 1 kΩ. The graph is the same, the values are not. The voltmeters now show V3′ = V4′ = 2.56 V.",
+      drop: ["r4"],
+      add: [resistor("r4b", 1000, "b20")],
+      highlight: "r4b",
+      title: "Second Network: R4 = 1 kΩ",
+      caption: "V3′ = V4′ = 2.56 V",
+      expect: { vm3: [2.558, 0.005], vm4: [2.558, 0.005] },
+    },
+    {
+      label: "Finish the second set of voltages.",
+      body: "Move the voltmeters back to R1 and R2: V1′ = 4.88 V and V2′ = 5.12 V. Now multiply these new voltages by the OLD currents of step 3: $-10(4.34) + 4.88(4.34) + 5.12(2.57) + 2.56(1.77) + 2.56(1.77) = 0$ within rounding.",
+      drop: ["vm3", "vm4"],
+      add: [
+        voltmeter("vm1", "V1", "d6", "d9"),
+        voltmeter("vm2", "V2", "c12", "c15"),
+      ],
+      highlight: "vm2",
+      title: "New Voltages",
+      caption: "Σ v′·i = 0 as well",
+      expect: { vm1: [4.884, 0.005], vm2: [5.116, 0.005] },
+    },
+  ],
+  observations: {
+    paragraphs: [
+      "The source current leaves at the + end, so its product counts as negative. v and i belong to the first network, v′ to the second one with R4 = 1 kΩ.",
+    ],
+    table: {
+      headers: ["Branch", "i (mA)", "v (V)", "v·i (mW)", "v′ (V)", "v′·i (mW)"],
+      rows: [
+        ["Source", "−4.341", "10.00", "−43.41", "10.00", "−43.41"],
+        ["R1", "4.341", "4.341", "18.84", "4.884", "21.20"],
+        ["R2", "2.572", "5.659", "14.56", "5.116", "13.16"],
+        ["R3", "1.768", "1.768", "3.13", "2.558", "4.52"],
+        ["R4", "1.768", "3.891", "6.88", "2.558", "4.52"],
+        ["Sum", "", "", "0.00", "", "−0.01"],
+      ],
+    },
+  },
+  conclusion: [
+    "The products of voltage and current over all branches added up to zero: the 43.4 mW given by the source is exactly what the four resistors take.",
+    "The sum stayed zero with the voltages of a second network of the same graph. Tellegen's theorem therefore depends only on Kirchhoff's laws and on the shape of the network, not on its elements.",
+  ],
+});
