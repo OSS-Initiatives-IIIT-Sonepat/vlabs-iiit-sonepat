@@ -29,7 +29,7 @@ export const gummelPlotLab = benchLab({
     "A Gummel plot shows $\\log I_C$ and $\\log I_B$ against $V_{BE}$ on the same axes. The collector is held at the base voltage ($V_{CB} = 0$), so the collector junction adds no current of its own.",
     "In the middle range both currents are exponential: $$I_C = I_S\\,e^{V_{BE}/V_T}, \\qquad I_B = \\frac{I_S}{\\beta_F}\\,e^{V_{BE}/V_T}$$ with $V_T = kT/q$ = 25.85 mV at 300 K. Both are straight lines with a slope of one decade per 59.5 mV, and their vertical distance is $\\log \\beta$.",
     "At low voltage $I_B$ lies above its line. Recombination in the depletion layer adds a base current that grows as $e^{V_{BE}/nV_T}$ with n close to 2. It does not reach the collector, so β falls.",
-    "At high voltage $I_C$ falls below its line. The injected electrons become as many as the holes of the base (high injection), and the slope changes to one decade per 119 mV. β falls again. The ideality factor between two points is $$n = \\frac{V_2 - V_1}{V_T \\ln(I_2/I_1)}$$",
+    "At high voltage $I_C$ falls below its line. The injected electrons become as many as the holes of the base (high injection), and the slope changes to one decade per 119 mV. β falls again. The ideality factor between two points is $$\\boxed{n = \\frac{V_2 - V_1}{V_T \\ln(I_2/I_1)}}$$",
   ],
   apparatus: [
     ["NPN transistor", "BC547B, TO-92. Quantity: 1"],

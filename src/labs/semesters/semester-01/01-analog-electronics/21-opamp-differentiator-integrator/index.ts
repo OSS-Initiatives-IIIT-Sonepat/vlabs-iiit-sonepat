@@ -26,9 +26,9 @@ export const opampDifferentiatorIntegratorLab = benchLab({
   aim: "To build an integrator and a differentiator with an op-amp, and to compare their outputs for square, triangular and sine inputs with the theory.",
   theory: [
     "An op-amp with negative feedback keeps its inverting input at the voltage of the other input, here 0 V. This point is called a virtual ground. The input current then depends only on the input part, and all of it flows on through the feedback part.",
-    "Integrator: R at the input, C in the feedback. The current $v_i/R$ charges C, so $$v_o = -\\frac{1}{RC}\\int v_i\\,dt$$ A square wave of ±V and period T gives a triangle of $VT/(2RC)$ peak to peak.",
+    "Integrator: R at the input, C in the feedback. The current $v_i/R$ charges C, so $$\\boxed{v_o = -\\frac{1}{RC}\\int v_i\\,dt}$$ A square wave of ±V and period T gives a triangle of $VT/(2RC)$ peak to peak.",
     "For DC, C is an open circuit and the gain would be that of the bare op-amp; the smallest offset would drive the output to the supply. A resistor $R_f$ across C limits the DC gain to $-R_f/R$. The circuit integrates well above $1/(2\\pi R_f C)$ = 159 Hz.",
-    "Differentiator: C at the input, $R_f$ in the feedback. The current is $C\\,dv_i/dt$ and $$v_o = -R_f C\\,\\frac{dv_i}{dt}$$ Its gain grows with frequency, so noise is amplified and the circuit may oscillate. A small resistor $R_s$ in series with C stops this above $1/(2\\pi R_s C)$ = 3.4 kHz.",
+    "Differentiator: C at the input, $R_f$ in the feedback. The current is $C\\,dv_i/dt$ and $$\\boxed{v_o = -R_f C\\,\\frac{dv_i}{dt}}$$ Its gain grows with frequency, so noise is amplified and the circuit may oscillate. A small resistor $R_s$ in series with C stops this above $1/(2\\pi R_s C)$ = 3.4 kHz.",
     "Unlike the passive RC circuits, the output is not small, does not depend on the load, and is a true integral or derivative as long as the op-amp is not saturated.",
   ],
   apparatus: [

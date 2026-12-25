@@ -36,7 +36,7 @@ export const csAmplifierFrequencyResponseLab = benchLab({
   ],
   aim: "To measure the voltage gain of a common source amplifier as a function of the frequency and to find its lower and upper cut-off frequencies and its bandwidth.",
   theory: [
-    "In a common source amplifier the signal goes to the gate, and the amplified, inverted signal is taken from the drain. In the middle of its band the gain is $$A_v = -g_m(R_D \\parallel R_L), \\qquad g_m = k(V_{GS} - V_{th})$$",
+    "In a common source amplifier the signal goes to the gate, and the amplified, inverted signal is taken from the drain. In the middle of its band the gain is $$\\boxed{\\begin{gathered} A_v = -g_m(R_D \\parallel R_L) \\\\[4pt] g_m = k(V_{GS} - V_{th}) \\end{gathered}}$$",
     "At low frequencies the coupling capacitors have a high reactance and take part of the signal. The input capacitor $C_{in}$ with the bias resistors $R_1 \\parallel R_2$ gives the lower cut-off frequency $$f_1 = \\frac{1}{2\\pi C_{in}(R_1 \\parallel R_2)}$$",
     "At high frequencies the capacitance across the output short-circuits the signal: $$f_2 = \\frac{1}{2\\pi C_L(R_D \\parallel R_L)}$$ In a real amplifier this is the capacitance of the transistor, the wiring and the next stage, some tens of picofarads, and $f_2$ is about a megahertz. Here $C_L$ = 10 nF is added on purpose, so that $f_2$ falls into the audio range.",
     "At a cut-off frequency the gain is 0.707 of its middle value, that is 3 dB less. The bandwidth is $f_2 - f_1$. The gain is usually plotted in decibels, $20\\log_{10}|A_v|$, over a logarithmic frequency axis.",

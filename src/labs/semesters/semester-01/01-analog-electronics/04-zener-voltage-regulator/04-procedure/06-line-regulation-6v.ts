@@ -3,7 +3,7 @@ import { step06 as schematic } from "@/labs/schematics/semester-01/01-analog-ele
 
 export const step: SceneProcedureStep = {
   label: "Line regulation: set Vin = 6 V.",
-  body: "Switch on the supply and slowly raise Vin to 6 V, checking the value on the supply display. Note Vout. Here Vin is below the breakdown threshold of about 6.78 V, so the Zener diode is not conducting and the circuit is only a voltage divider: Vout = Vin × RL / (Rs + RL) = 6 × 1000 / 1330 ≈ 4.51 V. The output follows the input and is not regulated.",
+  body: "Switch on the supply and slowly raise Vin to 6 V. Note Vout.\nThis is below the 6.78 V the circuit needs, so the Zener diode does not conduct. The two resistors are a plain voltage divider:\n$$V_{out} = 6 \\times \\frac{1000}{1330} = 4.51\\text{ V}$$\nThe output still follows the input: there is no regulation yet.",
   show: [
     "bb",
     "psu",

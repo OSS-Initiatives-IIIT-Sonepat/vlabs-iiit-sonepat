@@ -3,7 +3,7 @@ import { step09 as schematic } from "@/labs/schematics/semester-01/01-analog-ele
 
 export const step: SceneProcedureStep = {
   label: "Line regulation: set Vin = 12 V.",
-  body: "Raise Vin to 12 V and note Vout. It still stays at about 5.10 V although Vin has risen by 4 V since the 8 V reading. IR = (12 - 5.1) / 330 ≈ 20.91 mA, IL = 5.10 mA, so IZ ≈ 15.81 mA, which is well within the 500 mW rating of the Zener diode. A real Zener diode shows a small rise in Vout because of its dynamic resistance. Calculate the line regulation from the readings at 8 V and 12 V.",
+  body: "Raise Vin to 12 V. The output is still about 5.10 V, although the input has risen by 4 V since the 8 V reading.\n$$I_R = \\frac{12 - 5.1}{330} = 20.91\\text{ mA}$$\n$$I_Z = 20.91 - 5.10 = 15.81\\text{ mA}$$\nA real Zener diode shows a small rise here, because it has a small resistance of its own. Calculate the line regulation from your readings at 8 V and 12 V.",
   show: [
     "bb",
     "psu",
