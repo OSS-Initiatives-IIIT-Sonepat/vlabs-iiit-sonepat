@@ -12,9 +12,9 @@ import { procedureSteps } from "./04-procedure";
 
 export const digitalComparatorExperiment: ExperimentDefinition = {
   id: "digital-comparator",
-  title: "4-bit Digital Magnitude Comparator",
+  title: "1-bit Magnitude Comparator using Gates",
   description:
-    "Implement a 1-bit magnitude comparator showing A=B (XNOR), A>B (A·B’), and A<B (A’·B). Extend the concept to 4-bit magnitude comparison.",
+    "Implement a 1-bit magnitude comparator showing A=B (XNOR), A>B (A·B’), and A<B (A’·B).",
   truthTable: {
     inputs: ["A", "B"],
     outputs: ["EQ", "GT", "LT"],

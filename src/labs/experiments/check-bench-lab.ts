@@ -55,6 +55,10 @@ export function problemsOf(lab: BenchLab): string[] {
     for (const issue of lintSchematic(drawing))
       if (
         issue.severity !== "info" &&
+        // the line of an input switch leaves on one side; the nets check it
+        !(
+          issue.code === "UNCONNECTED_PIN" && / of in_\w+ /.test(issue.message)
+        ) &&
         // a half-built circuit has loose ends; a measured one must not,
         // but for the pins of an IC that wait for a later step
         !(
@@ -101,13 +105,22 @@ export function problemsOf(lab: BenchLab): string[] {
     out.push(...onlyDrawn.map((w) => `${at}: ${w} is drawn but not shown`));
     out.push(
       ...notDrawn
-        .filter((id) => !lab.undrawn.includes(id))
+        // the switches are drawn as terminals, an IC's supply not at all
+        .filter((id) => id !== "inputs" && !lab.undrawn.includes(id))
         .map((w) => `${at}: ${w} is not drawn`),
     );
 
     const expected = Object.entries(lab.expect[i]);
-    if (!expected.length) return;
+    if (!circuit.bench!.steps[i].read) return;
     const { errors, readings } = readingsAt(lab, i);
+    const lit = layout.components
+      .filter((c) => c.type === "led" && readings[c.id] > 0.05)
+      .map((c) => c.id.replace("led_", ""));
+    const words = (s: string) => s.split(" ").filter(Boolean).sort().join(" ");
+    if (lab.lit[i] !== undefined && words(lab.lit[i]) !== words(lit.join(" ")))
+      out.push(
+        `${at}: lamps on: "${lit.join(" ")}", the text says "${lab.lit[i]}"`,
+      );
     out.push(...errors.map((e) => `${at}: ${e}`));
     for (const [id, [value, tolerance]] of expected) {
       const got = readings[id];

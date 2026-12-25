@@ -279,6 +279,8 @@ export type ComponentInstance =
   | { id: string; type: "shift-8bit"; mountedAt: MountPoint } // 74HC164
   // 74HC85: 4-bit magnitude comparator, DIP-16. Bench labs only.
   | { id: string; type: "comparator-4bit"; mountedAt: MountPoint }
+  // 74HC20: two 4-input NAND gates, DIP-14. Bench labs only.
+  | { id: string; type: "nand-4in"; mountedAt: MountPoint }
   // 74HC374: 8-bit register (3-state), DIP-20
   | { id: string; type: "register-8bit-tri"; mountedAt: MountPoint } // 74HC374
 

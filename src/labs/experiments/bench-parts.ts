@@ -132,6 +132,80 @@ export const dip8 = (
   mountedAt: { board, col, row: "e" },
 });
 
+/**
+ * A logic IC across the centre gap from column `col`, turned like `dip8`.
+ * It gets its supply jumpers by itself.
+ */
+export const chip = (
+  id: string,
+  type:
+    | "not-hex"
+    | "and-quad"
+    | "or-quad"
+    | "nand-quad"
+    | "xor-quad"
+    | "nand-4in"
+    | "decoder-3to8"
+    | "demux-1to4"
+    | "comparator-4bit"
+    | "adder-4bit"
+    | "shift-4bit"
+    | "dff",
+  col: number,
+): ComponentInstance => ({ id, type, mountedAt: { board, col, row: "e" } });
+
+/**
+ * Input `name` on tie column `col` with a jumper to each pin. The switch panel
+ * finds the column by the wire ids, `w_<name>_<n>`.
+ */
+export const inputTo = (
+  name: string,
+  col: number,
+  pins: string[],
+  color: WireColor = "blue",
+): ComponentInstance[] =>
+  pins.map((pin, i) =>
+    wire(`w_${name}_${i + 1}`, `${"abcd"[i]}${col}`, pin, color),
+  );
+
+/** 330 Ω and an LED from `from` to ground, in columns `col` to `col` + 4. */
+export const lampOn = (
+  name: string,
+  from: string,
+  col: number,
+  color: LedColor,
+  half: "upper" | "lower" = "upper",
+): ComponentInstance[] => {
+  const up = half === "upper";
+  return [
+    resistor(`r_${name}`, 330, `${up ? "b" : "i"}${col}`),
+    led(`led_${name}`, color, `${up ? "c" : "h"}${col + 3}`),
+    wire(`w_${name}_r`, from, `r_${name}.p1`, "green"),
+    wire(
+      `w_${name}_gnd`,
+      `led_${name}.cathode`,
+      `${up ? "" : "b"}-${col + 4}`,
+      "black",
+    ),
+  ];
+};
+/** The same for a pin that pulls low: + rail, 330 Ω, LED, pin. */
+export const lampTo = (
+  name: string,
+  to: string,
+  col: number,
+  color: LedColor,
+  half: "upper" | "lower" = "upper",
+): ComponentInstance[] => {
+  const up = half === "upper";
+  return [
+    resistor(`r_${name}`, 330, `${up ? "b" : "i"}${col}`),
+    led(`led_${name}`, color, `${up ? "c" : "h"}${col + 3}`),
+    wire(`w_${name}_vcc`, `${up ? "" : "b"}+${col}`, `r_${name}.p1`, "red"),
+    wire(`w_${name}_pin`, `led_${name}.cathode`, to, "green"),
+  ];
+};
+
 export const supply = (
   id: string,
   label: string,

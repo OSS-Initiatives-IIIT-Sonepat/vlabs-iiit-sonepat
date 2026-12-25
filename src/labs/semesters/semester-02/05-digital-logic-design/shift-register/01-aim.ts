@@ -5,6 +5,6 @@ export const aim: TheorySection = {
   type: "text",
   title: "Aim",
   paragraphs: [
-    "To study and verify 8-bit serial-in parallel-out (sipo) shift register using 74hc273 on a breadboard.",
+    "To study the 8-bit parallel-in parallel-out (PIPO) register 74HC273 on a breadboard.",
   ],
 };

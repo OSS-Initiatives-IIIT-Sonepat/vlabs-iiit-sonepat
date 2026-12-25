@@ -6,6 +6,7 @@
 // drawing, the bench and the procedure cannot drift apart. `expect` holds the
 // values worked out by hand; bench-labs.test.ts compares them with the engine.
 
+import { CHIPS } from "@/labs/bench/chips";
 import { type BenchConfig, type BenchParams } from "@/labs/bench/types";
 import { type SchematicData } from "@/labs/CircuitSchematic";
 import {
@@ -28,6 +29,12 @@ export type BenchLabStep = {
   highlight?: string;
   /** Knobs turned in this step; they stay until a later step. */
   set?: Record<string, BenchParams>;
+  /** Input switches set in this step; the others stay as they are. */
+  inputs?: Record<string, 0 | 1>;
+  /** Clock pulses given after that. */
+  pulses?: number;
+  /** The lamps that are on, without their `led_`; "" for none. */
+  lit?: string;
   /** Heading and footnote of the schematic. */
   title: string;
   caption: string;
@@ -62,6 +69,7 @@ export type BenchLab = {
   drawings: SchematicData[];
   undrawn: string[];
   expect: Record<string, [value: number, tolerance: number]>[];
+  lit: (string | undefined)[];
 };
 
 export function benchLab(source: BenchLabSource): BenchLab {
@@ -78,8 +86,10 @@ export function benchLab(source: BenchLabSource): BenchLab {
         throw new Error(`${source.id}: ${part.id} was somewhere else before`);
       shown.add(part.id);
     }
+    // ICs get their supply by themselves (see completeBench)
+    const powered = components.some((c) => shown.has(c.id) && c.type in CHIPS);
     const schematic = drawStep(drawing, {
-      shown,
+      shown: powered ? new Set([...shown, "psu"]) : shown,
       title: step.title,
       caption: step.caption,
       highlight: step.highlight,
@@ -90,6 +100,7 @@ export function benchLab(source: BenchLabSource): BenchLab {
       body: step.body,
       show: [...shown],
       highlight: step.highlight,
+      activeInputs: step.inputs,
       schematic,
     };
   });
@@ -104,7 +115,11 @@ export function benchLab(source: BenchLabSource): BenchLab {
     components,
     bench: {
       parts: source.parts,
-      steps: source.steps.map((s) => ({ set: s.set, read: !!s.expect })),
+      steps: source.steps.map((s) => ({
+        set: s.set,
+        read: !!s.expect || s.lit !== undefined,
+        pulse: s.pulses,
+      })),
     },
     sections: [
       { id: "aim", type: "text", title: "Aim", paragraphs: [source.aim] },
@@ -146,6 +161,7 @@ export function benchLab(source: BenchLabSource): BenchLab {
     tags: source.tags,
     drawings: [whole, ...drawings],
     undrawn: drawing.undrawn ?? [],
+    lit: source.steps.map((s) => s.lit),
     expect: source.steps.map((s) =>
       Object.fromEntries(
         Object.entries(s.expect ?? {}).map(([id, e]) => [

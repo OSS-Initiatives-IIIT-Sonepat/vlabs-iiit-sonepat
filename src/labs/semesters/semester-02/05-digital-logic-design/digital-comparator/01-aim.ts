@@ -5,6 +5,6 @@ export const aim: TheorySection = {
   type: "text",
   title: "Aim",
   paragraphs: [
-    "To study and verify 4-bit digital magnitude comparator on a breadboard.",
+    "To study and verify a 1-bit magnitude comparator made of gates on a breadboard.",
   ],
 };

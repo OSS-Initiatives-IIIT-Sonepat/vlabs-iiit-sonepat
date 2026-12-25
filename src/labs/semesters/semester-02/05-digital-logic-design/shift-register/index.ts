@@ -12,9 +12,9 @@ import { procedureSteps } from "./04-procedure";
 
 export const shiftRegisterExperiment: ExperimentDefinition = {
   id: "shift-register",
-  title: "8-bit Serial-In Parallel-Out (SIPO) Shift Register using 74HC273",
+  title: "8-bit Parallel Register (PIPO) using 74HC273",
   description:
-    "Load data serially into a 74HC273 8-bit register and observe all 8 parallel outputs on LEDs. Data appears on Q0–Q7 on each rising clock edge.",
+    "Load eight bits at once into a 74HC273 register and see them on LEDs. The outputs change only at the rising edge of the clock.",
   truthTable: {
     inputs: ["CLK_edge", "D[7:0]"],
     outputs: ["Q[7:0]"],

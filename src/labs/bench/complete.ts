@@ -149,7 +149,8 @@ function power(circuit: Circuit, board: string): Extra[] {
         color,
         { board, rail: top, col: 60 },
         { board, rail: bot, col: 60 },
-        users.map((p) => p.id),
+        // a jumper added above comes along with its IC
+        users.flatMap((p) => out.find((e) => e.part === p)?.along ?? [p.id]),
       );
   }
   return out;
@@ -262,7 +263,8 @@ export function inputHistory(circuit: Circuit, stepIndex: number): string[] {
   for (const step of circuit.bench!.steps.slice(0, stepIndex + 1)) {
     const on = String(step.set?.[INPUTS]?.on ?? "");
     const last = out[out.length - 1];
-    if (step.pulse) out.push(on, withClock(on, "1"), on);
+    for (let n = Number(step.pulse ?? 0); n > 0; n--)
+      out.push(on, withClock(on, "1"), on);
     if (step.pulse || on === last) continue;
     if (clock >= 0 && last?.[clock] === "1" && on[clock] === "1")
       out.push(withClock(on, "0"));

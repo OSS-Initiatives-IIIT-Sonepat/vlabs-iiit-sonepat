@@ -118,6 +118,50 @@ export const box = (
     right: side(right),
   };
 };
+/** One gate or section of the IC `ref`, as a box of its own. */
+export const part = (
+  ref: string,
+  n: string,
+  ...rest: [
+    x: number,
+    y: number,
+    w: number,
+    label: string,
+    left: string[],
+    right: string[],
+  ]
+): SchematicElement => ({ ...box(`${ref}_${n}`, ...rest), ref });
+/** Input switch `name`, its line leaving at x, y; it comes with the first jumper of that input. */
+export const input = (
+  name: string,
+  x: number,
+  y: number,
+  label = name.toUpperCase(),
+): SchematicElement => {
+  const w = Math.max(26, 10 + label.length * 8);
+  return {
+    type: "terminal",
+    id: `in_${name}`,
+    ref: `w_${name}_1`,
+    x: x - w / 2,
+    y,
+    w,
+    h: 18,
+    label,
+  };
+};
+/** Lamp `name`, 330 Ω and LED to ground, starting at x, y; 132 wide. */
+export const lampAt = (
+  name: string,
+  x: number,
+  y: number,
+  label: string,
+): SchematicElement[] => [
+  sym("resistor", `r_${name}`, x + 30, y, 0, ""),
+  mark("led", `led_${name}`, x + 80, y, label),
+  line(x + 100, y, x + 118, y),
+  gnd(x + 118, y),
+];
 /** A line through the points x1, y1, x2, y2, … */
 export const line = (...xy: number[]): SchematicElement => ({
   type: "wire",

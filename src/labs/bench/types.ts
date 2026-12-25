@@ -26,7 +26,10 @@ export type BenchConfig = {
     set?: Record<string, BenchParams>;
     /** Readings are taken in this step: the Play button asks to be pressed. */
     read?: boolean;
-    /** The clock goes high and low again once the inputs of this step are set. */
-    pulse?: boolean;
+    /**
+     * The clock goes high and low again once the inputs of this step are set,
+     * as many times as given.
+     */
+    pulse?: boolean | number;
   }[];
 };

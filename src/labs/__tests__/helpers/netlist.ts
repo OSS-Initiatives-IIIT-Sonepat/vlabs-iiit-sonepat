@@ -152,6 +152,8 @@ const SYMBOL_PINS: Partial<
 function pinPoints(el: SchematicElement): Point[] {
   // an IC drawn as a box has its pins by name
   if (el.type === "chip") return pinsOf(el);
+  // an input switch: its line leaves on any side
+  if (el.type === "terminal") return pinsOf(el).slice(1, 2);
   const pins = SYMBOL_PINS[el.type];
   if (!pins || !("x" in el)) return [];
   const turn =
@@ -260,6 +262,20 @@ export function compare(
   const symbols: { flip: boolean; pins: { name: string; net: string }[] }[] =
     [];
   for (const [el, nets] of drawn) {
+    if (el.type === "terminal") {
+      const panel = layout.components.find((c) => c.type === "logic_switches");
+      const n = String(panel?.params?.labels)
+        .toLowerCase()
+        .split(" ")
+        .indexOf(el.id.replace("in_", ""));
+      if (!panel || n < 0) onlyDrawn.push(el.id);
+      else
+        symbols.push({
+          flip: false,
+          pins: [{ name: `${panel.id}.${n + 1}`, net: nets[0] }],
+        });
+      continue;
+    }
     const part = layout.components.find((c) => c.id === partOf(el));
     if (!part) {
       if (partOf(el)) onlyDrawn.push(el.id);
