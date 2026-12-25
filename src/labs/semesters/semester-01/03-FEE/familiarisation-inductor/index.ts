@@ -1,0 +1,151 @@
+import { benchLab } from "@/labs/experiments/bench-lab";
+import {
+  ammeter,
+  inductor,
+  generator,
+  resistor,
+  supply,
+  wire,
+} from "@/labs/experiments/bench-parts";
+import { gnd, line, link, mark, sym } from "@/labs/schematics/draw";
+
+/* 5 V peak = 3.536 V RMS behind 50 Ω: I = 3.536 / √(50² + X²), X = 628 Ω at 1 kHz */
+export const familiarisationInductorLab = benchLab({
+  id: "familiarisation-inductor",
+  title: "Familiarisation with Inductors",
+  description:
+    "An inductor passes DC and hinders AC. Measure its current, and see how it changes with frequency, in parallel and in series.",
+  tags: ["inductor", "reactance", "series", "parallel", "coil"],
+  aim: "To study how a inductor behaves with DC and with AC, to find its value from the current, and to verify the rules for series and parallel connection.",
+  theory: [
+    "An inductor is a coil of wire, often with a core of iron or ferrite. A current builds up a magnetic field, which stores the energy $\\tfrac12 LI^2$. The unit is the henry. Values run from microhenries (air coils for radio) to several henries (chokes with an iron core).",
+    "Small inductors look like resistors and carry the same colour code, in microhenries. Larger ones have the value printed on them.",
+    "A voltage appears only while the current changes: $v = L\\,di/dt$. With a steady DC the coil is just a piece of wire with a small resistance. With AC it hinders the current with the reactance $$X_L = 2\\pi fL$$ At 1 kHz, 100 mH has 628 Ω.",
+    "Coils that do not influence each other combine like resistors. In series: $L_s = L_1 + L_2$. In parallel: $$L_p = \\frac{L_1L_2}{L_1 + L_2}$$",
+    "Never switch off the current of a large coil suddenly. The coil tries to keep the current flowing and produces a high voltage. A diode across the coil protects the switch.",
+  ],
+  apparatus: [
+    ["Coils", "100 mH. Quantity: 2"],
+    [
+      "Function generator",
+      "Sine wave, 1 and 2 kHz, 5 V peak, 50 Ω. Quantity: 1",
+    ],
+    ["DC power supply", "5 V, with a 1 kΩ resistor. Quantity: 1"],
+    ["Ammeter", "DC and AC, 0–20 mA. Quantity: 1"],
+    ["Breadboard and wires", "830 tie points. Quantity: 1"],
+  ],
+  drawing: {
+    width: 420,
+    height: 300,
+    caption: "L = V / (2πf·I)",
+    elements: [
+      sym("acsource", "fg", 70, 150, 0, "", ""),
+      line(70, 120, 70, 90),
+      link("fg", 70, 90, 176, 90),
+      mark("ammeter", "am", 200, 90, "I", -90),
+      line(224, 90, 280, 90, 280, 100),
+      sym("inductor", "x1", 280, 130, 90, "L1", "100 mH"),
+      link("w_g1", 280, 160, 280, 240),
+      line(70, 180, 70, 240, 370, 240),
+      gnd(150, 240),
+    ],
+    swaps: [
+      sym("vsource", "psu", 70, 150, 0, "", ""),
+      sym("resistor", "r1", 130, 90, 0, "R", "1 kΩ"),
+      link("r1", 70, 90, 100, 90),
+      link("r1", 160, 90, 176, 90),
+
+      link("x2p", 280, 90, 370, 90, 370, 100),
+      sym("inductor", "x2p", 370, 130, 90, "L2", "100 mH"),
+      link("x2p", 370, 160, 370, 240),
+      link("x2s", 280, 160, 280, 170),
+      sym("inductor", "x2s", 280, 200, 90, "L2", "100 mH"),
+      link("w_g2", 280, 230, 280, 240),
+    ],
+  },
+  steps: [
+    {
+      label: "Place the inductor.",
+      body: "Take a coil of 100 mH and put it from column 5 to column 8. Column 8 goes to ground.",
+      add: [inductor("x1", 0.1, "b5"), wire("w_g1", "a8", "-8", "black")],
+      highlight: "x1",
+      title: "Coil of 100 mH",
+      caption: "A coil of wire on a core",
+    },
+    {
+      label: "Try DC first.",
+      body: "Connect a 5 V DC supply through a 1 kΩ resistor and the ammeter. The current is 5.0 mA, as if the coil were a wire: only the resistor limits it.",
+      add: [
+        supply("psu", "5 V DC", "a20", "-20"),
+        resistor("r1", 1000, "b20"),
+        wire("w_r", "a23", "c2", "red"),
+        ammeter("am", "I", "b2", "a5"),
+      ],
+      set: { psu: { voltage: 5 } },
+      highlight: "am",
+      title: "DC: Only the Resistor Counts",
+      caption: "I = 5 V / 1 kΩ = 5.0 mA",
+      expect: { am: 0.005 },
+    },
+    {
+      label: "Change to AC.",
+      body: "Replace the DC supply by the generator, a sine wave of 1 kHz and 5 V peak (3.54 V RMS), and set the ammeter to AC. It reads 5.61 mA. The impedance is 3.54 V / 5.61 mA = 630 Ω, nearly all of it the reactance of the coil, which gives L = 0.1 H.",
+      drop: ["psu", "r1", "w_r"],
+      add: [generator("fg", "a2", "-2")],
+      set: {
+        fg: { frequency: 1000, amplitude: 5 },
+        am: { mode: "AC A" },
+      },
+      highlight: "fg",
+      title: "AC, 1 kHz",
+      caption: "I = 5.61 mA, X = 628 Ω",
+      expect: { am: 0.005609 },
+    },
+    {
+      label: "Double the frequency.",
+      body: "Set 2 kHz. The current falls to half, 2.81 mA: the reactance of a coil rises with the frequency.",
+      set: { fg: { frequency: 2000 } },
+      highlight: "fg",
+      title: "AC, 2 kHz",
+      caption: "I = 2.81 mA",
+      expect: { am: 0.002811 },
+    },
+    {
+      label: "Connect two in parallel.",
+      body: "Go back to 1 kHz and put a second inductor of the same value next to the first. The current is 11.1 mA, twice as large: together they have 50 mH.",
+      add: [inductor("x2p", 0.1, "c5")],
+      set: { fg: { frequency: 1000 } },
+      highlight: "x2p",
+      title: "Two in Parallel",
+      caption: "I = 11.1 mA: L = 50 mH",
+      expect: { am: 0.011114 },
+    },
+    {
+      label: "Connect two in series.",
+      body: "Move the second inductor to columns 8 and 11, and take column 11 to ground in place of column 8. The current is 2.81 mA, half of the first value: together they have 200 mH.",
+      drop: ["x2p", "w_g1"],
+      add: [inductor("x2s", 0.1, "c8"), wire("w_g2", "a11", "-11", "black")],
+      highlight: "x2s",
+      title: "Two in Series",
+      caption: "I = 2.81 mA: L = 200 mH",
+      expect: { am: 0.002811 },
+    },
+  ],
+  observations: {
+    paragraphs: ["Voltage: 3.54 V RMS from 50 Ω."],
+    table: {
+      headers: ["Connection", "Frequency", "Current (mA)", "L"],
+      rows: [
+        ["One inductor", "DC", "5.0 (1 kΩ)", "–"],
+        ["One inductor", "1 kHz", "5.61", "100 mH"],
+        ["One inductor", "2 kHz", "2.81", "100 mH"],
+        ["Two in parallel", "1 kHz", "11.1", "50 mH"],
+        ["Two in series", "1 kHz", "2.81", "200 mH"],
+      ],
+    },
+  },
+  conclusion: [
+    "The coil let DC through freely and hindered AC, the more the higher the frequency. Its value found from the current is 100 mH.",
+    "Two equal coils gave half the inductance in parallel and twice the inductance in series, like resistors.",
+  ],
+});

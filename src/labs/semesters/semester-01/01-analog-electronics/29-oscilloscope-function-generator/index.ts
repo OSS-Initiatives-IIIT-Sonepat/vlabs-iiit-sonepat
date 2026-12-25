@@ -1,0 +1,153 @@
+import { benchLab } from "@/labs/experiments/bench-lab";
+import { generator, scope, voltmeter } from "@/labs/experiments/bench-parts";
+import { gnd, line, mark, probe, sym } from "@/labs/schematics/draw";
+
+export const oscilloscopeFunctionGeneratorLab = benchLab({
+  id: "oscilloscope-function-generator",
+  title: "Familiarisation with Oscilloscope and Function Generator",
+  description:
+    "Set sine, square and triangular waves, and measure amplitude, frequency, DC offset and RMS value.",
+  tags: [
+    "oscilloscope",
+    "cro",
+    "function generator",
+    "rms",
+    "waveforms",
+    "frequency",
+  ],
+  aim: "To learn the use of the function generator and the oscilloscope: to set a waveform and to measure its peak-to-peak voltage, period, frequency, DC offset and RMS value.",
+  theory: [
+    "An oscilloscope draws voltage against time. The vertical scale is set with VOLTS/DIV, the horizontal scale with TIME/DIV. The screen usually has 8 divisions in height and 10 in width.",
+    "The peak-to-peak voltage is the height of the trace in divisions times VOLTS/DIV. The period T is the length of one cycle in divisions times TIME/DIV, and $$f = \\frac{1}{T}$$",
+    "The trigger starts each sweep at the same point of the wave, for example when it rises through zero. Without it the picture runs across the screen.",
+    "With the coupling on DC the whole signal is shown. With AC a capacitor removes the mean value, which helps to see a small ripple on a large DC voltage.",
+    "A function generator gives sine, square and triangular waves. Amplitude, frequency and DC offset can be set. Its output resistance is 50 Ω.",
+    "An AC voltmeter shows the RMS value. It depends on the shape of the wave. For the peak value $V_p$ it is $V_p/\\sqrt2$ for a sine, $V_p$ for a square and $V_p/\\sqrt3$ for a triangular wave.",
+  ],
+  apparatus: [
+    ["Function generator", "0.1 Hz to 100 kHz, 50 Ω. Quantity: 1"],
+    ["Oscilloscope", "20 MHz, one channel used. Quantity: 1"],
+    ["Digital voltmeter", "DC and true RMS AC. Quantity: 1"],
+    ["Breadboard and leads", "830 tie points. Quantity: 1"],
+  ],
+  parts: {
+    vm: { params: { mode: "AC V" } },
+    cro: { params: { timePerDiv: 0.0002 } },
+  },
+  drawing: {
+    width: 400,
+    height: 250,
+    caption: "Generator, voltmeter and oscilloscope in parallel",
+    elements: [
+      sym("acsource", "fg", 80, 145, 0, "", ""),
+      line(80, 115, 80, 80, 330, 80),
+      mark("voltmeter", "vm", 220, 145, "V"),
+      line(220, 80, 220, 121),
+      line(220, 169, 220, 210),
+      line(80, 175, 80, 210, 220, 210),
+      gnd(150, 210),
+      probe("cro", 330, 80, "CH1"),
+    ],
+  },
+  steps: [
+    {
+      label: "Connect the generator to the oscilloscope.",
+      body: "Connect the output of the generator to column 5 and its ground lead to the ground rail. Put the probe of CH1 on column 5 and its ground clip on the ground rail, and the voltmeter between the same points.",
+      add: [
+        generator("fg", "a5", "-5"),
+        scope("cro", "b5", "-8"),
+        voltmeter("vm", "V", "c5", "-10"),
+      ],
+      highlight: "cro",
+      title: "Generator and Oscilloscope",
+      caption: "All ground leads are joined",
+    },
+    {
+      label: "Set a sine wave.",
+      body: "Set a sine wave of 1 kHz and 5 V peak, and TIME/DIV to 0.2 ms. One cycle takes 5 divisions: T = 1 ms and f = 1 kHz. The trace is 10 V high from peak to peak. The voltmeter reads 3.54 V, which is $5/\\sqrt2$.",
+      set: { fg: { waveform: "sine", frequency: 1000, amplitude: 5 } },
+      highlight: "fg",
+      title: "Sine Wave, 1 kHz",
+      caption: "10 V peak to peak, 3.54 V RMS",
+      expect: { cro: 10, "cro.frequency": 1000, vm: 3.536 },
+    },
+    {
+      label: "Change to a square wave.",
+      body: "Set the waveform to square. The peak-to-peak voltage is still 10 V, but the voltmeter reads 5 V: the voltage is always at +5 V or −5 V.",
+      set: { fg: { waveform: "square" } },
+      highlight: "fg",
+      title: "Square Wave, 1 kHz",
+      caption: "10 V peak to peak, 5 V RMS",
+      expect: { cro: 10, "cro.frequency": 1000, vm: [5, 0.12] },
+    },
+    {
+      label: "Change to a triangular wave.",
+      body: "Set the waveform to triangle. The voltmeter reads 2.89 V, which is $5/\\sqrt3$.",
+      set: { fg: { waveform: "triangle" } },
+      highlight: "fg",
+      title: "Triangular Wave, 1 kHz",
+      caption: "10 V peak to peak, 2.89 V RMS",
+      expect: { cro: [10, 0.25], "cro.frequency": 1000, vm: 2.887 },
+    },
+    {
+      label: "Change the frequency.",
+      body: "Go back to the sine and set 5 kHz. Five cycles now crowd into the space of one. Set TIME/DIV to 50 µs: one cycle takes 4 divisions, T = 0.2 ms.",
+      set: {
+        fg: { waveform: "sine", frequency: 5000 },
+        cro: { timePerDiv: 0.00005 },
+      },
+      highlight: "cro",
+      title: "Sine Wave, 5 kHz",
+      caption: "4 divisions × 50 µs = 0.2 ms",
+      expect: { cro: 10, "cro.frequency": 5000, vm: 3.536 },
+    },
+    {
+      label: "Add a DC offset.",
+      body: "Set the offset to +2 V. The whole trace moves up by 2 V: it now runs from −3 V to +7 V. Peak-to-peak voltage and AC reading stay the same.",
+      set: { fg: { offset: 2 } },
+      highlight: "fg",
+      title: "Offset of +2 V",
+      caption: "From −3 V to +7 V, mean value 2 V",
+      expect: {
+        cro: 10,
+        "cro.mean": [2, 0.05],
+        "cro.min": [-3, 0.05],
+        "cro.max": [7, 0.05],
+        vm: 3.536,
+      },
+    },
+    {
+      label: "Measure the offset with the voltmeter.",
+      body: "Set the voltmeter to DC. It shows the mean value, 2 V, and not the wave on top of it.",
+      set: { vm: { mode: "DC V" } },
+      highlight: "vm",
+      title: "DC Reading",
+      caption: "Mean value 2 V",
+      expect: { vm: 2 },
+    },
+  ],
+  observations: {
+    paragraphs: ["Peak voltage 5 V in all rows."],
+    table: {
+      headers: [
+        "Wave",
+        "f",
+        "TIME/DIV",
+        "Divisions per cycle",
+        "Vpp (V)",
+        "RMS (V)",
+      ],
+      rows: [
+        ["Sine", "1 kHz", "0.2 ms", "5", "10", "3.54"],
+        ["Square", "1 kHz", "0.2 ms", "5", "10", "5.00"],
+        ["Triangle", "1 kHz", "0.2 ms", "5", "10", "2.89"],
+        ["Sine", "5 kHz", "50 µs", "4", "10", "3.54"],
+        ["Sine, offset 2 V", "5 kHz", "50 µs", "4", "10", "3.54"],
+      ],
+    },
+  },
+  conclusion: [
+    "Amplitude and frequency read from the oscilloscope agreed with the settings of the generator.",
+    "Waves with the same peak voltage had different RMS values: 3.54 V for the sine, 5 V for the square and 2.89 V for the triangle. A DC offset moved the trace and did not change its shape.",
+  ],
+});

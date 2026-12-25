@@ -230,6 +230,17 @@ const probed =
     }) satisfies ComponentInstance;
 export const ammeter = probed("ammeter");
 export const voltmeter = probed("voltmeter");
+/** The bench multimeter; its mode is a setting of the lab ("Ohm", "AC A", …). */
+export const multimeter = (
+  id: string,
+  plus: string,
+  minus: string,
+): ComponentInstance => ({
+  id,
+  type: "potentiometer",
+  mountedAt: beside,
+  probes: [at(plus), at(minus)],
+});
 export const generator = (
   id: string,
   out: string,
