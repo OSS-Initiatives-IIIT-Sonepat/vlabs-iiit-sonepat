@@ -1,0 +1,182 @@
+import { benchLab } from "@/labs/experiments/bench-lab";
+import {
+  capacitor,
+  DUAL_12V,
+  dualSupply,
+  generator,
+  opAmp,
+  resistor,
+  scope,
+  wire,
+} from "@/labs/experiments/bench-parts";
+import { gnd, line, mark, probe, sym } from "@/labs/schematics/draw";
+
+/*
+ * Integrator R = 10 kΩ, C = 10 nF, Rf = 100 kΩ, 1 kHz:
+ *   square ±1 V → 20·tanh(0.25) = 4.90 V;  sine 1 V → gain 1.572 → 3.14 V
+ * Differentiator C = 10 nF, Rf = 10 kΩ, Rs = 4.7 kΩ:
+ *   triangle ±1 V, 4 V/ms → ±0.4 V;  sine 1 V → gain 0.602 → 1.20 V
+ */
+export const opampDifferentiatorIntegratorLab = benchLab({
+  id: "opamp-differentiator-integrator",
+  title: "Op-Amp Integrator and Differentiator",
+  description:
+    "An LM741 turns a square wave into a clean 4.9 V triangle and a triangle into a square wave, without the loss of a passive RC circuit.",
+  tags: ["op-amp", "integrator", "differentiator", "lm741", "wave shaping"],
+  aim: "To build an integrator and a differentiator with an op-amp, and to compare their outputs for square, triangular and sine inputs with the theory.",
+  theory: [
+    "An op-amp with negative feedback keeps its inverting input at the voltage of the other input, here 0 V. This point is called a virtual ground. The input current then depends only on the input part, and all of it flows on through the feedback part.",
+    "Integrator: R at the input, C in the feedback. The current $v_i/R$ charges C, so $$v_o = -\\frac{1}{RC}\\int v_i\\,dt$$ A square wave of ±V and period T gives a triangle of $VT/(2RC)$ peak to peak.",
+    "For DC, C is an open circuit and the gain would be that of the bare op-amp; the smallest offset would drive the output to the supply. A resistor $R_f$ across C limits the DC gain to $-R_f/R$. The circuit integrates well above $1/(2\\pi R_f C)$ = 159 Hz.",
+    "Differentiator: C at the input, $R_f$ in the feedback. The current is $C\\,dv_i/dt$ and $$v_o = -R_f C\\,\\frac{dv_i}{dt}$$ Its gain grows with frequency, so noise is amplified and the circuit may oscillate. A small resistor $R_s$ in series with C stops this above $1/(2\\pi R_s C)$ = 3.4 kHz.",
+    "Unlike the passive RC circuits, the output is not small, does not depend on the load, and is a true integral or derivative as long as the op-amp is not saturated.",
+  ],
+  apparatus: [
+    ["Op-amp", "LM741, DIP-8. Quantity: 1"],
+    ["Dual DC power supply", "±12 V. Quantity: 1"],
+    ["Function generator", "Sine, square and triangle, 1 kHz. Quantity: 1"],
+    ["Oscilloscope", "20 MHz. Quantity: 1"],
+    ["Resistors", "4.7 kΩ, 10 kΩ and 100 kΩ, 1/4 W, ±5%"],
+    ["Capacitor", "10 nF. Quantity: 1"],
+    ["Breadboard", "830 tie points. Quantity: 1"],
+  ],
+  parts: {
+    fg: { params: { waveform: "square", resistance: 1 } },
+    fg2: { params: { waveform: "triangle", resistance: 1, frequency: 1000 } },
+    cro: { params: { timePerDiv: 0.0002 } },
+  },
+  drawing: {
+    width: 440,
+    height: 300,
+    caption: "Pin 7 to +12 V, pin 4 to −12 V (not drawn)",
+    undrawn: ["vcc", "vee"],
+    elements: [
+      sym("acsource", "fg", 60, 220, 0, "vi", ""),
+      line(60, 190, 60, 178, 80, 178),
+      line(60, 250, 60, 258),
+      gnd(60, 258),
+      sym("resistor", "r_in", 130, 178, 0, "R", "10 kΩ"),
+      line(80, 178, 100, 178),
+      line(160, 178, 230, 178),
+      mark("op-amp", "u1", 260, 190, "LM741"),
+      line(230, 202, 215, 202, 215, 258),
+      gnd(215, 258),
+      line(200, 178, 200, 65, 230, 65),
+      sym("resistor", "r_f", 260, 65, 0, "Rf", "100 kΩ"),
+      line(290, 65, 330, 65, 330, 190),
+      line(200, 115, 240, 115),
+      sym("capacitor", "c_f", 260, 115, 0, "C", "10 nF"),
+      line(280, 115, 330, 115),
+      line(300, 190, 370, 190),
+      probe("cro", 370, 190, "vo"),
+    ],
+    swaps: [
+      sym("acsource", "fg2", 60, 220, 0, "vi", ""),
+      sym("resistor", "r_s", 110, 178, 0, "Rs", "4.7 kΩ"),
+      line(140, 178, 150, 178),
+      sym("capacitor", "c_in", 170, 178, 0, "C", "10 nF"),
+      line(190, 178, 230, 178),
+      sym("resistor", "r_fd", 260, 65, 0, "Rf", "10 kΩ"),
+    ],
+  },
+  steps: [
+    {
+      label: "Place the op-amp and its supplies.",
+      body: "Insert the LM741 across the centre gap in columns 15 to 18, turned so that pin 1 is in column 18 of the upper half and pin 8 below it. Wire pin 7 to the +12 V rail at the bottom and pin 4 to the −12 V rail at the top. Join the two ground rails and take pin 3 to ground.",
+      add: [
+        ...dualSupply(),
+        ...opAmp("u1", 15),
+        wire("w_in", "u1:IN+", "-16", "black"),
+      ],
+      highlight: "u1",
+      title: "LM741 with ±12 V",
+      caption: "Pin 7 to +12 V, pin 4 to −12 V (not drawn)",
+    },
+    {
+      label: "Wire the integrator.",
+      body: "Insert R = 10 kΩ in row b from column 10 to column 13 and join column 13 to pin 2. On the lower half, insert Rf = 100 kΩ from column 20 to column 23 and C = 10 nF from column 21 to column 22, and jumper the C leads to the ends of Rf. Column 20 goes to pin 6 and column 23 to pin 2.",
+      add: [
+        resistor("r_in", 10000, "b10"),
+        wire("w_r", "r_in.p2", "u1:IN-", "orange"),
+        resistor("r_f", 100000, "h20"),
+        capacitor("c_f", 0.01, "g21"),
+        wire("w_c1", "j20", "j21", "green"),
+        wire("w_c2", "j22", "j23", "green"),
+        wire("w_o", "u1:OUT", "i20", "green"),
+        wire("w_f", "i23", "u1:IN-", "purple"),
+        generator("fg", "a10", "-8"),
+        scope("cro", "u1:OUT", "-24"),
+      ],
+      highlight: "c_f",
+      title: "Integrator: R in, C Feeds Back",
+      caption: "Rf limits the gain for DC to 10",
+    },
+    {
+      label: "Integrate a square wave.",
+      body: "Switch on ±12 V and set a square wave of ±1 V at 1 kHz. The output is a triangle of about 4.9 V peak to peak that falls while the input is positive. The ideal value is $VT/(2RC) = 5$ V; Rf takes the last 2%.",
+      set: { ...DUAL_12V, fg: { frequency: 1000, amplitude: 1 } },
+      highlight: "cro",
+      title: "Square In, Triangle Out",
+      caption: "1 V × 1 ms / (2 × 0.1 ms) = 5 V",
+      expect: { cro: [4.9, 0.1], "cro.frequency": 1000 },
+    },
+    {
+      label: "Integrate a sine wave.",
+      body: "Change the generator to a sine wave of 1 V peak. The output is a sine of 3.14 V peak to peak, that is a gain of 1.57. Without Rf it would be $1/(2\\pi fRC) = 1.59$. Double the frequency yourself: the output halves.",
+      set: { fg: { waveform: "sine" } },
+      highlight: "fg",
+      title: "Sine In, Sine Out",
+      caption: "Gain 1.57 at 1 kHz, falling with f",
+      expect: { cro: [3.14, 0.07] },
+    },
+    {
+      label: "Rebuild as a differentiator.",
+      body: "Switch the generator off. Take R, Rf and C out. Put Rs = 4.7 kΩ in row b from column 8 to column 11, C = 10 nF between columns 11 and 12 in row c, and join column 12 to pin 2. Put Rf = 10 kΩ from column 20 to column 23 on the lower half.",
+      drop: ["r_in", "w_r", "r_f", "c_f", "w_c1", "w_c2", "fg"],
+      add: [
+        resistor("r_s", 4700, "b8"),
+        capacitor("c_in", 0.01, "c11"),
+        wire("w_ci", "c_in.p2", "u1:IN-", "orange"),
+        resistor("r_fd", 10000, "h20"),
+        generator("fg2", "a8", "-8"),
+      ],
+      highlight: "c_in",
+      title: "Differentiator: C in, R Feeds Back",
+      caption: "Rs keeps the gain finite at high frequency",
+    },
+    {
+      label: "Differentiate a triangle.",
+      body: "Set a triangle wave of ±1 V at 1 kHz. It climbs and falls at 4 V/ms, so the output is a square wave of $\\mp R_f C \\times 4000 = \\mp 0.4$ V: 0.8 V peak to peak.",
+      set: { fg2: { amplitude: 1 } },
+      highlight: "cro",
+      title: "Triangle In, Square Out",
+      caption: "10 kΩ × 10 nF × 4000 V/s = 0.4 V",
+      expect: { cro: [0.8, 0.03], "cro.frequency": 1000 },
+    },
+    {
+      label: "Differentiate a sine wave.",
+      body: "Change to a sine wave of 1 V peak. The output is a sine of 1.20 V peak to peak: the gain is close to $2\\pi f R_f C = 0.63$ (Rs takes 4%). Double the frequency yourself: the output doubles.",
+      set: { fg2: { waveform: "sine" } },
+      highlight: "fg2",
+      title: "Sine In, Cosine Out",
+      caption: "Gain 0.63 at 1 kHz, rising with f",
+      expect: { cro: [1.205, 0.03] },
+    },
+  ],
+  observations: {
+    paragraphs: ["Input ±1 V at 1 kHz in every row."],
+    table: {
+      headers: ["Circuit", "Input", "Output shape", "Expected (Vpp)", "Measured (Vpp)"],
+      rows: [
+        ["Integrator", "Square", "Triangle", "4.90", ""],
+        ["Integrator", "Sine", "Sine", "3.14", ""],
+        ["Differentiator", "Triangle", "Square", "0.80", ""],
+        ["Differentiator", "Sine", "Sine", "1.20", ""],
+      ],
+    },
+  },
+  conclusion: [
+    "The op-amp integrator turned a square wave into a triangle and the differentiator turned a triangle into a square wave, with the sizes given by RC.",
+    "The gain of the integrator falls with frequency and that of the differentiator rises. The extra resistors Rf and Rs keep each one stable where the ideal circuit would have an endless gain.",
+  ],
+});

@@ -20,8 +20,6 @@ import * as s1_RcFilters from "./semester-01/01-analog-electronics/14-rc-filters
 import * as s1_RcTransient from "./semester-01/01-analog-electronics/15-rc-transient";
 import * as s1_SeriesRlcResonance from "./semester-01/01-analog-electronics/16-series-rlc-resonance";
 import * as s1_TransistorSwitch from "./semester-01/01-analog-electronics/17-transistor-switch";
-import * as s1_OhmsLaw from "./semester-01/01-analog-electronics/ohms-law";
-import * as s1_RectifiersCapacitorFilters from "./semester-01/01-analog-electronics/rectifiers-capacitor-filters";
 import * as s1_Demux1to2 from "./semester-01/02-computer-application/demux-1to2";
 import * as s1_FullAdder from "./semester-01/02-computer-application/full-adder";
 import * as s1_FullSubtractor from "./semester-01/02-computer-application/full-subtractor";
@@ -198,9 +196,6 @@ export const schematicModules = {
   "semester-01/01-analog-electronics/16-series-rlc-resonance":
     s1_SeriesRlcResonance,
   "semester-01/01-analog-electronics/17-transistor-switch": s1_TransistorSwitch,
-  "semester-01/01-analog-electronics/ohms-law": s1_OhmsLaw,
-  "semester-01/01-analog-electronics/rectifiers-capacitor-filters":
-    s1_RectifiersCapacitorFilters,
   "semester-01/02-computer-application/demux-1to2": s1_Demux1to2,
   "semester-01/02-computer-application/full-adder": s1_FullAdder,
   "semester-01/02-computer-application/full-subtractor": s1_FullSubtractor,

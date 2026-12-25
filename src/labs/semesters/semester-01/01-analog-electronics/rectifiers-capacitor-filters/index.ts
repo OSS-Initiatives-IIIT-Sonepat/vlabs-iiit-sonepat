@@ -1,28 +1,181 @@
-import { buildCircuit, buildLabContent } from "@/labs/experiments/build";
-import { type ExperimentDefinition } from "@/labs/experiments/types";
+import { benchLab } from "@/labs/experiments/bench-lab";
+import {
+  acSource,
+  capacitor,
+  diode,
+  resistor,
+  scope,
+  voltmeter,
+  wire,
+} from "@/labs/experiments/bench-parts";
+import { gnd, line, mark, probe, sym } from "@/labs/schematics/draw";
 
-import { aim } from "./01-aim";
-import { theory } from "./02-theory";
-import { apparatus } from "./03-apparatus";
-import { observations } from "./05-observations";
-import { conclusion } from "./06-conclusion";
-import { components } from "./components";
-import { procedureSteps } from "./04-procedure";
-
-export const rectifiersCapacitorFiltersExperiment: ExperimentDefinition = {
+export const rectifiersCapacitorFiltersLab = benchLab({
   id: "rectifiers-capacitor-filters",
   title: "Rectifiers with Capacitor Filters",
   description:
-    "A full-wave bridge rectifier with swappable smoothing capacitors (10 µF – 1000 µF). " +
-    "Demonstrates how increasing capacitance reduces ripple factor from 0.48 to under 0.001.",
-  components,
-  sections: [aim, theory, apparatus, observations, conclusion],
-  procedureSteps,
-};
-
-export const RectifiersCapacitorFiltersCircuit = buildCircuit(
-  rectifiersCapacitorFiltersExperiment,
-);
-export const RectifiersCapacitorFiltersContent = buildLabContent(
-  rectifiersCapacitorFiltersExperiment,
-);
+    "A bridge rectifier on 9 V AC with 10 µF to 1000 µF across the load. Measure the DC output and the ripple, and watch the ripple shrink as C grows.",
+  tags: ["rectifier", "capacitor filter", "ripple factor", "bridge rectifier", "smoothing"],
+  aim: "To study how a capacitor smooths the output of a full-wave bridge rectifier, and to measure the DC voltage, the ripple voltage and the ripple factor for several capacitors.",
+  theory: [
+    "A bridge rectifier turns both halves of the AC wave the same way up. Without a filter the output rises and falls between zero and the peak 100 times in a second on a 50 Hz supply. Its ripple factor, the ratio of the AC part to the DC part, is about 0.5.",
+    "A capacitor across the load charges to the peak while two of the diodes conduct. When the input falls below the capacitor voltage, all diodes turn off and the capacitor alone feeds the load until the next peak.",
+    "The voltage lost between two peaks is the ripple. For a small ripple $$V_{r(pp)} \\approx \\frac{I_L}{2fC}, \\qquad \\gamma = \\frac{V_{r(pp)}}{2\\sqrt{3}\\,V_{DC}} \\approx \\frac{1}{4\\sqrt{3}\\,f R_L C}$$ where f is the 50 Hz of the supply. Ten times the capacitance gives a tenth of the ripple, and a larger load current gives more ripple.",
+    "The peak is $9\\sqrt{2} = 12.7$ V less two diode drops, about 11.3 V. The diodes now conduct only for a short time near each peak and must deliver the whole charge in that time, so a large capacitor means high current pulses in the diodes.",
+  ],
+  apparatus: [
+    ["Step-down transformer", "230 V to 9 V RMS, 50 Hz. Quantity: 1"],
+    ["Diodes", "1N4007. Quantity: 4"],
+    ["Resistors", "1 kΩ and 470 Ω, 1/2 W, ±5%"],
+    ["Electrolytic capacitors", "10 µF, 47 µF, 220 µF and 1000 µF, 25 V"],
+    ["Oscilloscope", "20 MHz. Quantity: 1"],
+    ["Digital voltmeter", "0–20 V DC. Quantity: 1"],
+    ["Breadboard", "830 tie points. Quantity: 1"],
+  ],
+  parts: { cro: { params: { timePerDiv: 0.005 } } },
+  drawing: {
+    width: 580,
+    height: 290,
+    caption: "The capacitor feeds the load between two peaks",
+    elements: [
+      sym("acsource", "ac", 70, 150, 0, "", ""),
+      line(70, 120, 180, 120),
+      line(70, 180, 110, 180, 110, 150, 260, 150),
+      mark("diode", "d1", 180, 90, "", -90),
+      line(180, 70, 180, 60),
+      line(180, 110, 180, 180),
+      mark("diode", "d3", 180, 200, "", -90),
+      line(180, 220, 180, 240),
+      mark("diode", "d2", 260, 90, "", -90),
+      line(260, 70, 260, 60),
+      line(260, 110, 260, 180),
+      mark("diode", "d4", 260, 200, "", -90),
+      line(260, 220, 260, 240),
+      line(180, 60, 540, 60),
+      line(180, 240, 480, 240),
+      gnd(220, 240),
+      sym("resistor", "rl", 340, 150, 90, "RL", "1 kΩ"),
+      line(340, 60, 340, 120),
+      line(340, 180, 340, 240),
+      sym("capacitor", "c10", 420, 150, 90, "C", "10 µF"),
+      line(420, 60, 420, 130),
+      line(420, 170, 420, 240),
+      mark("voltmeter", "vm", 480, 150, "VDC"),
+      line(480, 60, 480, 126),
+      line(480, 174, 480, 240),
+      probe("cro", 540, 60, "vo"),
+    ],
+    swaps: [
+      sym("capacitor", "c47", 420, 150, 90, "C", "47 µF"),
+      sym("capacitor", "c220", 420, 150, 90, "C", "220 µF"),
+      sym("capacitor", "c1000", 420, 150, 90, "C", "1000 µF"),
+      sym("resistor", "rl2", 340, 150, 90, "RL", "470 Ω"),
+    ],
+  },
+  steps: [
+    {
+      label: "Build the bridge.",
+      body: "Insert D3 in row b from column 5 to column 8 and D1 in row c from column 8 to column 11. Insert D4 in row b from column 14 to column 17 and D2 in row c from column 17 to column 20. The anodes of D3 and D4 (columns 5 and 14) go to the ground rail, and the cathodes of D1 and D2 (columns 11 and 20) are joined: this is the + output.",
+      add: [
+        diode("d3", "b5", "1N4007"),
+        diode("d1", "c8", "1N4007"),
+        diode("d4", "b14", "1N4007"),
+        diode("d2", "c17", "1N4007"),
+        wire("w_d3", "a5", "-5", "black"),
+        wire("w_d4", "a14", "-14", "black"),
+        wire("w_pos", "e11", "e20", "red"),
+      ],
+      highlight: "d1",
+      title: "Bridge of Four Diodes",
+      caption: "All cathode ends of D1 and D2 give the + output",
+    },
+    {
+      label: "Measure without a filter.",
+      body: "Connect the 9 V winding to columns 8 and 17, RL = 1 kΩ from column 20 to column 23 and column 23 to ground, and the oscilloscope and voltmeter to the output. The output is a row of half sine waves at 100 Hz, from 0 to 11.3 V, and the voltmeter shows only 6.8 V.",
+      add: [
+        acSource("ac", "9 V winding", "a8", "a17"),
+        resistor("rl", 1000, "b20"),
+        wire("w_rl", "a23", "-23", "black"),
+        voltmeter("vm", "VDC", "d20", "-26"),
+        scope("cro", "a20", "-28"),
+      ],
+      set: { ac: { voltage: 9 } },
+      highlight: "cro",
+      title: "No Filter",
+      caption: "Mean 6.8 V, falls to 0 V 100 times a second",
+      expect: { cro: [11.3, 0.15], "cro.frequency": 100, vm: [6.8, 0.15] },
+    },
+    {
+      label: "Add 10 µF.",
+      body: "Insert 10 µF between columns 11 and 12 with the + lead in column 11, and take column 12 to ground. The output no longer falls to zero: the ripple is 5.3 V peak to peak and the mean rises to 8.9 V.",
+      add: [
+        capacitor("c10", 10, "b11"),
+        wire("w_c", "a12", "-12", "black"),
+      ],
+      highlight: "c10",
+      title: "C = 10 µF",
+      caption: "Ripple 5.3 V, mean 8.9 V",
+      expect: { cro: [5.31, 0.108], vm: [8.93, 0.05] },
+    },
+    {
+      label: "Replace it by 47 µF.",
+      body: "The ripple falls to 1.73 V and the mean rises to 10.5 V. The ripple factor is $1.73/(2\\sqrt{3} \\times 10.5) = 0.047$.",
+      drop: ["c10"],
+      add: [capacitor("c47", 47, "b11")],
+      highlight: "c47",
+      title: "C = 47 µF",
+      caption: "Ripple 1.73 V, mean 10.5 V",
+      expect: { cro: [1.73, 0.037], vm: [10.54, 0.05] },
+    },
+    {
+      label: "Replace it by 220 µF.",
+      body: "The ripple is 0.42 V and the mean 11.1 V. The estimate $I_L/(2fC) = 11.1\\text{ mA}/(100 \\times 220\\,\\mu\\text{F})$ gives 0.50 V; the real value is lower because the capacitor is recharged for part of the time.",
+      drop: ["c47"],
+      add: [capacitor("c220", 220, "b11")],
+      highlight: "c220",
+      title: "C = 220 µF",
+      caption: "Ripple 0.42 V, mean 11.1 V",
+      expect: { cro: [0.42, 0.01], vm: [11.07, 0.05] },
+    },
+    {
+      label: "Replace it by 1000 µF.",
+      body: "The ripple is only 94 mV on 11.1 V: the output is almost pure DC. From here on, a larger capacitor hardly raises the mean; it only makes the charging pulses in the diodes higher.",
+      drop: ["c220"],
+      add: [capacitor("c1000", 1000, "b11")],
+      highlight: "c1000",
+      title: "C = 1000 µF",
+      caption: "Ripple 94 mV, mean 11.1 V",
+      expect: { cro: [0.0945, 0.004], vm: [11.14, 0.05] },
+    },
+    {
+      label: "Increase the load current.",
+      body: "Go back to 47 µF and change RL to 470 Ω, which doubles the load current. The ripple grows from 1.73 V to 3.13 V and the mean falls to 9.8 V. The filter must be chosen for the largest load current.",
+      drop: ["rl", "c1000"],
+      add: [resistor("rl2", 470, "b20"), capacitor("c47", 47, "b11")],
+      highlight: "rl2",
+      title: "C = 47 µF, RL = 470 Ω",
+      caption: "Ripple 3.13 V, mean 9.8 V",
+      expect: { cro: [3.13, 0.065], vm: [9.84, 0.05] },
+    },
+  ],
+  observations: {
+    paragraphs: [
+      "9 V RMS, 50 Hz, four 1N4007. With a capacitor, $\\gamma = V_{r(pp)}/(2\\sqrt{3}\\,V_{DC})$. Without one, the ripple is not a triangle; for half sine waves $\\gamma$ is 0.48 in theory.",
+    ],
+    table: {
+      headers: ["C", "RL", "VDC (V)", "Ripple (Vpp)", "Ripple factor"],
+      rows: [
+        ["none", "1 kΩ", "6.8", "11.4", "about 0.5"],
+        ["10 µF", "1 kΩ", "8.9", "5.3", "0.17"],
+        ["47 µF", "1 kΩ", "10.5", "1.73", "0.047"],
+        ["220 µF", "1 kΩ", "11.1", "0.42", "0.011"],
+        ["1000 µF", "1 kΩ", "11.1", "0.094", "0.0024"],
+        ["47 µF", "470 Ω", "9.8", "3.13", "0.092"],
+      ],
+    },
+  },
+  conclusion: [
+    "The capacitor raised the DC output from 6.8 V to 11.1 V and cut the ripple from 11.4 V to 94 mV. For small ripple, the ripple factor falls in proportion to 1/C.",
+    "Doubling the load current nearly doubled the ripple. The price of a large capacitor is a short, high pulse of current through the diodes at every peak.",
+  ],
+});

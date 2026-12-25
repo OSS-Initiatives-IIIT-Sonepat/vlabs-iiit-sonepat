@@ -1,0 +1,147 @@
+import { benchLab } from "@/labs/experiments/bench-lab";
+import {
+  ammeter,
+  resistor,
+  supply,
+  voltmeter,
+  wire,
+} from "@/labs/experiments/bench-parts";
+import { gnd, line, mark, sym } from "@/labs/schematics/draw";
+
+/* I = V/R: 1 kΩ 2, 5, 10 mA · 2.2 kΩ at 5 V 2.273 mA, at 10 V 4.545 mA */
+export const ohmsLawLab = benchLab({
+  id: "ohms-law",
+  title: "Verification of Ohm's Law",
+  description:
+    "Raise the voltage across a resistor and read the current: 2, 5 and 10 mA through 1 kΩ. V/I stays the same, and a 2.2 kΩ resistor gives a line of its own.",
+  tags: ["ohm's law", "resistance", "v-i characteristic", "ammeter", "voltmeter"],
+  aim: "To verify Ohm's law by measuring the current through a resistor at several voltages, and to find its resistance from the slope of the V-I graph.",
+  theory: [
+    "Ohm's law says that the current through a conductor is proportional to the voltage across it, as long as its temperature does not change: $$V = IR$$ The constant R is the resistance, in ohms.",
+    "The graph of V against I is a straight line through the origin, and its slope is $R = \\Delta V/\\Delta I$. A conductor with such a graph is called ohmic. Diodes, transistors and hot lamps are not ohmic.",
+    "The ammeter is connected in series, so that the whole current flows through it; its own resistance is very small. The voltmeter is connected in parallel; its resistance (10 MΩ here) is so large that it takes almost no current.",
+    "A resistor turns the power $P = VI = V^2/R$ into heat. For a 1 kΩ, 1/4 W resistor the voltage must stay below $\\sqrt{0.25 \\times 1000} = 15.8$ V.",
+  ],
+  apparatus: [
+    ["DC power supply", "0–30 V, variable. Quantity: 1"],
+    ["Resistors", "1 kΩ and 2.2 kΩ, 1/4 W, ±5%"],
+    ["Digital ammeter", "0–20 mA DC. Quantity: 1"],
+    ["Digital voltmeter", "0–20 V DC. Quantity: 1"],
+    ["Breadboard", "830 tie points. Quantity: 1"],
+    ["Connecting wires", "Single-strand jumper wires. As required"],
+  ],
+  drawing: {
+    width: 400,
+    height: 260,
+    caption: "Ammeter in series, voltmeter in parallel",
+    elements: [
+      sym("vsource", "psu", 90, 145, 0, "V", ""),
+      line(90, 115, 90, 70, 136, 70),
+      mark("ammeter", "am", 160, 70, "I", -90),
+      line(184, 70, 320, 70, 320, 121),
+      sym("resistor", "r1", 240, 145, 90, "R", "1 kΩ"),
+      line(240, 70, 240, 115),
+      line(240, 175, 240, 210),
+      mark("voltmeter", "vm", 320, 145, "V"),
+      line(320, 169, 320, 210, 90, 210, 90, 175),
+      gnd(160, 210),
+    ],
+    swaps: [sym("resistor", "r2", 240, 145, 90, "R", "2.2 kΩ")],
+  },
+  steps: [
+    {
+      label: "Insert the resistor.",
+      body: "Insert the 1 kΩ resistor (brown, black, red) in row b from column 10 to column 13. Take column 13 to the ground rail.",
+      add: [
+        resistor("r1", 1000, "b10"),
+        wire("w_gnd", "a13", "-13", "black"),
+      ],
+      highlight: "r1",
+      title: "The Resistor under Test",
+      caption: "1 kΩ, one end to ground",
+    },
+    {
+      label: "Connect the supply and the ammeter in series.",
+      body: "Connect the + terminal of the supply to column 5 and its − terminal to ground. Connect the ammeter from column 5 (+) to column 10 (−). The current of the resistor now flows through the meter. Keep the supply at 0 V.",
+      add: [
+        supply("psu", "V", "a5", "-3"),
+        ammeter("am", "I", "b5", "a10"),
+      ],
+      highlight: "am",
+      title: "Ammeter in Series",
+      caption: "The same current flows through both",
+    },
+    {
+      label: "Connect the voltmeter in parallel.",
+      body: "Connect the voltmeter across the resistor, + to column 10 and − to ground. With the supply at 0 V both meters read zero. If one does not, look for a wrong connection.",
+      add: [voltmeter("vm", "V", "c10", "-16")],
+      highlight: "vm",
+      title: "Voltmeter in Parallel",
+      caption: "Both meters read 0",
+      expect: { am: [0, 1e-6], vm: [0, 1e-3] },
+    },
+    {
+      label: "Set 2 V.",
+      body: "Raise the supply to 2 V. The ammeter shows 2.00 mA, so $V/I = 1$ kΩ.",
+      set: { psu: { voltage: 2 } },
+      highlight: "am",
+      title: "V = 2 V",
+      caption: "I = 2.00 mA, V/I = 1 kΩ",
+      expect: { am: [2e-3, 0.005e-3], vm: [2, 0.005] },
+    },
+    {
+      label: "Set 5 V.",
+      body: "Raise the supply to 5 V. The current is 5.00 mA. The voltage grew 2.5 times and so did the current. Try other values between 1 V and 10 V with the supply knob.",
+      set: { psu: { voltage: 5 } },
+      highlight: "am",
+      title: "V = 5 V",
+      caption: "I = 5.00 mA, V/I = 1 kΩ",
+      expect: { am: [5e-3, 0.01e-3], vm: [5, 0.01] },
+    },
+    {
+      label: "Set 10 V.",
+      body: "Raise the supply to 10 V. The current is 10.0 mA. The resistor now turns $10 \\times 10 = 100$ mW into heat, well below its 250 mW rating.",
+      set: { psu: { voltage: 10 } },
+      highlight: "am",
+      title: "V = 10 V",
+      caption: "I = 10.0 mA, P = 100 mW",
+      expect: { am: [10e-3, 0.02e-3], vm: [10, 0.01] },
+    },
+    {
+      label: "Repeat with another resistor.",
+      body: "Replace the resistor by 2.2 kΩ. At 10 V the current is only 4.55 mA, so $V/I = 2.2$ kΩ. Its V-I line is steeper than the first one, but just as straight.",
+      drop: ["r1"],
+      add: [resistor("r2", 2200, "b10")],
+      highlight: "r2",
+      title: "R = 2.2 kΩ, V = 10 V",
+      caption: "I = 4.55 mA, V/I = 2.2 kΩ",
+      expect: { am: [4.545e-3, 0.01e-3], vm: [10, 0.01] },
+    },
+    {
+      label: "Check the second resistor at 5 V.",
+      body: "Set 5 V. The current halves to 2.27 mA, and $V/I$ is again 2.2 kΩ. Plot V against I for both resistors and find the slopes.",
+      set: { psu: { voltage: 5 } },
+      highlight: "am",
+      title: "R = 2.2 kΩ, V = 5 V",
+      caption: "I = 2.27 mA, V/I = 2.2 kΩ",
+      expect: { am: [2.273e-3, 0.005e-3] },
+    },
+  ],
+  observations: {
+    paragraphs: ["Fill in the measured current and work out $R = V/I$ for each row."],
+    table: {
+      headers: ["Resistor", "V (V)", "I expected (mA)", "I measured (mA)", "R = V/I (kΩ)"],
+      rows: [
+        ["1 kΩ", "2", "2.00", "", ""],
+        ["1 kΩ", "5", "5.00", "", ""],
+        ["1 kΩ", "10", "10.0", "", ""],
+        ["2.2 kΩ", "5", "2.27", "", ""],
+        ["2.2 kΩ", "10", "4.55", "", ""],
+      ],
+    },
+  },
+  conclusion: [
+    "The current was proportional to the voltage for both resistors, and V/I stayed at 1 kΩ and 2.2 kΩ. Ohm's law holds.",
+    "On a real bench the value of a ±5% resistor differs a little from its colour code, and it drifts when the resistor gets warm.",
+  ],
+});

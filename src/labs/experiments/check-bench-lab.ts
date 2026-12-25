@@ -21,11 +21,19 @@ export function readingsAt(lab: BenchLab, stepIndex: number) {
     errors: t.issues.filter((i) => i.level === "error").map((i) => i.message),
     readings: Object.fromEntries(
       Object.entries(t.components).flatMap(([id, c]) =>
-        c.reading
-          ? [[id, c.reading.value] as const]
-          : c.ledBrightness !== undefined
-            ? [[id, c.ledBrightness] as const]
-            : [],
+        c.trace
+          ? [
+              [id, c.trace.vpp] as const,
+              [`${id}.frequency`, c.trace.frequency ?? 0] as const,
+              [`${id}.mean`, c.trace.mean] as const,
+              [`${id}.min`, c.trace.min] as const,
+              [`${id}.max`, c.trace.max] as const,
+            ]
+          : c.reading
+            ? [[id, c.reading.value] as const]
+            : c.ledBrightness !== undefined
+              ? [[id, c.ledBrightness] as const]
+              : [],
       ),
     ),
   };
@@ -43,14 +51,17 @@ export function problemsOf(lab: BenchLab): string[] {
       if (!known.has(id)) out.push(`settings for unknown part ${id}`);
 
   lab.drawings.forEach((drawing, i) => {
+    const chips = drawing.elements.filter((el) => el.type === "chip");
     for (const issue of lintSchematic(drawing))
       if (
         issue.severity !== "info" &&
-        // a half-built circuit has loose ends; a measured one must not
+        // a half-built circuit has loose ends; a measured one must not,
+        // but for the pins of an IC that wait for a later step
         !(
           issue.code === "UNCONNECTED_PIN" &&
           i > 0 &&
-          !circuit.bench!.steps[i - 1].read
+          (!circuit.bench!.steps[i - 1].read ||
+            chips.some((c) => issue.message.includes(`of ${c.id} `)))
         )
       )
         out.push(
@@ -88,7 +99,11 @@ export function problemsOf(lab: BenchLab): string[] {
     );
     out.push(...wrong.map((w) => `${at}: ${w}`));
     out.push(...onlyDrawn.map((w) => `${at}: ${w} is drawn but not shown`));
-    out.push(...notDrawn.map((w) => `${at}: ${w} is not drawn`));
+    out.push(
+      ...notDrawn
+        .filter((id) => !lab.undrawn.includes(id))
+        .map((w) => `${at}: ${w} is not drawn`),
+    );
 
     const expected = Object.entries(lab.expect[i]);
     if (!expected.length) return;

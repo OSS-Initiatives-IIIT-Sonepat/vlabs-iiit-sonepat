@@ -19,6 +19,8 @@ export type Drawing = {
   elements: SchematicElement[];
   /** Parts that take another's place later on: left out of the whole circuit. */
   swaps?: SchematicElement[];
+  /** Parts with no symbol: an op-amp is drawn without its supplies. */
+  undrawn?: string[];
 };
 
 type Of<T extends SchematicElement["type"]> = Extract<
@@ -149,21 +151,29 @@ function cut(lines: Of<"wire">[], pins: Pt[]): Edge[] {
     ...pins,
     ...lines.flatMap((l) => [l.points[0], l.points[l.points.length - 1]]),
   ];
-  return lines.flatMap((l) =>
-    l.points.slice(1).flatMap((b, i) => {
-      const a = l.points[i];
-      const inside = stops
-        .filter((p) => strictlyBetween(p, a, b))
-        .sort(
-          (p, q) =>
-            Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y),
+  const seen = new Set<string>();
+  const once = ([a, b]: Edge) => {
+    const id = [key(a), key(b)].sort().join(" ");
+    return !seen.has(id) && !!seen.add(id);
+  };
+  return lines
+    .flatMap((l) =>
+      l.points.slice(1).flatMap((b, i) => {
+        const a = l.points[i];
+        const inside = stops
+          .filter((p) => strictlyBetween(p, a, b))
+          .sort(
+            (p, q) =>
+              Math.hypot(p.x - a.x, p.y - a.y) -
+              Math.hypot(q.x - a.x, q.y - a.y),
+          );
+        const path = [a, ...inside, b].filter(
+          (p, k, all) => k === 0 || key(p) !== key(all[k - 1]),
         );
-      const path = [a, ...inside, b].filter(
-        (p, k, all) => k === 0 || key(p) !== key(all[k - 1]),
-      );
-      return path.slice(1).map((p, k): Edge => [path[k], p]);
-    }),
-  );
+        return path.slice(1).map((p, k): Edge => [path[k], p]);
+      }),
+    )
+    .filter(once);
 }
 
 /** Drops lines that lead nowhere, end by end. */
@@ -207,6 +217,20 @@ function chain(edges: Edge[], breaks: ReadonlySet<string>): Pt[][] {
   return out;
 }
 
+/** A probe's tip is a disc, and lines stop at its edge. */
+const PROBE_RADIUS = 6;
+function stopAt(probes: ReadonlySet<string>, points: Pt[]): Pt[] {
+  const short = (tip: Pt, next: Pt): Pt => {
+    if (!probes.has(key(tip))) return tip;
+    const f = PROBE_RADIUS / Math.hypot(next.x - tip.x, next.y - tip.y);
+    return { x: tip.x + (next.x - tip.x) * f, y: tip.y + (next.y - tip.y) * f };
+  };
+  const n = points.length - 1;
+  return points.map((p, i) =>
+    i === 0 ? short(p, points[1]) : i === n ? short(p, points[n - 1]) : p,
+  );
+}
+
 export function drawStep(
   drawing: Drawing,
   view: {
@@ -239,6 +263,12 @@ export function drawStep(
   );
   const edges = prune(cut(lines, allPins), held);
 
+  const probes = new Set(
+    symbols
+      .filter((el) => el.type === "probe")
+      .flatMap(pinsOf)
+      .map(key),
+  );
   const count = new Map<string, number>();
   const at = new Map<string, Pt>();
   const touched = new Set(edges.flat().map(key));
@@ -271,7 +301,7 @@ export function drawStep(
         (points, i): SchematicElement => ({
           type: "wire",
           id: `line${i}`,
-          points,
+          points: stopAt(probes, points),
         }),
       ),
       ...dots.map((k): SchematicElement => ({

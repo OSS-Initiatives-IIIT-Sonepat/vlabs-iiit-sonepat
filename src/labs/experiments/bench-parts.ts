@@ -107,7 +107,10 @@ export const transistor = (
   type: "npn-bjt" | "pnp-bjt" | "n-mosfet" | "p-mosfet" | "n-jfet" | "p-jfet",
   hole: string,
 ): ComponentInstance => ({ id, type, mountedAt: mount(hole) });
-/** An 8-pin IC across the centre gap, its left end in column `col`. */
+/**
+ * An 8-pin IC across the centre gap, its left end in column `col`. It is
+ * turned so that pins 1 to 4 sit on the upper half, from right to left.
+ */
 export const dip8 = (
   id: string,
   type: "op-amp" | "timer-555",
@@ -190,3 +193,17 @@ export const wattmeter = (
   mountedAt: beside,
   leads: [at(m), at(l), at(c), at(v)],
 });
+
+/** ±12 V for op-amps: + on the bottom + rail, − on the top + rail, common ground. */
+export const dualSupply = (): ComponentInstance[] => [
+  supply("vcc", "+12 V", "b+2", "b-2"),
+  supply("vee", "−12 V", "-2", "+2"),
+  wire("w_gnd", "-1", "b-1", "black"),
+];
+/** An LM741 with its supply pins wired to the rails of `dualSupply`. */
+export const opAmp = (id: string, col: number): ComponentInstance[] => [
+  dip8(id, "op-amp", col),
+  wire(`w_${id}_vcc`, `${id}:V+`, `b+${col + 2}`, "red"),
+  wire(`w_${id}_vee`, `${id}:V-`, `+${col}`, "white"),
+];
+export const DUAL_12V = { vcc: { voltage: 12 }, vee: { voltage: 12 } };

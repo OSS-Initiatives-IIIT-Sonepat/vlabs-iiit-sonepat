@@ -31,7 +31,11 @@ export type BenchLabStep = {
   /** Heading and footnote of the schematic. */
   title: string;
   caption: string;
-  /** Meter id → value the text gives, with its tolerance (2 % if left out). */
+  /**
+   * Meter id → value the text gives, with its tolerance (2 % if left out).
+   * A scope gives peak-to-peak volts; `id.frequency`, `id.mean`, `id.min` and
+   * `id.max` are the other numbers on its screen.
+   */
   expect?: Record<string, number | [value: number, tolerance: number]>;
 };
 
@@ -56,6 +60,7 @@ export type BenchLab = {
   content: LabContent;
   tags: string[];
   drawings: SchematicData[];
+  undrawn: string[];
   expect: Record<string, [value: number, tolerance: number]>[];
 };
 
@@ -67,7 +72,10 @@ export function benchLab(source: BenchLabSource): BenchLab {
   const procedureSteps = source.steps.map((step) => {
     for (const id of step.drop ?? []) shown.delete(id);
     for (const part of step.add ?? []) {
-      if (!components.some((c) => c.id === part.id)) components.push(part);
+      const before = components.find((c) => c.id === part.id);
+      if (!before) components.push(part);
+      else if (JSON.stringify(before) !== JSON.stringify(part))
+        throw new Error(`${source.id}: ${part.id} was somewhere else before`);
       shown.add(part.id);
     }
     const schematic = drawStep(drawing, {
@@ -137,6 +145,7 @@ export function benchLab(source: BenchLabSource): BenchLab {
     content: buildLabContent(experiment),
     tags: source.tags,
     drawings: [whole, ...drawings],
+    undrawn: drawing.undrawn ?? [],
     expect: source.steps.map((s) =>
       Object.fromEntries(
         Object.entries(s.expect ?? {}).map(([id, e]) => [
