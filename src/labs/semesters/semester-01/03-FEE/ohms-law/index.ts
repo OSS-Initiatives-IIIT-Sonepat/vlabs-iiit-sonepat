@@ -14,7 +14,13 @@ export const ohmsLawLab = benchLab({
   title: "Verification of Ohm's Law",
   description:
     "Raise the voltage across a resistor and read the current: 2, 5 and 10 mA through 1 kΩ. V/I stays the same, and a 2.2 kΩ resistor gives a line of its own.",
-  tags: ["ohm's law", "resistance", "v-i characteristic", "ammeter", "voltmeter"],
+  tags: [
+    "ohm's law",
+    "resistance",
+    "v-i characteristic",
+    "ammeter",
+    "voltmeter",
+  ],
   aim: "To verify Ohm's law by measuring the current through a resistor at several voltages, and to find its resistance from the slope of the V-I graph.",
   theory: [
     "Ohm's law says that the current through a conductor is proportional to the voltage across it, as long as its temperature does not change: $$V = IR$$ The constant R is the resistance, in ohms.",
@@ -52,10 +58,7 @@ export const ohmsLawLab = benchLab({
     {
       label: "Insert the resistor.",
       body: "Insert the 1 kΩ resistor (brown, black, red) in row b from column 10 to column 13. Take column 13 to the ground rail.",
-      add: [
-        resistor("r1", 1000, "b10"),
-        wire("w_gnd", "a13", "-13", "black"),
-      ],
+      add: [resistor("r1", 1000, "b10"), wire("w_gnd", "a13", "-13", "black")],
       highlight: "r1",
       title: "The Resistor under Test",
       caption: "1 kΩ, one end to ground",
@@ -63,10 +66,7 @@ export const ohmsLawLab = benchLab({
     {
       label: "Connect the supply and the ammeter in series.",
       body: "Connect the + terminal of the supply to column 5 and its − terminal to ground. Connect the ammeter from column 5 (+) to column 10 (−). The current of the resistor now flows through the meter. Keep the supply at 0 V.",
-      add: [
-        supply("psu", "V", "a5", "-3"),
-        ammeter("am", "I", "b5", "a10"),
-      ],
+      add: [supply("psu", "V", "a5", "-3"), ammeter("am", "I", "b5", "a10")],
       highlight: "am",
       title: "Ammeter in Series",
       caption: "The same current flows through both",
@@ -128,9 +128,17 @@ export const ohmsLawLab = benchLab({
     },
   ],
   observations: {
-    paragraphs: ["Fill in the measured current and work out $R = V/I$ for each row."],
+    paragraphs: [
+      "Fill in the measured current and work out $R = V/I$ for each row.",
+    ],
     table: {
-      headers: ["Resistor", "V (V)", "I expected (mA)", "I measured (mA)", "R = V/I (kΩ)"],
+      headers: [
+        "Resistor",
+        "V (V)",
+        "I expected (mA)",
+        "I measured (mA)",
+        "R = V/I (kΩ)",
+      ],
       rows: [
         ["1 kΩ", "2", "2.00", "", ""],
         ["1 kΩ", "5", "5.00", "", ""],

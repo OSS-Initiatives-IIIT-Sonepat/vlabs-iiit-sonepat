@@ -17,7 +17,12 @@ export const kelvinDoubleBridgeLab = benchLab({
   title: "Low Resistance by Kelvin's Double Bridge",
   description:
     "A Wheatstone bridge reads a 0.2 Ω resistor as 0.1 Ω or 0.3 Ω, because of the connecting link. A second pair of ratio arms removes the error.",
-  tags: ["kelvin double bridge", "low resistance", "wheatstone bridge", "contact resistance"],
+  tags: [
+    "kelvin double bridge",
+    "low resistance",
+    "wheatstone bridge",
+    "contact resistance",
+  ],
   aim: "To measure a resistance below 1 Ω with Kelvin's double bridge, and to show the error that the connecting link causes in a Wheatstone bridge.",
   theory: [
     "Connecting wires and contacts have resistances of some milliohms to a tenth of an ohm. In the measurement of 1 kΩ this does not matter; in the measurement of 0.2 Ω it ruins the result.",
@@ -112,10 +117,7 @@ export const kelvinDoubleBridgeLab = benchLab({
       label: "Wheatstone bridge, detector at the S end.",
       body: "Move the detector to the S end of the link and set P = 3 kΩ. The detector reads zero again, and now the bridge says 0.3 Ω. The link was counted with X. The true value lies somewhere between the two.",
       drop: ["w_da", "p1"],
-      add: [
-        resistor("p3", 3000, "i8"),
-        wire("w_db", "e14", "e23", "green"),
-      ],
+      add: [resistor("p3", 3000, "i8"), wire("w_db", "e14", "e23", "green")],
       highlight: "w_db",
       title: "Wheatstone, Detector at the S End",
       caption: "Balance at P/Q = 3: X = 0.3 Ω, wrong",

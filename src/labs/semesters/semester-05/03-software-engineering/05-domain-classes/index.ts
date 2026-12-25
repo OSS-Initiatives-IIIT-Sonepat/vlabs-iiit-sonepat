@@ -8,38 +8,99 @@ const ROLES = [
   ["same", "Same as another noun"],
   ["outside", "Outside the system"],
 ] as const;
-const NOUNS: readonly [id: string, noun: string, role: string, why: string][] = [
-  ["member", "member", "class", "The system keeps data about each member."],
-  ["reader", "reader", "same", "The text uses it for the same person as member."],
-  ["name", "name", "attribute", "It is one value that describes a member."],
-  ["book", "book", "class", "It has its own data: title, ISBN, authors."],
-  ["title", "title", "attribute", "It is one value that describes a book."],
-  ["copy", "copy", "class", "It has a number and a state, and it is what is lent."],
-  ["loan", "loan", "class", "It joins a member and a copy and has its own dates."],
-  ["due", "due date", "attribute", "It is one value of a loan."],
-  ["fine", "fine", "class", "It has an amount and a paid mark, and it outlives the loan."],
-  ["building", "building", "outside", "The system stores nothing about the building."],
-];
+const NOUNS: readonly [id: string, noun: string, role: string, why: string][] =
+  [
+    ["member", "member", "class", "The system keeps data about each member."],
+    [
+      "reader",
+      "reader",
+      "same",
+      "The text uses it for the same person as member.",
+    ],
+    ["name", "name", "attribute", "It is one value that describes a member."],
+    ["book", "book", "class", "It has its own data: title, ISBN, authors."],
+    ["title", "title", "attribute", "It is one value that describes a book."],
+    [
+      "copy",
+      "copy",
+      "class",
+      "It has a number and a state, and it is what is lent.",
+    ],
+    [
+      "loan",
+      "loan",
+      "class",
+      "It joins a member and a copy and has its own dates.",
+    ],
+    ["due", "due date", "attribute", "It is one value of a loan."],
+    [
+      "fine",
+      "fine",
+      "class",
+      "It has an amount and a paid mark, and it outlives the loan.",
+    ],
+    [
+      "building",
+      "building",
+      "outside",
+      "The system stores nothing about the building.",
+    ],
+  ];
 const controls: Control[] = [
-  ...NOUNS.map(([id, noun, role, why]) => question(id, `“${noun}”`, ROLES, role, why)),
-  question("resp", "Which class should compute the number of days a loan is late?", [["member", "Member"], ["copy", "Copy"], ["loan", "Loan"], ["fine", "Fine"]], "loan", "Give a task to the class that has the data. The due date is in Loan."),
+  ...NOUNS.map(([id, noun, role, why]) =>
+    question(id, `“${noun}”`, ROLES, role, why),
+  ),
+  question(
+    "resp",
+    "Which class should compute the number of days a loan is late?",
+    [
+      ["member", "Member"],
+      ["copy", "Copy"],
+      ["loan", "Loan"],
+      ["fine", "Fine"],
+    ],
+    "loan",
+    "Give a task to the class that has the data. The due date is in Loan.",
+  ),
 ];
-const BOXES: readonly [id: string, label: string, x: number, y: number, attributes: string[], operations: string[]][] = [
+const BOXES: readonly [
+  id: string,
+  label: string,
+  x: number,
+  y: number,
+  attributes: string[],
+  operations: string[],
+][] = [
   ["member", "Member", 100, 75, ["memberNo"], ["canBorrow()"]],
   ["loan", "Loan", 310, 75, ["issueDate"], []],
   ["copy", "Copy", 520, 75, ["copyNo", "state"], []],
   ["fine", "Fine", 310, 225, ["amount", "paid"], ["pay()"]],
   ["book", "Book", 520, 225, ["isbn", "author"], []],
 ];
-const OWNER: Record<string, [string, string]> = { name: ["member", "name"], title: ["book", "title"], due: ["loan", "dueDate"] };
-const LINKS = [["member", "loan"], ["loan", "copy"], ["loan", "fine"], ["copy", "book"]] as const;
+const OWNER: Record<string, [string, string]> = {
+  name: ["member", "name"],
+  title: ["book", "title"],
+  due: ["loan", "dueDate"],
+};
+const LINKS = [
+  ["member", "loan"],
+  ["loan", "copy"],
+  ["loan", "fine"],
+  ["copy", "book"],
+] as const;
 
 export const domainClassesLab = modelLab({
   id: "identifying-domain-classes",
   title: "Identifying Domain Classes from a Problem Statement",
   description:
     "Collect the nouns of a problem statement, decide which are classes, attributes, synonyms or outside the system, and watch the domain model take shape.",
-  tags: ["domain model", "classes", "noun analysis", "object-oriented analysis", "attributes"],
+  tags: [
+    "domain model",
+    "classes",
+    "noun analysis",
+    "object-oriented analysis",
+    "attributes",
+  ],
   aim: "To find the domain classes and their attributes in a problem statement by noun analysis.",
   theory: [
     "The **domain model** shows the important things of a problem and how they are connected, before any program is designed. Each kind of thing becomes a **class**.",
@@ -57,14 +118,41 @@ export const domainClassesLab = modelLab({
   compute: (v) => {
     const shown = BOXES.filter(([id]) => v[id] === "class");
     const names = new Set(shown.map(([id]) => id));
-    const extra = ["reader", "name", "title", "due", "building"].filter((id) => v[id] === "class");
-    const boxes: DiagramNode[] = shown.map(([id, label, x, y, attributes, operations]) => {
-      const a = [...attributes, ...Object.entries(OWNER).filter(([noun, [owner]]) => owner === id && v[noun] === "attribute").map(([, [, n]]) => n)];
-      const o = [...operations, ...(v.resp === id ? ["daysLate()"] : [])];
-      return { id, label, x, y, w: 130, h: 23 + a.length * 13 + 7 + Math.max(o.length, 1) * 13 + 7, shape: "box", rows: [a, o] };
-    });
+    const extra = ["reader", "name", "title", "due", "building"].filter(
+      (id) => v[id] === "class",
+    );
+    const boxes: DiagramNode[] = shown.map(
+      ([id, label, x, y, attributes, operations]) => {
+        const a = [
+          ...attributes,
+          ...Object.entries(OWNER)
+            .filter(
+              ([noun, [owner]]) => owner === id && v[noun] === "attribute",
+            )
+            .map(([, [, n]]) => n),
+        ];
+        const o = [...operations, ...(v.resp === id ? ["daysLate()"] : [])];
+        return {
+          id,
+          label,
+          x,
+          y,
+          w: 130,
+          h: 23 + a.length * 13 + 7 + Math.max(o.length, 1) * 13 + 7,
+          shape: "box",
+          rows: [a, o],
+        };
+      },
+    );
     const wrong: DiagramNode[] = extra.map((id, i) => ({
-      id: `x-${id}`, x: 60 + i * 84, y: 330, w: 78, h: 36, shape: "box", label: NOUNS.find(([n]) => n === id)![1], tone: "faint",
+      id: `x-${id}`,
+      x: 60 + i * 84,
+      y: 330,
+      w: 78,
+      h: 36,
+      shape: "box",
+      label: NOUNS.find(([n]) => n === id)![1],
+      tone: "faint",
     }));
     return {
       views: [
@@ -76,15 +164,32 @@ export const domainClassesLab = modelLab({
           nodes: [
             ...boxes,
             ...wrong,
-            ...(boxes.length + wrong.length ? [] : [{ id: "empty", x: 310, y: 150, w: 300, h: 40, shape: "text", label: "No classes yet. Sort the nouns." } as const]),
+            ...(boxes.length + wrong.length
+              ? []
+              : [
+                  {
+                    id: "empty",
+                    x: 310,
+                    y: 150,
+                    w: 300,
+                    h: 40,
+                    shape: "text",
+                    label: "No classes yet. Sort the nouns.",
+                  } as const,
+                ]),
           ],
-          edges: LINKS.filter(([a, b]) => names.has(a) && names.has(b)).map(([from, to]) => ({ from, to, head: "none" })),
+          edges: LINKS.filter(([a, b]) => names.has(a) && names.has(b)).map(
+            ([from, to]) => ({ from, to, head: "none" }),
+          ),
         },
         {
           kind: "table",
           title: "Noun list",
           headers: ["Noun", "Your decision"],
-          rows: NOUNS.map(([id, noun]) => [noun, ROLES.find(([r]) => r === v[id])?.[1] ?? "open"]),
+          rows: NOUNS.map(([id, noun]) => [
+            noun,
+            ROLES.find(([r]) => r === v[id])?.[1] ?? "open",
+          ]),
         },
       ],
       readings: [

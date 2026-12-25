@@ -69,6 +69,7 @@ export type DiagramNode = {
     | "round"
     | "oval"
     | "diamond"
+    | "double-diamond"
     | "circle"
     | "actor"
     | "store"

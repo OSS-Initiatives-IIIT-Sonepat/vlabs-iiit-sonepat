@@ -1,5 +1,13 @@
 import { modelLab } from "@/labs/model/model-lab";
-import { fourier, linspace, partialSum, range, sum, type Wave, waveAt } from "@/labs/model/signals";
+import {
+  fourier,
+  linspace,
+  partialSum,
+  range,
+  sum,
+  type Wave,
+  waveAt,
+} from "@/labs/model/signals";
 import { curve, stemPlot, stems } from "@/labs/model/views";
 
 const SHOWN = 15;
@@ -24,20 +32,55 @@ export const fourierCoefficientsLab = modelLab({
     ["Displays", "Wave with its partial sum, and the first 15 amplitudes"],
   ],
   controls: [
-    { kind: "choice", id: "wave", label: "Wave", options: [["square", "Square"], ["triangle", "Triangle"], ["sawtooth", "Sawtooth"], ["pulse", "Pulse"]], value: "square" },
-    { kind: "range", id: "terms", label: "Harmonics used", min: 1, max: 50, step: 1, value: 1 },
-    { kind: "range", id: "duty", label: "Duty cycle (pulse)", min: 0.05, max: 0.5, step: 0.05, value: 0.25 },
+    {
+      kind: "choice",
+      id: "wave",
+      label: "Wave",
+      options: [
+        ["square", "Square"],
+        ["triangle", "Triangle"],
+        ["sawtooth", "Sawtooth"],
+        ["pulse", "Pulse"],
+      ],
+      value: "square",
+    },
+    {
+      kind: "range",
+      id: "terms",
+      label: "Harmonics used",
+      min: 1,
+      max: 50,
+      step: 1,
+      value: 1,
+    },
+    {
+      kind: "range",
+      id: "duty",
+      label: "Duty cycle (pulse)",
+      min: 0.05,
+      max: 0.5,
+      step: 0.05,
+      value: 0.25,
+    },
   ],
   compute: (v) => {
     const wave = v.wave as Wave;
     const terms = Number(v.terms);
     const duty = Number(v.duty);
     const series = (t: number) => partialSum(wave, terms, t, duty);
-    const amp = range(SHOWN + 1).map((n) => Math.hypot(...fourier(wave, n, duty)));
-    const mean = { square: 1, triangle: 1 / 3, sawtooth: 1 / 3, pulse: duty }[wave];
+    const amp = range(SHOWN + 1).map((n) =>
+      Math.hypot(...fourier(wave, n, duty)),
+    );
+    const mean = { square: 1, triangle: 1 / 3, sawtooth: 1 / 3, pulse: duty }[
+      wave
+    ];
     const power =
       fourier(wave, 0, duty)[0] ** 2 +
-      sum(range(terms, 1).map((n) => Math.hypot(...fourier(wave, n, duty)) ** 2 / 2));
+      sum(
+        range(terms, 1).map(
+          (n) => Math.hypot(...fourier(wave, n, duty)) ** 2 / 2,
+        ),
+      );
     const [a1, b1] = fourier(wave, 1, duty);
     return {
       views: [
@@ -52,15 +95,35 @@ export const fourierCoefficientsLab = modelLab({
             curve("sum", series, 0, 2, 1001),
           ],
         },
-        stemPlot("Amplitude of each harmonic (n = 0 is the mean)", [stems("amplitude", amp)], "amplitude"),
+        stemPlot(
+          "Amplitude of each harmonic (n = 0 is the mean)",
+          [stems("amplitude", amp)],
+          "amplitude",
+        ),
       ],
       readings: [
         { id: "a0", label: "Mean a₀", value: fourier(wave, 0, duty)[0] },
         { id: "a1", label: "a₁", value: a1, digits: 3 },
         { id: "b1", label: "b₁", value: b1, digits: 3 },
-        { id: "third", label: "3rd harmonic / 1st", value: amp[3] / amp[1], digits: 3 },
-        { id: "power", label: "Power in the sum", value: (100 * power) / mean, unit: "%", digits: 1 },
-        { id: "peak", label: "Peak of the sum", value: Math.max(...linspace(0, 1, 4001).map(series)), digits: 3 },
+        {
+          id: "third",
+          label: "3rd harmonic / 1st",
+          value: amp[3] / amp[1],
+          digits: 3,
+        },
+        {
+          id: "power",
+          label: "Power in the sum",
+          value: (100 * power) / mean,
+          unit: "%",
+          digits: 1,
+        },
+        {
+          id: "peak",
+          label: "Peak of the sum",
+          value: Math.max(...linspace(0, 1, 4001).map(series)),
+          digits: 3,
+        },
       ],
     };
   },

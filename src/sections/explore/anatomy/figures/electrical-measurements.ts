@@ -81,10 +81,9 @@ export default function electricalMeasurements(): FigureDef<State> {
   // The dial of the known arm.
   const D: Plane = [84, 4];
   s.cyl(D[0], D[1], 17, 0, 3, { tone: "lo" }, 48, 0.5);
-  s.line(
-    k.radialTicks(D[0], D[1], 15.5, 20, 5, 3, [2, 3.5], P, 0).major,
-    { tone: "mid" },
-  );
+  s.line(k.radialTicks(D[0], D[1], 15.5, 20, 5, 3, [2, 3.5], P, 0).major, {
+    tone: "mid",
+  });
   knob(s, D[0], D[1], 3, 9, 6);
   const pointer = (r: number) => {
     const a = ((r - 60) / 120) * 4 - 2;

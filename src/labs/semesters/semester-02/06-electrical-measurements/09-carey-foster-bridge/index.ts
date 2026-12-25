@@ -18,7 +18,13 @@ export const careyFosterBridgeLab = benchLab({
   title: "Capacitance by Carey Foster Bridge",
   description:
     "Measure a capacitor against a mutual inductance. One arm of the bridge is a plain wire, and C = M/(R1·R2) = 0.1 µF at the null.",
-  tags: ["carey foster bridge", "capacitance", "mutual inductance", "heydweiller", "ac bridge"],
+  tags: [
+    "carey foster bridge",
+    "capacitance",
+    "mutual inductance",
+    "heydweiller",
+    "ac bridge",
+  ],
   aim: "To measure the capacitance of a capacitor in terms of a known mutual inductance with the Carey Foster bridge.",
   theory: [
     "The Carey Foster bridge compares a capacitance with a mutual inductance M. The same circuit, used the other way round to measure M, is called the Heydweiller bridge.",
@@ -75,10 +81,7 @@ export const careyFosterBridgeLab = benchLab({
     {
       label: "Place the mutual inductor.",
       body: "Set the mutual inductor across the centre gap in columns 8 and 11: the primary P1-P2 on the upper half, the secondary S1-S2 on the lower half. Join P1 (column 8, upper half) to S1 (column 8, lower half). This is point A of the bridge. The direction matters: with the primary the other way round the two voltages add and no null can be found.",
-      add: [
-        mutualInductor("m", 0.01, 8),
-        wire("w_a", "d8", "g8", "yellow"),
-      ],
+      add: [mutualInductor("m", 0.01, 8), wire("w_a", "d8", "g8", "yellow")],
       highlight: "m",
       title: "Mutual Inductor",
       caption: "Primary in the source line, secondary in the arm AB",

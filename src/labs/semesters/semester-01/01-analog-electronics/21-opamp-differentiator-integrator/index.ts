@@ -166,7 +166,13 @@ export const opampDifferentiatorIntegratorLab = benchLab({
   observations: {
     paragraphs: ["Input ±1 V at 1 kHz in every row."],
     table: {
-      headers: ["Circuit", "Input", "Output shape", "Expected (Vpp)", "Measured (Vpp)"],
+      headers: [
+        "Circuit",
+        "Input",
+        "Output shape",
+        "Expected (Vpp)",
+        "Measured (Vpp)",
+      ],
       rows: [
         ["Integrator", "Square", "Triangle", "4.90", ""],
         ["Integrator", "Sine", "Sine", "3.14", ""],

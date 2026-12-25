@@ -6,7 +6,13 @@ export const owenBridgeLab = bridgeLab({
   title: "Self-Inductance by Owen's Bridge",
   description:
     "R2 and C2 sit in one arm and are adjusted one after the other. The coil comes out at 100 mH and 100 Ω, at any frequency.",
-  tags: ["owen bridge", "inductance", "ac bridge", "null method", "standard capacitor"],
+  tags: [
+    "owen bridge",
+    "inductance",
+    "ac bridge",
+    "null method",
+    "standard capacitor",
+  ],
   aim: "To measure the self-inductance and the resistance of a coil in terms of capacitance with Owen's bridge.",
   theory: [
     "In Owen's bridge the arm opposite the coil is a fixed standard capacitor $C_1$. One of the other arms holds the two adjustable parts, $R_2$ and $C_2$ in series; the last arm is a fixed resistor $R_3$.",

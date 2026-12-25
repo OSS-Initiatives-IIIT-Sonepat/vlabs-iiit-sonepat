@@ -167,7 +167,10 @@ function TableFigure({ view }: { view: TableView }) {
           </thead>
           <tbody>
             {view.rows.map((row, i) => (
-              <tr key={i} className={view.marked?.includes(i) ? "bg-[#e8f1fc]" : ""}>
+              <tr
+                key={i}
+                className={view.marked?.includes(i) ? "bg-[#e8f1fc]" : ""}
+              >
                 {row.map((cell, k) => (
                   <td
                     key={k}
@@ -204,7 +207,13 @@ function TextFigure({ view }: { view: TextView }) {
   );
 }
 
-function Bench({ model, stepIndex }: { model: Model; stepIndex: number | null }) {
+function Bench({
+  model,
+  stepIndex,
+}: {
+  model: Model;
+  stepIndex: number | null;
+}) {
   const start = useMemo(
     () =>
       stepIndex === null ? startValues(model.controls) : model.steps[stepIndex],
@@ -311,5 +320,7 @@ export function ModelBench({
   stepIndex: number | null;
 }) {
   const model = MODELS[labId];
-  return model ? <Bench key={labId} model={model} stepIndex={stepIndex} /> : null;
+  return model ? (
+    <Bench key={labId} model={model} stepIndex={stepIndex} />
+  ) : null;
 }

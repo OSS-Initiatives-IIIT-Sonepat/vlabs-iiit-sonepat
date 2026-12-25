@@ -1,17 +1,49 @@
 import { modelLab } from "@/labs/model/model-lab";
 
 /** The specification: marks 0 to 100 are valid, 50 and above pass. */
-const spec = (m: number) => (m < 0 || m > 100 ? "invalid" : m >= 50 ? "pass" : "fail");
-export const MUTANTS: readonly [name: string, fault: string, run: (m: number) => string][] = [
-  ["V1", "m <= 0 is invalid", (m) => (m <= 0 || m > 100 ? "invalid" : m >= 50 ? "pass" : "fail")],
-  ["V2", "m < −1 is invalid", (m) => (m < -1 || m > 100 ? "invalid" : m >= 50 ? "pass" : "fail")],
-  ["V3", "m > 50 passes", (m) => (m < 0 || m > 100 ? "invalid" : m > 50 ? "pass" : "fail")],
-  ["V4", "m >= 49 passes", (m) => (m < 0 || m > 100 ? "invalid" : m >= 49 ? "pass" : "fail")],
-  ["V5", "m >= 100 is invalid", (m) => (m < 0 || m >= 100 ? "invalid" : m >= 50 ? "pass" : "fail")],
-  ["V6", "no check for m > 100", (m) => (m < 0 ? "invalid" : m >= 50 ? "pass" : "fail")],
+const spec = (m: number) =>
+  m < 0 || m > 100 ? "invalid" : m >= 50 ? "pass" : "fail";
+export const MUTANTS: readonly [
+  name: string,
+  fault: string,
+  run: (m: number) => string,
+][] = [
+  [
+    "V1",
+    "m <= 0 is invalid",
+    (m) => (m <= 0 || m > 100 ? "invalid" : m >= 50 ? "pass" : "fail"),
+  ],
+  [
+    "V2",
+    "m < −1 is invalid",
+    (m) => (m < -1 || m > 100 ? "invalid" : m >= 50 ? "pass" : "fail"),
+  ],
+  [
+    "V3",
+    "m > 50 passes",
+    (m) => (m < 0 || m > 100 ? "invalid" : m > 50 ? "pass" : "fail"),
+  ],
+  [
+    "V4",
+    "m >= 49 passes",
+    (m) => (m < 0 || m > 100 ? "invalid" : m >= 49 ? "pass" : "fail"),
+  ],
+  [
+    "V5",
+    "m >= 100 is invalid",
+    (m) => (m < 0 || m >= 100 ? "invalid" : m >= 50 ? "pass" : "fail"),
+  ],
+  [
+    "V6",
+    "no check for m > 100",
+    (m) => (m < 0 ? "invalid" : m >= 50 ? "pass" : "fail"),
+  ],
 ];
 const CLASSES: readonly [string, (m: number) => boolean][] = [
-  ["m < 0", (m) => m < 0], ["0 to 49", (m) => m >= 0 && m < 50], ["50 to 100", (m) => m >= 50 && m <= 100], ["m > 100", (m) => m > 100],
+  ["m < 0", (m) => m < 0],
+  ["0 to 49", (m) => m >= 0 && m < 50],
+  ["50 to 100", (m) => m >= 50 && m <= 100],
+  ["m > 100", (m) => m > 100],
 ];
 const VALUES = [-20, -1, 0, 25, 49, 50, 75, 100, 101, 150];
 const word = (m: number) => String(m).replace("-", "−");
@@ -21,7 +53,13 @@ export const testSuitesLab = modelLab({
   title: "Designing Test Suites",
   description:
     "Choose inputs by equivalence classes and boundary values, and see how many of six faulty versions of a program your test suite finds.",
-  tags: ["testing", "equivalence partitioning", "boundary value analysis", "test case", "mutation testing"],
+  tags: [
+    "testing",
+    "equivalence partitioning",
+    "boundary value analysis",
+    "test case",
+    "mutation testing",
+  ],
   aim: "To design a black-box test suite with equivalence partitioning and boundary value analysis, and to measure how many faults it finds.",
   theory: [
     "A **test case** consists of an input, the expected output and the output actually obtained. A **test suite** is a set of test cases for one unit. The expected output must come from the specification, never from the program.",
@@ -37,39 +75,77 @@ export const testSuitesLab = modelLab({
     ["Test bench", "Ten inputs to choose from"],
   ],
   controls: [
-    { kind: "events", id: "tests", label: "Add an input m to the suite", options: VALUES.map((m) => [String(m), word(m)] as const), value: "" },
+    {
+      kind: "events",
+      id: "tests",
+      label: "Add an input m to the suite",
+      options: VALUES.map((m) => [String(m), word(m)] as const),
+      value: "",
+    },
   ],
   compute: (v) => {
-    const suite = [...new Set(String(v.tests).split(",").filter(Boolean).map(Number))].sort((a, b) => a - b);
+    const suite = [
+      ...new Set(String(v.tests).split(",").filter(Boolean).map(Number)),
+    ].sort((a, b) => a - b);
     const covered = CLASSES.filter(([, has]) => suite.some(has));
-    const killers = MUTANTS.map(([, , run]) => suite.filter((m) => run(m) !== spec(m)));
+    const killers = MUTANTS.map(([, , run]) =>
+      suite.filter((m) => run(m) !== spec(m)),
+    );
     const found = killers.filter((k) => k.length).length;
     return {
       views: [
         {
           kind: "table",
           title: "Test suite: ✗ marks a version that gives a wrong output",
-          headers: ["Input m", "Expected", "Correct program", ...MUTANTS.map(([n]) => n)],
-          rows: suite.map((m) => [word(m), spec(m), `✓ ${spec(m)}`, ...MUTANTS.map(([, , run]) => (run(m) === spec(m) ? "✓" : `✗ ${run(m)}`))]),
+          headers: [
+            "Input m",
+            "Expected",
+            "Correct program",
+            ...MUTANTS.map(([n]) => n),
+          ],
+          rows: suite.map((m) => [
+            word(m),
+            spec(m),
+            `✓ ${spec(m)}`,
+            ...MUTANTS.map(([, , run]) =>
+              run(m) === spec(m) ? "✓" : `✗ ${run(m)}`,
+            ),
+          ]),
         },
         {
           kind: "table",
           title: "Faulty versions",
           headers: ["Version", "Fault", "Found by"],
-          rows: MUTANTS.map(([n, fault], i) => [n, fault, killers[i].map(word).join(", ") || "not found"]),
+          rows: MUTANTS.map(([n, fault], i) => [
+            n,
+            fault,
+            killers[i].map(word).join(", ") || "not found",
+          ]),
           marked: MUTANTS.flatMap((_, i) => (killers[i].length ? [i] : [])),
         },
         {
           kind: "table",
           title: "Equivalence classes",
           headers: ["Class", "Expected", "Inputs in the suite"],
-          rows: CLASSES.map(([name, has], i) => [name.replace("-", "−"), ["invalid", "fail", "pass", "invalid"][i], suite.filter(has).map(word).join(", ") || "none"]),
+          rows: CLASSES.map(([name, has], i) => [
+            name.replace("-", "−"),
+            ["invalid", "fail", "pass", "invalid"][i],
+            suite.filter(has).map(word).join(", ") || "none",
+          ]),
         },
       ],
       readings: [
         { id: "size", label: "Test cases", value: suite.length },
-        { id: "classes", label: "Classes covered", value: `${covered.length} of 4` },
-        { id: "found", label: "Faults found", value: `${found} of ${MUTANTS.length}` },
+        {
+          id: "classes",
+          label: "Classes covered",
+          value: `${covered.length} of 4`,
+        },
+        {
+          id: "found",
+          label: "Faults found",
+          value: `${found} of ${MUTANTS.length}`,
+        },
       ],
     };
   },
@@ -105,7 +181,9 @@ export const testSuitesLab = modelLab({
     },
   ],
   observations: {
-    paragraphs: ["Six boundary values find every fault; four values from the middle of the classes find one."],
+    paragraphs: [
+      "Six boundary values find every fault; four values from the middle of the classes find one.",
+    ],
     table: {
       headers: ["Suite", "Cases", "Classes", "Faults found"],
       rows: [

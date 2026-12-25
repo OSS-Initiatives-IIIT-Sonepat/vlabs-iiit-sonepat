@@ -18,29 +18,63 @@ const SOURCE = [
   "}",
 ];
 const NODES: readonly [line: number, label: string, x: number, y: number][] = [
-  [2, "2", 60, 60], [3, "3", 170, 60], [4, "4", 280, 60], [5, "5", 390, 25], [7, "7", 390, 95], [8, "8", 500, 60],
-  [10, "10", 170, 190], [11, "11", 300, 235], [12, "12", 430, 190],
+  [2, "2", 60, 60],
+  [3, "3", 170, 60],
+  [4, "4", 280, 60],
+  [5, "5", 390, 25],
+  [7, "7", 390, 95],
+  [8, "8", 500, 60],
+  [10, "10", 170, 190],
+  [11, "11", 300, 235],
+  [12, "12", 430, 190],
 ];
 const EDGES: readonly [from: number, to: number, label?: string][] = [
-  [2, 3], [3, 4, "T"], [3, 10, "F"], [4, 5, "T"], [4, 7, "F"], [5, 8], [7, 8], [8, 3], [10, 11, "T"], [10, 12, "F"], [11, 12],
+  [2, 3],
+  [3, 4, "T"],
+  [3, 10, "F"],
+  [4, 5, "T"],
+  [4, 7, "F"],
+  [5, 8],
+  [7, 8],
+  [8, 3],
+  [10, 11, "T"],
+  [10, 12, "F"],
+  [11, 12],
 ];
 const TESTS: Record<string, [days: number, student: boolean]> = {
-  "0-n": [0, false], "0-y": [0, true], "3-n": [3, false], "3-y": [3, true], "9-n": [9, false], "9-y": [9, true],
+  "0-n": [0, false],
+  "0-y": [0, true],
+  "3-n": [3, false],
+  "3-y": [3, true],
+  "9-n": [9, false],
+  "9-y": [9, true],
 };
 /** Runs the program and lists the nodes it passes. */
-export function trace(days: number, student: boolean): { path: number[]; result: number } {
+export function trace(
+  days: number,
+  student: boolean,
+): { path: number[]; result: number } {
   const path = [2];
   let f = 0;
   for (;;) {
     path.push(3);
     if (!(days > 0)) break;
     path.push(4);
-    if (days > 7) { path.push(5); f += 5; } else { path.push(7); f += 1; }
+    if (days > 7) {
+      path.push(5);
+      f += 5;
+    } else {
+      path.push(7);
+      f += 1;
+    }
     path.push(8);
     days -= 1;
   }
   path.push(10);
-  if (student) { path.push(11); f = Math.floor(f / 2); }
+  if (student) {
+    path.push(11);
+    f = Math.floor(f / 2);
+  }
   path.push(12);
   return { path, result: f };
 }
@@ -50,7 +84,13 @@ export const testCoverageLab = modelLab({
   title: "Test Coverage and Structural Complexity",
   description:
     "Run test cases through the control flow graph of a C function, watch statement and branch coverage grow, and compute its cyclomatic complexity.",
-  tags: ["cyclomatic complexity", "control flow graph", "statement coverage", "branch coverage", "testing"],
+  tags: [
+    "cyclomatic complexity",
+    "control flow graph",
+    "statement coverage",
+    "branch coverage",
+    "testing",
+  ],
   aim: "To find the cyclomatic complexity of a function from its control flow graph, and to measure the statement and branch coverage of a set of tests.",
   theory: [
     "The **control flow graph** of a function has a node for each statement and an arrow for each possible step from one statement to the next. A decision has two arrows out, one for true and one for false.",
@@ -60,7 +100,10 @@ export const testCoverageLab = modelLab({
     "Even full branch coverage does not prove a program right. It only shows that no branch was left out.",
   ],
   tools: [
-    ["Function under test", "Library fine: ₹1 for a day, ₹5 for each day above 7, half for students"],
+    [
+      "Function under test",
+      "Library fine: ₹1 for a day, ₹5 for each day above 7, half for students",
+    ],
     ["Control flow graph", "The node number is the source line"],
     ["Test bench", "Six inputs; each run is recorded"],
   ],
@@ -69,15 +112,22 @@ export const testCoverageLab = modelLab({
       kind: "events",
       id: "tests",
       label: "Run a test: days late, student?",
-      options: Object.entries(TESTS).map(([k, [d, s]]) => [k, `${d}, ${s ? "yes" : "no"}`] as const),
+      options: Object.entries(TESTS).map(
+        ([k, [d, s]]) => [k, `${d}, ${s ? "yes" : "no"}`] as const,
+      ),
       value: "",
     },
   ],
   compute: (v) => {
-    const runs = String(v.tests).split(",").filter(Boolean).map((t) => ({ input: TESTS[t], ...trace(...TESTS[t]) }));
+    const runs = String(v.tests)
+      .split(",")
+      .filter(Boolean)
+      .map((t) => ({ input: TESTS[t], ...trace(...TESTS[t]) }));
     const nodes = new Set(runs.flatMap((r) => r.path));
     const key = (a: number, b: number) => `${a}-${b}`;
-    const edges = new Set(runs.flatMap((r) => r.path.slice(1).map((n, i) => key(r.path[i], n))));
+    const edges = new Set(
+      runs.flatMap((r) => r.path.slice(1).map((n, i) => key(r.path[i], n))),
+    );
     const branches = EDGES.filter(([, , label]) => label);
     const taken = branches.filter(([a, b]) => edges.has(key(a, b)));
     const missing = branches.filter(([a, b]) => !edges.has(key(a, b)));
@@ -88,31 +138,84 @@ export const testCoverageLab = modelLab({
           title: "Control flow graph (green: covered)",
           width: 560,
           height: 265,
-          nodes: NODES.map(([n, label, x, y]): DiagramNode => ({ id: String(n), label, x, y, w: 40, h: 40, shape: "circle", tone: nodes.has(n) ? "done" : undefined })),
+          nodes: NODES.map(([n, label, x, y]): DiagramNode => ({
+            id: String(n),
+            label,
+            x,
+            y,
+            w: 40,
+            h: 40,
+            shape: "circle",
+            tone: nodes.has(n) ? "done" : undefined,
+          })),
           edges: EDGES.map(([a, b, label]): DiagramEdge => ({
-            from: String(a), to: String(b), label, tone: edges.has(key(a, b)) ? "done" : undefined,
-            via: a === 8 ? [[500, 140], [215, 140]] : undefined,
+            from: String(a),
+            to: String(b),
+            label,
+            tone: edges.has(key(a, b)) ? "done" : undefined,
+            via:
+              a === 8
+                ? [
+                    [500, 140],
+                    [215, 140],
+                  ]
+                : undefined,
           })),
         },
         {
           kind: "text",
           title: "Source (green: run at least once)",
           mono: true,
-          lines: SOURCE.map((text, i) => ({ text: `${String(i + 1).padStart(2)}  ${text}`, tone: nodes.has(i + 1) ? "done" : undefined })),
+          lines: SOURCE.map((text, i) => ({
+            text: `${String(i + 1).padStart(2)}  ${text}`,
+            tone: nodes.has(i + 1) ? "done" : undefined,
+          })),
         },
         {
           kind: "table",
           title: "Tests run",
           headers: ["No.", "days", "student", "Fine", "Path"],
-          rows: runs.map((r, i) => [String(i + 1), String(r.input[0]), r.input[1] ? "yes" : "no", `₹${r.result}`, r.path.length > 16 ? `${r.path.slice(0, 11).join("–")}–…–${r.path.slice(-3).join("–")}` : r.path.join("–")]),
+          rows: runs.map((r, i) => [
+            String(i + 1),
+            String(r.input[0]),
+            r.input[1] ? "yes" : "no",
+            `₹${r.result}`,
+            r.path.length > 16
+              ? `${r.path.slice(0, 11).join("–")}–…–${r.path.slice(-3).join("–")}`
+              : r.path.join("–"),
+          ]),
         },
       ],
       readings: [
-        { id: "size", label: "Edges, nodes", value: `${EDGES.length}, ${NODES.length}` },
-        { id: "vg", label: "V(G) = E − N + 2", value: EDGES.length - NODES.length + 2 },
-        { id: "statements", label: "Statement coverage", value: (100 * nodes.size) / NODES.length, unit: "%", digits: 0 },
-        { id: "branches", label: "Branch coverage", value: (100 * taken.length) / branches.length, unit: "%", digits: 0 },
-        { id: "missing", label: "Branches not taken", value: missing.map(([a, , l]) => `${a}${l}`).join(", ") || "none" },
+        {
+          id: "size",
+          label: "Edges, nodes",
+          value: `${EDGES.length}, ${NODES.length}`,
+        },
+        {
+          id: "vg",
+          label: "V(G) = E − N + 2",
+          value: EDGES.length - NODES.length + 2,
+        },
+        {
+          id: "statements",
+          label: "Statement coverage",
+          value: (100 * nodes.size) / NODES.length,
+          unit: "%",
+          digits: 0,
+        },
+        {
+          id: "branches",
+          label: "Branch coverage",
+          value: (100 * taken.length) / branches.length,
+          unit: "%",
+          digits: 0,
+        },
+        {
+          id: "missing",
+          label: "Branches not taken",
+          value: missing.map(([a, , l]) => `${a}${l}`).join(", ") || "none",
+        },
       ],
     };
   },

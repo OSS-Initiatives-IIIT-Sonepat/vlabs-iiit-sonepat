@@ -6,7 +6,13 @@ export const deSautyBridgeLab = bridgeLab({
   title: "Capacitance by De Sauty's Modified Bridge",
   description:
     "The plain De Sauty bridge cannot null a lossy capacitor: 34 mV remain. One small resistor in the standard arm brings it to zero.",
-  tags: ["de sauty bridge", "capacitance", "capacitor loss", "ac bridge", "comparison bridge"],
+  tags: [
+    "de sauty bridge",
+    "capacitance",
+    "capacitor loss",
+    "ac bridge",
+    "comparison bridge",
+  ],
   aim: "To compare an unknown capacitor with a standard one in De Sauty's bridge, and to show why the modified form is needed when the capacitor has a loss.",
   theory: [
     "De Sauty's bridge is the simplest way to compare two capacitors. The unknown $C_x$ and the standard $C_s$ form the upper arms and the resistors $R_3$ and $R_4$ the lower arms. At balance $$C_x = C_s\\frac{R_4}{R_3}$$",

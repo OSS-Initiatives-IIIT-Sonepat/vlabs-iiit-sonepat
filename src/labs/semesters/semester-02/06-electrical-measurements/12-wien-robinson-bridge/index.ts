@@ -16,7 +16,13 @@ export const wienRobinsonBridgeLab = bridgeLab({
   title: "Wien-Robinson Frequency Bridge",
   description:
     "Measure a frequency with resistors and capacitors alone. The bridge nulls only at f = 1/(2πRC): 15.92 kΩ and 10 nF mean 1 kHz.",
-  tags: ["wien bridge", "robinson bridge", "frequency measurement", "ac bridge", "null method"],
+  tags: [
+    "wien bridge",
+    "robinson bridge",
+    "frequency measurement",
+    "ac bridge",
+    "null method",
+  ],
   aim: "To measure the frequency of an oscillator with the Wien-Robinson bridge, and to show that the bridge balances at one frequency only.",
   theory: [
     "Most AC bridges are designed so that the frequency drops out of the balance conditions. In the Wien-Robinson bridge it is the unknown. One arm has $R_1$ and $C_1$ in series and the next one $R_2$ and $C_2$ in parallel. The other two arms are the resistors $R_3$ and $R_4$.",

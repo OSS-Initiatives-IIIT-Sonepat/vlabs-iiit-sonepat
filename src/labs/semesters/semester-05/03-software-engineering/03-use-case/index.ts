@@ -2,13 +2,53 @@ import { modelLab } from "@/labs/model/model-lab";
 import { answers, question, score } from "@/labs/model/quiz";
 import { type Control, type DiagramEdge } from "@/labs/model/types";
 
-const WHO = [["member", "Member"], ["librarian", "Librarian"], ["both", "Both"]] as const;
-const CASES: readonly [id: string, label: string, y: number, who: string, why: string][] = [
-  ["search", "Search catalogue", 60, "both", "Both look for books: the member to choose one, the librarian to help."],
-  ["reserve", "Reserve book", 125, "member", "The member asks for a book that is out on loan."],
-  ["issue", "Issue book", 200, "librarian", "The librarian records the loan at the desk."],
-  ["return", "Return book", 280, "librarian", "The librarian takes the book back and closes the loan."],
-  ["add", "Add new book", 350, "librarian", "Only library staff change the catalogue."],
+const WHO = [
+  ["member", "Member"],
+  ["librarian", "Librarian"],
+  ["both", "Both"],
+] as const;
+const CASES: readonly [
+  id: string,
+  label: string,
+  y: number,
+  who: string,
+  why: string,
+][] = [
+  [
+    "search",
+    "Search catalogue",
+    125,
+    "both",
+    "Both look for books: the member to choose one, the librarian to help.",
+  ],
+  [
+    "reserve",
+    "Reserve book",
+    60,
+    "member",
+    "The member asks for a book that is out on loan.",
+  ],
+  [
+    "issue",
+    "Issue book",
+    200,
+    "librarian",
+    "The librarian records the loan at the desk.",
+  ],
+  [
+    "return",
+    "Return book",
+    280,
+    "librarian",
+    "The librarian takes the book back and closes the loan.",
+  ],
+  [
+    "add",
+    "Add new book",
+    350,
+    "librarian",
+    "Only library staff change the catalogue.",
+  ],
 ];
 const RELATION = [
   ["include", "«include»: always part of it"],
@@ -25,10 +65,32 @@ const FLOW: readonly [string, string][] = [
 ];
 const ORDER = FLOW.map(([id]) => id);
 const controls: Control[] = [
-  ...CASES.map(([id, label, , who, why]) => question(id, `Who starts “${label}”?`, WHO, who, why)),
-  question("verify", "“Verify membership” and “Issue book”", RELATION, "include", "No book is issued without this check, so it is included every time."),
-  question("fine", "“Pay fine” and “Return book”", RELATION, "extend", "A fine is due only when the book is late, so it extends the return."),
-  { kind: "events", id: "flow", label: "Main scenario of “Issue book”: press the actions in order", options: FLOW.map(([id, l]) => [id, l] as const).sort((a, b) => a[1].localeCompare(b[1])), value: "" },
+  ...CASES.map(([id, label, , who, why]) =>
+    question(id, `Who starts “${label}”?`, WHO, who, why),
+  ),
+  question(
+    "verify",
+    "“Verify membership” and “Issue book”",
+    RELATION,
+    "include",
+    "No book is issued without this check, so it is included every time.",
+  ),
+  question(
+    "fine",
+    "“Pay fine” and “Return book”",
+    RELATION,
+    "extend",
+    "A fine is due only when the book is late, so it extends the return.",
+  ),
+  {
+    kind: "events",
+    id: "flow",
+    label: "Main scenario of “Issue book”: press the actions in order",
+    options: FLOW.map(([id, l]) => [id, l] as const).sort((a, b) =>
+      a[1].localeCompare(b[1]),
+    ),
+    value: "",
+  },
 ];
 
 export const useCaseLab = modelLab({
@@ -56,10 +118,34 @@ export const useCaseLab = modelLab({
         .filter((w) => v[id] === w || v[id] === "both")
         .map((w): DiagramEdge => ({ from: w, to: id, head: "none" })),
     );
-    if (v.verify === "include") edges.push({ from: "issue", to: "verify", dashed: true, label: "«include»" });
-    if (v.verify === "extend") edges.push({ from: "verify", to: "issue", dashed: true, label: "«extend»" });
-    if (v.fine === "include") edges.push({ from: "return", to: "fine", dashed: true, label: "«include»" });
-    if (v.fine === "extend") edges.push({ from: "fine", to: "return", dashed: true, label: "«extend»" });
+    if (v.verify === "include")
+      edges.push({
+        from: "issue",
+        to: "verify",
+        dashed: true,
+        label: "«include»",
+      });
+    if (v.verify === "extend")
+      edges.push({
+        from: "verify",
+        to: "issue",
+        dashed: true,
+        label: "«extend»",
+      });
+    if (v.fine === "include")
+      edges.push({
+        from: "return",
+        to: "fine",
+        dashed: true,
+        label: "«include»",
+      });
+    if (v.fine === "extend")
+      edges.push({
+        from: "fine",
+        to: "return",
+        dashed: true,
+        label: "«extend»",
+      });
     const done = String(v.flow).split(",").filter(Boolean);
     const firstWrong = done.findIndex((id, i) => id !== ORDER[i]);
     const right = firstWrong < 0 ? done.length : firstWrong;
@@ -73,9 +159,33 @@ export const useCaseLab = modelLab({
           width: 660,
           height: 400,
           nodes: [
-            { id: "system", x: 355, y: 200, w: 450, h: 390, shape: "frame", label: "Library system" },
-            { id: "member", x: 60, y: 110, w: 40, h: 50, shape: "actor", label: "Member" },
-            { id: "librarian", x: 60, y: 270, w: 40, h: 50, shape: "actor", label: "Librarian" },
+            {
+              id: "system",
+              x: 355,
+              y: 200,
+              w: 450,
+              h: 390,
+              shape: "frame",
+              label: "Library system",
+            },
+            {
+              id: "member",
+              x: 60,
+              y: 110,
+              w: 40,
+              h: 50,
+              shape: "actor",
+              label: "Member",
+            },
+            {
+              id: "librarian",
+              x: 60,
+              y: 270,
+              w: 40,
+              h: 50,
+              shape: "actor",
+              label: "Librarian",
+            },
             ...CASES.map(([id, label, y]) => oval(id, label, 260, y)),
             oval("verify", "Verify membership", 490, 200),
             oval("fine", "Pay fine", 490, 280),
@@ -89,14 +199,26 @@ export const useCaseLab = modelLab({
           rows: done.map((id, i) => [
             String(i + 1),
             FLOW.find(([f]) => f === id)![1],
-            firstWrong < 0 || i < firstWrong ? "✓" : i === firstWrong ? "✗ something must come first" : "",
+            firstWrong < 0 || i < firstWrong
+              ? "✓"
+              : i === firstWrong
+                ? "✗ something must come first"
+                : "",
           ]),
         },
       ],
       readings: [
         ...score(controls, v),
-        { id: "lines", label: "Lines to actors", value: edges.filter((e) => !e.dashed).length },
-        { id: "scenario", label: "Scenario in order", value: `${right} of ${ORDER.length}` },
+        {
+          id: "lines",
+          label: "Lines to actors",
+          value: edges.filter((e) => !e.dashed).length,
+        },
+        {
+          id: "scenario",
+          label: "Scenario in order",
+          value: `${right} of ${ORDER.length}`,
+        },
       ],
     };
   },
@@ -132,7 +254,9 @@ export const useCaseLab = modelLab({
     },
   ],
   observations: {
-    paragraphs: ["The finished diagram has two actors, seven use cases and six lines."],
+    paragraphs: [
+      "The finished diagram has two actors, seven use cases and six lines.",
+    ],
     table: {
       headers: ["Use case", "Actor", "Relation"],
       rows: [

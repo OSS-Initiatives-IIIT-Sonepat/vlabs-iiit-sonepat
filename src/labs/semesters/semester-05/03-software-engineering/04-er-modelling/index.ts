@@ -1,15 +1,72 @@
 import { modelLab } from "@/labs/model/model-lab";
 import { answers, question, score } from "@/labs/model/quiz";
-import { type Control, type DiagramEdge, type DiagramNode } from "@/labs/model/types";
+import {
+  type Control,
+  type DiagramEdge,
+  type DiagramNode,
+} from "@/labs/model/types";
 
-const CARD = [["1:1", "1 : 1"], ["1:N", "1 : N"], ["N:1", "N : 1"], ["M:N", "M : N"]] as const;
+const CARD = [
+  ["1:1", "1 : 1"],
+  ["1:N", "1 : N"],
+  ["N:1", "N : 1"],
+  ["M:N", "M : N"],
+] as const;
 const controls: Control[] = [
-  question("bookKey", "Primary key of Book", [["title", "title"], ["isbn", "isbn"], ["year", "year"]], "isbn", "Two books can share a title or a year. The ISBN is unique."),
-  question("copy", "The library owns several copies of a book, numbered 1, 2, 3 for each book. Copy is", [["strong", "a strong entity"], ["weak", "a weak entity of Book"], ["attribute", "an attribute of Book"]], "weak", "Copy number 2 means nothing without its book, so its key is borrowed from Book."),
-  question("writes", "Author writes Book (author : book)", CARD, "M:N", "An author can write many books, and a book can have several authors."),
-  question("has", "Book has Copy (book : copy)", CARD, "1:N", "A book has many copies, and each copy belongs to one book."),
-  question("borrows", "Member borrows Copy, current loans only (member : copy)", CARD, "1:N", "A member can hold many copies, but a copy is with one member at a time."),
-  question("due", "The due date is an attribute of", [["member", "Member"], ["copy", "Book"], ["borrows", "the relationship borrows"]], "borrows", "It exists only while a certain member holds a certain copy."),
+  question(
+    "bookKey",
+    "Primary key of Book",
+    [
+      ["title", "title"],
+      ["isbn", "isbn"],
+      ["year", "year"],
+    ],
+    "isbn",
+    "Two books can share a title or a year. The ISBN is unique.",
+  ),
+  question(
+    "copy",
+    "The library owns several copies of a book, numbered 1, 2, 3 for each book. Copy is",
+    [
+      ["strong", "a strong entity"],
+      ["weak", "a weak entity of Book"],
+      ["attribute", "an attribute of Book"],
+    ],
+    "weak",
+    "Copy number 2 means nothing without its book, so its key is borrowed from Book.",
+  ),
+  question(
+    "writes",
+    "Author writes Book (author : book)",
+    CARD,
+    "M:N",
+    "An author can write many books, and a book can have several authors.",
+  ),
+  question(
+    "has",
+    "Book has Copy (book : copy)",
+    CARD,
+    "1:N",
+    "A book has many copies, and each copy belongs to one book.",
+  ),
+  question(
+    "borrows",
+    "Member borrows Copy, current loans only (member : copy)",
+    CARD,
+    "1:N",
+    "A member can hold many copies, but a copy is with one member at a time.",
+  ),
+  question(
+    "due",
+    "The due date is an attribute of",
+    [
+      ["member", "Member"],
+      ["copy", "Book"],
+      ["borrows", "the relationship borrows"],
+    ],
+    "borrows",
+    "It exists only while a certain member holds a certain copy.",
+  ),
 ];
 
 export const erModellingLab = modelLab({
@@ -17,7 +74,14 @@ export const erModellingLab = modelLab({
   title: "E-R Modelling from a Problem Statement",
   description:
     "Choose keys, a weak entity and cardinalities for a library database. The E-R diagram and the relational tables follow from your choices.",
-  tags: ["er diagram", "entity", "relationship", "cardinality", "weak entity", "database"],
+  tags: [
+    "er diagram",
+    "entity",
+    "relationship",
+    "cardinality",
+    "weak entity",
+    "database",
+  ],
   aim: "To draw an entity-relationship diagram from a problem statement and to turn it into relational tables.",
   theory: [
     "An **entity** is a thing about which data are kept, such as a book. Its **attributes** describe it, and the **primary key** is the attribute that identifies each one. In a diagram an entity is a rectangle, an attribute an oval, and a key is underlined.",
@@ -33,14 +97,57 @@ export const erModellingLab = modelLab({
   ],
   controls,
   compute: (v) => {
-    const [one, two] = [(c: unknown) => String(c).split(":")[0] || "?", (c: unknown) => String(c).split(":")[1] ?? "?"];
+    const [one, two] = [
+      (c: unknown) => String(c).split(":")[0] || "?",
+      (c: unknown) => String(c).split(":")[1] ?? "?",
+    ];
     const weak = v.copy === "weak";
-    const attr = (id: string, label: string, x: number, y: number, key = false): DiagramNode =>
-      ({ id, x, y, w: 84, h: 32, shape: "oval", label, underline: key });
-    const entity = (id: string, label: string, x: number, y: number, double = false): DiagramNode =>
-      ({ id, x, y, w: 100, h: 44, shape: double ? "double-box" : "box", label });
-    const rel = (id: string, label: string, x: number, y: number, double = false): DiagramNode =>
-      ({ id, x, y, w: 104, h: 58, shape: "diamond", label, tone: double ? "active" : undefined });
+    const attr = (
+      id: string,
+      label: string,
+      x: number,
+      y: number,
+      key = false,
+    ): DiagramNode => ({
+      id,
+      x,
+      y,
+      w: 84,
+      h: 32,
+      shape: "oval",
+      label,
+      underline: key,
+    });
+    const entity = (
+      id: string,
+      label: string,
+      x: number,
+      y: number,
+      double = false,
+    ): DiagramNode => ({
+      id,
+      x,
+      y,
+      w: 100,
+      h: 44,
+      shape: double ? "double-box" : "box",
+      label,
+    });
+    const rel = (
+      id: string,
+      label: string,
+      x: number,
+      y: number,
+      double = false,
+    ): DiagramNode => ({
+      id,
+      x,
+      y,
+      w: 104,
+      h: 58,
+      shape: double ? "double-diamond" : "diamond",
+      label,
+    });
     const nodes: DiagramNode[] = [
       entity("author", "Author", 80, 90),
       attr("aid", "author_id", 60, 25, true),
@@ -55,19 +162,50 @@ export const erModellingLab = modelLab({
       attr("mname", "name", 80, 360),
       ...(v.copy === "attribute"
         ? [attr("copy", "copy", 350, 290)]
-        : [rel("has", "has", 350, 190, weak), entity("copy", "Copy", 350, 290, weak), attr("cno", weak ? "copy_no" : "copy_id", 350, 360, !weak)]),
+        : [
+            rel("has", "has", 350, 190, weak),
+            entity("copy", "Copy", 350, 290, weak),
+            attr("cno", weak ? "copy_no" : "copy_id", 350, 360, !weak),
+          ]),
       rel("borrows", "borrows", 215, 290),
-      ...(v.due ? [attr("due", "due_date", v.due === "member" ? 175 : v.due === "copy" ? 465 : 215, v.due === "copy" ? 130 : 360)] : []),
+      ...(v.due
+        ? [
+            attr(
+              "due",
+              "due_date",
+              v.due === "member" ? 175 : v.due === "copy" ? 465 : 215,
+              v.due === "copy" ? 130 : 360,
+            ),
+          ]
+        : []),
     ];
-    const plain = (from: string, to: string, toLabel?: string): DiagramEdge => ({ from, to, head: "none", toLabel });
+    const plain = (
+      from: string,
+      to: string,
+      toLabel?: string,
+    ): DiagramEdge => ({ from, to, head: "none", toLabel });
     const edges: DiagramEdge[] = [
-      plain("aid", "author"), plain("aname", "author"),
-      plain("isbn", "book"), plain("title", "book"), plain("year", "book"),
-      plain("mid", "member"), plain("mname", "member"),
-      plain("writes", "author", v.writes ? one(v.writes) : "?"), plain("writes", "book", v.writes ? two(v.writes) : "?"),
-      ...(v.copy === "attribute" ? [plain("copy", "book")] : [plain("has", "book", v.has ? one(v.has) : "?"), plain("has", "copy", v.has ? two(v.has) : "?"), plain("cno", "copy")]),
-      plain("borrows", "member", v.borrows ? one(v.borrows) : "?"), plain("borrows", "copy", v.borrows ? two(v.borrows) : "?"),
-      ...(v.due ? [plain("due", v.due === "copy" ? "book" : String(v.due))] : []),
+      plain("aid", "author"),
+      plain("aname", "author"),
+      plain("isbn", "book"),
+      plain("title", "book"),
+      plain("year", "book"),
+      plain("mid", "member"),
+      plain("mname", "member"),
+      plain("writes", "author", v.writes ? one(v.writes) : "?"),
+      plain("writes", "book", v.writes ? two(v.writes) : "?"),
+      ...(v.copy === "attribute"
+        ? [plain("copy", "book")]
+        : [
+            plain("has", "book", v.has ? one(v.has) : "?"),
+            plain("has", "copy", v.has ? two(v.has) : "?"),
+            plain("cno", "copy"),
+          ]),
+      plain("borrows", "member", v.borrows ? one(v.borrows) : "?"),
+      plain("borrows", "copy", v.borrows ? two(v.borrows) : "?"),
+      ...(v.due
+        ? [plain("due", v.due === "copy" ? "book" : String(v.due))]
+        : []),
     ];
     // tables by the rules in the theory
     const key = String(v.bookKey || "?");
@@ -77,21 +215,44 @@ export const erModellingLab = modelLab({
       `Book(${["isbn", "title", "year"].map((a) => (a === key ? `${a}*` : a)).join(", ")}${v.due === "copy" ? ", due_date" : ""}${v.copy === "attribute" ? ", copy" : ""}${v.writes === "1:N" ? ", author_id → Author" : ""})`,
       `Member(member_no*, name${v.due === "member" ? ", due_date" : ""})`,
     ];
-    if (v.writes === "M:N") tables.push(`Writes(author_id* → Author, ${key}* → Book)`);
+    if (v.writes === "M:N")
+      tables.push(`Writes(author_id* → Author, ${key}* → Book)`);
     if (v.copy === "weak" || v.copy === "strong") {
       const extra = [
         ...(weak ? [] : v.has === "1:N" ? [`${key} → Book`] : []),
-        ...(v.borrows === "1:N" ? ["member_no → Member", ...(v.due === "borrows" ? ["due_date"] : [])] : []),
+        ...(v.borrows === "1:N"
+          ? ["member_no → Member", ...(v.due === "borrows" ? ["due_date"] : [])]
+          : []),
       ];
-      tables.push(`Copy(${weak ? `${key}* → Book, copy_no*` : "copy_id*"}${extra.length ? `, ${extra.join(", ")}` : ""})`);
-      if (v.borrows === "M:N") tables.push(`Borrows(member_no* → Member, ${copyKey} → Copy${v.due === "borrows" ? ", due_date" : ""})`);
+      tables.push(
+        `Copy(${weak ? `${key}* → Book, copy_no*` : "copy_id*"}${extra.length ? `, ${extra.join(", ")}` : ""})`,
+      );
+      if (v.borrows === "M:N")
+        tables.push(
+          `Borrows(member_no* → Member, ${copyKey} → Copy${v.due === "borrows" ? ", due_date" : ""})`,
+        );
     }
     return {
       views: [
-        { kind: "diagram", title: "E-R diagram (? = still to choose)", width: 530, height: 385, nodes, edges },
-        { kind: "text", title: "Tables: * is part of the key, → is a foreign key", mono: true, lines: tables.map((text) => ({ text })) },
+        {
+          kind: "diagram",
+          title: "E-R diagram (? = still to choose)",
+          width: 530,
+          height: 385,
+          nodes,
+          edges,
+        },
+        {
+          kind: "text",
+          title: "Tables: * is part of the key, → is a foreign key",
+          mono: true,
+          lines: tables.map((text) => ({ text })),
+        },
       ],
-      readings: [...score(controls, v), { id: "tables", label: "Tables", value: tables.length }],
+      readings: [
+        ...score(controls, v),
+        { id: "tables", label: "Tables", value: tables.length },
+      ],
     };
   },
   steps: [

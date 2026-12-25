@@ -6,7 +6,13 @@ export const maxwellBridgeLab = bridgeLab({
   title: "Self-Inductance by Maxwell's Bridge",
   description:
     "Balance a coil against a standard capacitor. The detector falls from 785 mV to zero, and L = 100 mH, R = 100 Ω follow from the settings.",
-  tags: ["maxwell bridge", "inductance", "ac bridge", "quality factor", "null method"],
+  tags: [
+    "maxwell bridge",
+    "inductance",
+    "ac bridge",
+    "quality factor",
+    "null method",
+  ],
   aim: "To measure the self-inductance, the resistance and the quality factor of a coil with Maxwell's inductance-capacitance bridge.",
   theory: [
     "An AC bridge has four arms between a source and a detector. The detector reads zero when $Z_1 Z_4 = Z_2 Z_3$, where $Z_1$ and $Z_4$ are opposite arms. This is one condition for the size and one for the phase, so two parts must be adjusted.",
@@ -85,7 +91,9 @@ export const maxwellBridgeLab = bridgeLab({
     },
   ],
   observations: {
-    paragraphs: ["R2 = R3 = 1 kΩ. Record the settings at balance and work out the coil."],
+    paragraphs: [
+      "R2 = R3 = 1 kΩ. Record the settings at balance and work out the coil.",
+    ],
     table: {
       headers: ["R1", "C1", "Detector (mV)", "Lx = R2R3C1", "Rx = R2R3/R1"],
       rows: [

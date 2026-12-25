@@ -13,12 +13,23 @@ const LEVELS = {
   tool: { low: 1.1, nominal: 1, high: 0.91, "very high": 0.83 },
 } as const;
 const options = (id: keyof typeof LEVELS) =>
-  Object.entries(LEVELS[id]).map(([k, f]) => [k, `${k} (${f.toFixed(2)})`] as const);
+  Object.entries(LEVELS[id]).map(
+    ([k, f]) => [k, `${k} (${f.toFixed(2)})`] as const,
+  );
 
 const PROGRAMS: Record<string, [string, string]> = {
-  max: ["Larger of two numbers", "int max(int a, int b) {\n  if (a > b)\n    return a;\n  return b;\n}"],
-  gcd: ["Greatest common divisor", "int gcd(int a, int b) {\n  while (b != 0) {\n    int r = a % b;\n    a = b;\n    b = r;\n  }\n  return a;\n}"],
-  sum: ["Sum of an array", "int sum(int x[], int n) {\n  int s = 0;\n  int i;\n  for (i = 0; i < n; i = i + 1)\n    s = s + x[i];\n  return s;\n}"],
+  max: [
+    "Larger of two numbers",
+    "int max(int a, int b) {\n  if (a > b)\n    return a;\n  return b;\n}",
+  ],
+  gcd: [
+    "Greatest common divisor",
+    "int gcd(int a, int b) {\n  while (b != 0) {\n    int r = a % b;\n    a = b;\n    b = r;\n  }\n  return a;\n}",
+  ],
+  sum: [
+    "Sum of an array",
+    "int sum(int x[], int n) {\n  int s = 0;\n  int i;\n  for (i = 0; i < n; i = i + 1)\n    s = s + x[i];\n  return s;\n}",
+  ],
 };
 
 export const projectMetricsLab = modelLab({
@@ -37,26 +48,80 @@ export const projectMetricsLab = modelLab({
   tools: [
     ["COCOMO calculator", "Basic and intermediate, 1 to 200 KLOC"],
     ["Cost drivers", "Reliability, analyst capability, tools"],
-    ["Halstead counter", "Three short C functions; a pair of brackets counts as one operator"],
+    [
+      "Halstead counter",
+      "Three short C functions; a pair of brackets counts as one operator",
+    ],
   ],
   controls: [
-    { kind: "range", id: "kloc", label: "Size", min: 1, max: 200, step: 1, unit: "KLOC", value: 32 },
-    { kind: "choice", id: "mode", label: "Kind of project", options: MODES, value: "organic" },
-    { kind: "choice", id: "model", label: "Model", options: [["basic", "Basic COCOMO"], ["intermediate", "Intermediate COCOMO"]], value: "basic" },
-    { kind: "choice", id: "rely", label: "Required reliability (intermediate)", options: options("rely"), value: "nominal" },
-    { kind: "choice", id: "acap", label: "Analyst capability (intermediate)", options: options("acap"), value: "nominal" },
-    { kind: "choice", id: "tool", label: "Use of tools (intermediate)", options: options("tool"), value: "nominal" },
-    { kind: "choice", id: "program", label: "Program for Halstead's metrics", options: Object.entries(PROGRAMS).map(([k, [l]]) => [k, l] as const), value: "max" },
+    {
+      kind: "range",
+      id: "kloc",
+      label: "Size",
+      min: 1,
+      max: 200,
+      step: 1,
+      unit: "KLOC",
+      value: 32,
+    },
+    {
+      kind: "choice",
+      id: "mode",
+      label: "Kind of project",
+      options: MODES,
+      value: "organic",
+    },
+    {
+      kind: "choice",
+      id: "model",
+      label: "Model",
+      options: [
+        ["basic", "Basic COCOMO"],
+        ["intermediate", "Intermediate COCOMO"],
+      ],
+      value: "basic",
+    },
+    {
+      kind: "choice",
+      id: "rely",
+      label: "Required reliability (intermediate)",
+      options: options("rely"),
+      value: "nominal",
+    },
+    {
+      kind: "choice",
+      id: "acap",
+      label: "Analyst capability (intermediate)",
+      options: options("acap"),
+      value: "nominal",
+    },
+    {
+      kind: "choice",
+      id: "tool",
+      label: "Use of tools (intermediate)",
+      options: options("tool"),
+      value: "nominal",
+    },
+    {
+      kind: "choice",
+      id: "program",
+      label: "Program for Halstead's metrics",
+      options: Object.entries(PROGRAMS).map(([k, [l]]) => [k, l] as const),
+      value: "max",
+    },
   ],
   compute: (v) => {
     const kloc = Number(v.kloc);
     const eaf =
-      LEVELS.rely[v.rely as "low"] * LEVELS.acap[v.acap as "low"] * LEVELS.tool[v.tool as "low"];
+      LEVELS.rely[v.rely as "low"] *
+      LEVELS.acap[v.acap as "low"] *
+      LEVELS.tool[v.tool as "low"];
     const drivers = v.model === "basic" ? null : eaf;
     const { effort, months, staff } = cocomo(v.mode as Mode, kloc, drivers);
     const code = PROGRAMS[String(v.program)][1];
     const h = halstead(code);
-    const list = (m: Map<string, number>) => [...m].map(([k, n]) => `${k} × ${n}`).join(",  ");
+    const list = (m: Map<string, number>) =>
+      [...m].map(([k, n]) => `${k} × ${n}`).join(",  ");
     const top = Math.max(...MODES.map(([m]) => cocomo(m, 200, drivers).effort));
     const unit = 10 ** Math.floor(Math.log10(top));
     return {
@@ -65,11 +130,28 @@ export const projectMetricsLab = modelLab({
           kind: "plot",
           title: "Effort against size",
           x: { label: "size (KLOC)", min: 0, max: 200 },
-          y: { label: "person-months", min: 0, max: Math.ceil((top * 1.05) / unit) * unit },
+          y: {
+            label: "person-months",
+            min: 0,
+            max: Math.ceil((top * 1.05) / unit) * unit,
+          },
           marks: [{ axis: "x", value: kloc, label: `${kloc} KLOC` }],
-          series: MODES.map(([m]) => curve(m === "semidetached" ? "semi-detached" : m, (k) => cocomo(m, k, drivers).effort, 0, 200, 80)),
+          series: MODES.map(([m]) =>
+            curve(
+              m === "semidetached" ? "semi-detached" : m,
+              (k) => cocomo(m, k, drivers).effort,
+              0,
+              200,
+              80,
+            ),
+          ),
         },
-        { kind: "text", title: "Program under measurement", mono: true, lines: code.split("\n").map((text) => ({ text })) },
+        {
+          kind: "text",
+          title: "Program under measurement",
+          mono: true,
+          lines: code.split("\n").map((text) => ({ text })),
+        },
         {
           kind: "table",
           title: "Tokens of the program",
@@ -82,13 +164,46 @@ export const projectMetricsLab = modelLab({
       ],
       readings: [
         { id: "effort", label: "Effort", value: effort, unit: "PM", digits: 1 },
-        { id: "months", label: "Duration", value: months, unit: "months", digits: 1 },
-        { id: "staff", label: "Average team", value: staff, unit: "people", digits: 1 },
-        { id: "eaf", label: "Cost drivers", value: drivers === null ? "not used" : eaf.toFixed(3) },
-        { id: "volume", label: "Volume V", value: h.volume, unit: "bits", digits: 1 },
-        { id: "difficulty", label: "Difficulty D", value: h.difficulty, digits: 2 },
+        {
+          id: "months",
+          label: "Duration",
+          value: months,
+          unit: "months",
+          digits: 1,
+        },
+        {
+          id: "staff",
+          label: "Average team",
+          value: staff,
+          unit: "people",
+          digits: 1,
+        },
+        {
+          id: "eaf",
+          label: "Cost drivers",
+          value: drivers === null ? "not used" : eaf.toFixed(3),
+        },
+        {
+          id: "volume",
+          label: "Volume V",
+          value: h.volume,
+          unit: "bits",
+          digits: 1,
+        },
+        {
+          id: "difficulty",
+          label: "Difficulty D",
+          value: h.difficulty,
+          digits: 2,
+        },
         { id: "heffort", label: "Halstead effort", value: h.effort, digits: 0 },
-        { id: "time", label: "Time to write", value: h.effort / 18, unit: "s", digits: 0 },
+        {
+          id: "time",
+          label: "Time to write",
+          value: h.effort / 18,
+          unit: "s",
+          digits: 0,
+        },
       ],
     };
   },
@@ -114,7 +229,13 @@ export const projectMetricsLab = modelLab({
     {
       label: "Use the cost drivers",
       body: "Return to 32 KLOC, organic, and choose the intermediate model. Require high reliability (1.15) and employ highly capable analysts (0.86). Their product is 0.989: the better analysts just pay for the reliability.",
-      set: { kloc: 32, mode: "organic", model: "intermediate", rely: "high", acap: "high" },
+      set: {
+        kloc: 32,
+        mode: "organic",
+        model: "intermediate",
+        rely: "high",
+        acap: "high",
+      },
       expect: { eaf: "0.989", effort: [120.4, 0.5] },
     },
     {

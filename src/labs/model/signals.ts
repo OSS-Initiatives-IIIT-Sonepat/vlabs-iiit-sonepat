@@ -41,9 +41,7 @@ export function compress(x: number, law: Law): number {
   const v = Math.abs(x);
   if (law === "mu") return (s * Math.log(1 + MU * v)) / Math.log(1 + MU);
   if (law === "a")
-    return (
-      (s * (v < 1 / A ? A * v : 1 + Math.log(A * v))) / (1 + Math.log(A))
-    );
+    return (s * (v < 1 / A ? A * v : 1 + Math.log(A * v))) / (1 + Math.log(A));
   return x;
 }
 export function expand(y: number, law: Law): number {
@@ -98,9 +96,10 @@ export function dft(x: readonly (number | Complex)[]): Complex[] {
 }
 export function idft(X: readonly Complex[]): Complex[] {
   // the DFT of the conjugate, conjugated and divided by N
-  return dft(X.map(([a, b]): Complex => [a, -b])).map(
-    ([a, b]): Complex => [a / X.length, -b / X.length],
-  );
+  return dft(X.map(([a, b]): Complex => [a, -b])).map(([a, b]): Complex => [
+    a / X.length,
+    -b / X.length,
+  ]);
 }
 export function circularConvolve(x: readonly number[], h: readonly number[]) {
   const n = x.length;
@@ -223,7 +222,8 @@ export type Wave = "square" | "triangle" | "sawtooth" | "pulse";
 export function waveAt(wave: Wave, t: number, duty = 0.25): number {
   const u = t - Math.floor(t);
   if (wave === "square") return u === 0 || u === 0.5 ? 0 : u < 0.5 ? 1 : -1;
-  if (wave === "triangle") return u < 0.25 ? 4 * u : u < 0.75 ? 2 - 4 * u : 4 * u - 4;
+  if (wave === "triangle")
+    return u < 0.25 ? 4 * u : u < 0.75 ? 2 - 4 * u : 4 * u - 4;
   if (wave === "sawtooth") return u === 0.5 ? 0 : u < 0.5 ? 2 * u : 2 * u - 2;
   return u < duty / 2 || u > 1 - duty / 2 ? 1 : 0;
 }

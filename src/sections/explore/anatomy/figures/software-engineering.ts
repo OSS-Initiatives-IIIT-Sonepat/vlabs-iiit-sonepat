@@ -105,7 +105,9 @@ export default function softwareEngineering(): FigureDef<State> {
     draw(st, find) {
       const run = Math.min(runOf(st), TESTS.length - 1);
       const path = TESTS[run];
-      const at = st.calm ? 4 : Math.min(4, Math.max(0, (st.t - run * RUN) / HOP));
+      const at = st.calm
+        ? 4
+        : Math.min(4, Math.max(0, (st.t - run * RUN) / HOP));
       const i = Math.min(3, Math.floor(at));
       const [a, b] = [NODES[path[i]], NODES[path[i + 1]]];
       const f = at - i;

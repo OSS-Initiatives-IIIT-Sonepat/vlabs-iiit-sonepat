@@ -27,7 +27,11 @@ function ticksOf(axis: Axis, n: number): number[] {
   const p = 10 ** Math.floor(Math.log10(raw));
   const step = p * [1, 2, 5, 10].find((m) => m * p >= raw)!;
   const out: number[] = [];
-  for (let k = Math.ceil(axis.min / step - 1e-9); k * step <= axis.max + 1e-9 * step; k++)
+  for (
+    let k = Math.ceil(axis.min / step - 1e-9);
+    k * step <= axis.max + 1e-9 * step;
+    k++
+  )
     out.push(+(k * step).toPrecision(12));
   return out;
 }
@@ -59,7 +63,10 @@ export function PlotFigure({ view }: { view: PlotView }) {
   const px = (v: number) => PAD.left + part(view.x, v) * inner.w;
   const py = (v: number) => PAD.top + (1 - part(view.y, v)) * inner.h;
   const colour = (i: number) => SERIES[(view.series[i].color ?? i + 1) - 1];
-  const zero = Math.min(Math.max(view.y.log ? view.y.min : 0, view.y.min), view.y.max);
+  const zero = Math.min(
+    Math.max(view.y.log ? view.y.min : 0, view.y.min),
+    view.y.max,
+  );
 
   const nearest = (points: readonly Point[], x: number) =>
     points.reduce((a, b) =>
@@ -73,12 +80,10 @@ export function PlotFigure({ view }: { view: PlotView }) {
     setHover(log ? min * (max / min) ** f : min + f * (max - min));
   };
   const read =
-    hover === null
-      ? null
-      : view.series.map((s) => nearest(s.points, hover));
-  const tableX = [
-    ...new Set(view.series[0].points.map((p) => p[0])),
-  ].filter((_, i, all) => i % Math.ceil(all.length / 24) === 0);
+    hover === null ? null : view.series.map((s) => nearest(s.points, hover));
+  const tableX = [...new Set(view.series[0].points.map((p) => p[0]))].filter(
+    (_, i, all) => i % Math.ceil(all.length / 24) === 0,
+  );
 
   return (
     <figure className="m-0">
@@ -86,10 +91,17 @@ export function PlotFigure({ view }: { view: PlotView }) {
         <span className="font-medium">{view.title}</span>
         {view.series.length > 1 &&
           view.series.map((s, i) => (
-            <span key={s.name} className="flex items-center gap-1.5 text-[var(--ink-muted)]">
+            <span
+              key={s.name}
+              className="flex items-center gap-1.5 text-[var(--ink-muted)]"
+            >
               <span
                 aria-hidden
-                className={s.style === "dots" || s.style === "stem" ? "h-2 w-2 rounded-full" : "h-0.5 w-4 rounded"}
+                className={
+                  s.style === "dots" || s.style === "stem"
+                    ? "h-2 w-2 rounded-full"
+                    : "h-0.5 w-4 rounded"
+                }
                 style={{ background: colour(i) }}
               />
               {s.name}
@@ -109,7 +121,10 @@ export function PlotFigure({ view }: { view: PlotView }) {
             <thead>
               <tr>
                 {[view.x.label, ...view.series.map((s) => s.name)].map((h) => (
-                  <th key={h} className="border-b border-black/[0.1] px-2 py-1 text-left font-medium">
+                  <th
+                    key={h}
+                    className="border-b border-black/[0.1] px-2 py-1 text-left font-medium"
+                  >
                     {h}
                   </th>
                 ))}
@@ -140,26 +155,67 @@ export function PlotFigure({ view }: { view: PlotView }) {
             onPointerLeave={() => setHover(null)}
           >
             <clipPath id={clip}>
-              <rect x={PAD.left - 5} y={PAD.top - 5} width={inner.w + 10} height={inner.h + 10} />
+              <rect
+                x={PAD.left - 5}
+                y={PAD.top - 5}
+                width={inner.w + 10}
+                height={inner.h + 10}
+              />
             </clipPath>
             {ticksOf(view.y, 5).map((t) => (
               <g key={t}>
-                <line x1={PAD.left} x2={W - PAD.right} y1={py(t)} y2={py(t)} stroke={GRID} />
-                <text x={PAD.left - 7} y={py(t) + 4} textAnchor="end" fill="#666" {...TEXT}>
+                <line
+                  x1={PAD.left}
+                  x2={W - PAD.right}
+                  y1={py(t)}
+                  y2={py(t)}
+                  stroke={GRID}
+                />
+                <text
+                  x={PAD.left - 7}
+                  y={py(t) + 4}
+                  textAnchor="end"
+                  fill="#666"
+                  {...TEXT}
+                >
                   {short(t)}
                 </text>
               </g>
             ))}
             {ticksOf(view.x, 8).map((t) => (
               <g key={t}>
-                <line x1={px(t)} x2={px(t)} y1={H - PAD.bottom} y2={H - PAD.bottom + 4} stroke="#aaa" />
-                <text x={px(t)} y={H - PAD.bottom + 16} textAnchor="middle" fill="#666" {...TEXT}>
+                <line
+                  x1={px(t)}
+                  x2={px(t)}
+                  y1={H - PAD.bottom}
+                  y2={H - PAD.bottom + 4}
+                  stroke="#aaa"
+                />
+                <text
+                  x={px(t)}
+                  y={H - PAD.bottom + 16}
+                  textAnchor="middle"
+                  fill="#666"
+                  {...TEXT}
+                >
                   {short(t)}
                 </text>
               </g>
             ))}
-            <line x1={PAD.left} x2={W - PAD.right} y1={H - PAD.bottom} y2={H - PAD.bottom} stroke="#aaa" />
-            <text x={PAD.left + inner.w / 2} y={H - 6} textAnchor="middle" fill="#444" {...TEXT}>
+            <line
+              x1={PAD.left}
+              x2={W - PAD.right}
+              y1={H - PAD.bottom}
+              y2={H - PAD.bottom}
+              stroke="#aaa"
+            />
+            <text
+              x={PAD.left + inner.w / 2}
+              y={H - 6}
+              textAnchor="middle"
+              fill="#444"
+              {...TEXT}
+            >
               {view.x.label}
             </text>
             <text
@@ -173,7 +229,15 @@ export function PlotFigure({ view }: { view: PlotView }) {
             {view.marks?.map((m) =>
               m.axis === "x" ? (
                 <g key={m.label}>
-                  <line x1={px(m.value)} x2={px(m.value)} y1={PAD.top} y2={H - PAD.bottom} stroke="#666" strokeWidth={1.5} strokeDasharray="6 4" />
+                  <line
+                    x1={px(m.value)}
+                    x2={px(m.value)}
+                    y1={PAD.top}
+                    y2={H - PAD.bottom}
+                    stroke="#666"
+                    strokeWidth={1.5}
+                    strokeDasharray="6 4"
+                  />
                   <text
                     x={px(m.value) + (part(view.x, m.value) > 0.8 ? -5 : 5)}
                     y={PAD.top + 10}
@@ -186,8 +250,22 @@ export function PlotFigure({ view }: { view: PlotView }) {
                 </g>
               ) : (
                 <g key={m.label}>
-                  <line x1={PAD.left} x2={W - PAD.right} y1={py(m.value)} y2={py(m.value)} stroke="#666" strokeWidth={1.5} strokeDasharray="6 4" />
-                  <text x={W - PAD.right - 4} y={py(m.value) - 5} textAnchor="end" fill="#444" {...TEXT}>
+                  <line
+                    x1={PAD.left}
+                    x2={W - PAD.right}
+                    y1={py(m.value)}
+                    y2={py(m.value)}
+                    stroke="#666"
+                    strokeWidth={1.5}
+                    strokeDasharray="6 4"
+                  />
+                  <text
+                    x={W - PAD.right - 4}
+                    y={py(m.value) - 5}
+                    textAnchor="end"
+                    fill="#444"
+                    {...TEXT}
+                  >
                     {m.label}
                   </text>
                 </g>
@@ -202,9 +280,23 @@ export function PlotFigure({ view }: { view: PlotView }) {
                       {s.points.map(([x, y], k) => (
                         <g key={k}>
                           {s.style === "stem" && (
-                            <line x1={px(x)} x2={px(x)} y1={py(zero)} y2={py(y)} stroke={c} strokeWidth={1.5} />
+                            <line
+                              x1={px(x)}
+                              x2={px(x)}
+                              y1={py(zero)}
+                              y2={py(y)}
+                              stroke={c}
+                              strokeWidth={1.5}
+                            />
                           )}
-                          <circle cx={px(x)} cy={py(y)} r={4} fill={c} stroke="#fff" strokeWidth={s.points.length > 60 ? 0 : 1.5} />
+                          <circle
+                            cx={px(x)}
+                            cy={py(y)}
+                            r={4}
+                            fill={c}
+                            stroke="#fff"
+                            strokeWidth={s.points.length > 60 ? 0 : 1.5}
+                          />
                         </g>
                       ))}
                     </g>
@@ -219,15 +311,37 @@ export function PlotFigure({ view }: { view: PlotView }) {
                   )
                   .join("");
                 return (
-                  <path key={s.name} d={d} fill="none" stroke={c} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+                  <path
+                    key={s.name}
+                    d={d}
+                    fill="none"
+                    stroke={c}
+                    strokeWidth={2}
+                    strokeLinejoin="round"
+                    strokeLinecap="round"
+                  />
                 );
               })}
             </g>
             {read && (
               <g pointerEvents="none">
-                <line x1={px(read[0][0])} x2={px(read[0][0])} y1={PAD.top} y2={H - PAD.bottom} stroke="#999" />
+                <line
+                  x1={px(read[0][0])}
+                  x2={px(read[0][0])}
+                  y1={PAD.top}
+                  y2={H - PAD.bottom}
+                  stroke="#999"
+                />
                 {read.map((p, i) => (
-                  <circle key={i} cx={px(p[0])} cy={Math.min(Math.max(py(p[1]), PAD.top), H - PAD.bottom)} r={4.5} fill={colour(i)} stroke="#fff" strokeWidth={2} />
+                  <circle
+                    key={i}
+                    cx={px(p[0])}
+                    cy={Math.min(Math.max(py(p[1]), PAD.top), H - PAD.bottom)}
+                    r={4.5}
+                    fill={colour(i)}
+                    stroke="#fff"
+                    strokeWidth={2}
+                  />
                 ))}
               </g>
             )}
@@ -246,7 +360,10 @@ export function PlotFigure({ view }: { view: PlotView }) {
               </div>
               {read.map((p, i) => (
                 <div key={i} className="flex items-center gap-1.5 tabular-nums">
-                  <span className="h-2 w-2 rounded-full" style={{ background: colour(i) }} />
+                  <span
+                    className="h-2 w-2 rounded-full"
+                    style={{ background: colour(i) }}
+                  />
                   {view.series[i].name}: {short(p[1])}
                 </div>
               ))}

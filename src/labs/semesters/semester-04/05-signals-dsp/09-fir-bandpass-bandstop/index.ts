@@ -22,7 +22,14 @@ export const firBandpassBandstopLab = modelLab({
   title: "FIR Band-pass and Band-stop Filters by the Window Method",
   description:
     "Subtract two low-pass filters to pass or to remove a band of frequencies, and see when a filter is too short for the band.",
-  tags: ["fir", "window method", "band-pass", "band-stop", "notch", "digital filter"],
+  tags: [
+    "fir",
+    "window method",
+    "band-pass",
+    "band-stop",
+    "notch",
+    "digital filter",
+  ],
   aim: "To design FIR band-pass and band-stop filters by the window method, and to find the length needed for a given band.",
   theory: [
     "A band-pass filter from $f_1$ to $f_2$ is the difference of two ideal low-pass filters: $$h_{bp}[n] = h_{lp,f_2}[n] - h_{lp,f_1}[n]$$ A band-stop filter is what it leaves out: a single 1 at the centre minus $h_{bp}[n]$.",
@@ -36,16 +43,63 @@ export const firBandpassBandstopLab = modelLab({
     ["Displays", "Impulse response, and gain from 0 to 4 kHz"],
   ],
   controls: [
-    { kind: "choice", id: "band", label: "Filter", options: [["bandpass", "Band-pass"], ["bandstop", "Band-stop"]], value: "bandpass" },
-    { kind: "choice", id: "window", label: "Window", options: WINDOWS, value: "hamming" },
-    { kind: "range", id: "taps", label: "Length M", min: 21, max: 201, step: 2, value: 61 },
-    { kind: "range", id: "f1", label: "Lower edge f1", min: 500, max: 2000, step: 50, unit: "Hz", value: 1000 },
-    { kind: "range", id: "width", label: "Band width f2 − f1", min: 100, max: 1500, step: 50, unit: "Hz", value: 1000 },
+    {
+      kind: "choice",
+      id: "band",
+      label: "Filter",
+      options: [
+        ["bandpass", "Band-pass"],
+        ["bandstop", "Band-stop"],
+      ],
+      value: "bandpass",
+    },
+    {
+      kind: "choice",
+      id: "window",
+      label: "Window",
+      options: WINDOWS,
+      value: "hamming",
+    },
+    {
+      kind: "range",
+      id: "taps",
+      label: "Length M",
+      min: 21,
+      max: 201,
+      step: 2,
+      value: 61,
+    },
+    {
+      kind: "range",
+      id: "f1",
+      label: "Lower edge f1",
+      min: 500,
+      max: 2000,
+      step: 50,
+      unit: "Hz",
+      value: 1000,
+    },
+    {
+      kind: "range",
+      id: "width",
+      label: "Band width f2 − f1",
+      min: 100,
+      max: 1500,
+      step: 50,
+      unit: "Hz",
+      value: 1000,
+    },
   ],
   compute: (v) => {
     const f1 = Number(v.f1);
     const f2 = f1 + Number(v.width);
-    const h = firDesign(v.band as Band, Number(v.taps), v.window as WindowName, f1 / FS, f2 / FS);
+    const h = firDesign(
+      v.band as Band,
+      Number(v.taps),
+      v.window as WindowName,
+      f1 / FS,
+      f2 / FS,
+    );
     const gain = (f: number) => dB(firGain(h, f / FS));
     const mid = gain((f1 + f2) / 2);
     return {
@@ -62,16 +116,46 @@ export const firBandpassBandstopLab = modelLab({
             { axis: "x", value: f2, label: "f2" },
           ],
           series: [
-            curve("gain", (f) => Math.max(-100, dB(firGain(h, f / FS))), 0, FS / 2, 800),
+            curve(
+              "gain",
+              (f) => Math.max(-100, dB(firGain(h, f / FS))),
+              0,
+              FS / 2,
+              800,
+            ),
           ],
         },
       ],
       readings: [
         { id: "f2", label: "Upper edge f2", value: f2, unit: "Hz" },
-        { id: "mid", label: "Gain in mid-band", value: mid, unit: "dB", digits: 1 },
-        { id: "g1", label: "Gain at f1", value: gain(f1), unit: "dB", digits: 1 },
-        { id: "low", label: "Gain at 0 Hz", value: gain(0), unit: "dB", digits: 1 },
-        { id: "high", label: "Gain at 4 kHz", value: gain(4000), unit: "dB", digits: 1 },
+        {
+          id: "mid",
+          label: "Gain in mid-band",
+          value: mid,
+          unit: "dB",
+          digits: 1,
+        },
+        {
+          id: "g1",
+          label: "Gain at f1",
+          value: gain(f1),
+          unit: "dB",
+          digits: 1,
+        },
+        {
+          id: "low",
+          label: "Gain at 0 Hz",
+          value: gain(0),
+          unit: "dB",
+          digits: 1,
+        },
+        {
+          id: "high",
+          label: "Gain at 4 kHz",
+          value: gain(4000),
+          unit: "dB",
+          digits: 1,
+        },
       ],
     };
   },
@@ -79,7 +163,13 @@ export const firBandpassBandstopLab = modelLab({
     {
       label: "Pass a band",
       body: "Design a band-pass filter from 1000 Hz to 2000 Hz with 61 taps and the Hamming window. The mid-band gain is 0 dB and each edge is at −6 dB. Below and above the band the gain is under −50 dB.",
-      set: { band: "bandpass", window: "hamming", taps: 61, f1: 1000, width: 1000 },
+      set: {
+        band: "bandpass",
+        window: "hamming",
+        taps: 61,
+        f1: 1000,
+        width: 1000,
+      },
       expect: { f2: 2000, mid: [0, 0.05], g1: [-6, 0.1] },
     },
     {
@@ -98,7 +188,12 @@ export const firBandpassBandstopLab = modelLab({
       label: "Remove a band",
       body: "Choose Band-stop, a width of 1000 Hz and 61 taps. Now 0 Hz and 4 kHz pass with 0 dB, and mid-band is 51.5 dB down.",
       set: { band: "bandstop", width: 1000, taps: 61 },
-      expect: { mid: [-51.5, 0.3], low: [0, 0.05], high: [0, 0.05], g1: [-6, 0.1] },
+      expect: {
+        mid: [-51.5, 0.3],
+        low: [0, 0.05],
+        high: [0, 0.05],
+        g1: [-6, 0.1],
+      },
     },
     {
       label: "Try a narrow notch",

@@ -37,7 +37,11 @@ const sample = (y: Signal, over = NS) => over.map((n) => y(n) + 0);
 /** The two sides of each test, over the shown range. */
 const TESTS: Record<
   string,
-  { label: string; names: [string, string]; run: (T: System) => [number[], number[]] }
+  {
+    label: string;
+    names: [string, string];
+    run: (T: System) => [number[], number[]];
+  }
 > = {
   linear: {
     label: "Linearity: 2x₁ + x₂",
@@ -87,15 +91,32 @@ function verdicts(T: System) {
     stable: growth(400) < 1.5 * Math.max(growth(200), 1),
   };
 }
-const NO = { linear: "not linear", shift: "not time-invariant", causal: "not causal", stable: "not stable" };
-const YES = { linear: "linear", shift: "time-invariant", causal: "causal", stable: "stable" };
+const NO = {
+  linear: "not linear",
+  shift: "not time-invariant",
+  causal: "not causal",
+  stable: "not stable",
+};
+const YES = {
+  linear: "linear",
+  shift: "time-invariant",
+  causal: "causal",
+  stable: "stable",
+};
 
 export const ltiPropertiesLab = modelLab({
   id: "lti-system-properties",
   title: "Properties of LTI Systems",
   description:
     "Put seven discrete-time systems through the tests for linearity, time invariance, causality and stability, and see each test pass or fail sample by sample.",
-  tags: ["lti", "linearity", "time invariance", "causality", "stability", "discrete-time systems"],
+  tags: [
+    "lti",
+    "linearity",
+    "time invariance",
+    "causality",
+    "stability",
+    "discrete-time systems",
+  ],
   aim: "To test discrete-time systems for linearity, time invariance, causality and stability.",
   theory: [
     "A discrete-time system $T$ turns an input sequence $x[n]$ into an output $y[n]$. Four questions decide how it can be analysed.",
@@ -114,7 +135,9 @@ export const ltiPropertiesLab = modelLab({
       kind: "choice",
       id: "system",
       label: "System",
-      options: Object.entries(SYSTEMS).map(([k, [label]]) => [k, label] as const),
+      options: Object.entries(SYSTEMS).map(
+        ([k, [label]]) => [k, label] as const,
+      ),
       value: "average",
     },
     {
@@ -135,13 +158,25 @@ export const ltiPropertiesLab = modelLab({
     const from = NS[0];
     return {
       views: [
-        stemPlot(`${label}: ${test.names[0]}`, [{ ...stems(test.names[0], a, from), color: 1 }], "value"),
-        stemPlot(`${label}: ${test.names[1]}`, [{ ...stems(test.names[1], b, from), color: 2 }], "value"),
+        stemPlot(
+          `${label}: ${test.names[0]}`,
+          [{ ...stems(test.names[0], a, from), color: 1 }],
+          "value",
+        ),
+        stemPlot(
+          `${label}: ${test.names[1]}`,
+          [{ ...stems(test.names[1], b, from), color: 2 }],
+          "value",
+        ),
         {
           kind: "table",
           title: "All four tests for this system",
           headers: ["Linear", "Time-invariant", "Causal", "Stable"],
-          rows: [[all.linear, all.shift, all.causal, all.stable].map((x) => (x ? "✓ yes" : "✗ no"))],
+          rows: [
+            [all.linear, all.shift, all.causal, all.stable].map((x) =>
+              x ? "✓ yes" : "✗ no",
+            ),
+          ],
         },
       ],
       readings: [
@@ -149,7 +184,11 @@ export const ltiPropertiesLab = modelLab({
           ? { id: "gap", label: "Output at n = 8", value: b[b.length - 1] }
           : { id: "gap", label: "Largest difference", value: gap(a, b) },
         { id: "verdict", label: "This system is", value: word(id) },
-        { id: "lti", label: "LTI?", value: all.linear && all.shift ? "yes" : "no" },
+        {
+          id: "lti",
+          label: "LTI?",
+          value: all.linear && all.shift ? "yes" : "no",
+        },
       ],
     };
   },
@@ -198,7 +237,9 @@ export const ltiPropertiesLab = modelLab({
     },
   ],
   observations: {
-    paragraphs: ["Run all four tests on every system and compare with this table."],
+    paragraphs: [
+      "Run all four tests on every system and compare with this table.",
+    ],
     table: {
       headers: ["System", "Linear", "Time-invariant", "Causal", "Stable"],
       rows: [

@@ -22,8 +22,8 @@ async function main() {
   for (const file of globSync("src/labs/semesters/*/*/*/index.ts")) {
     const path = file.replaceAll("\\", "/");
     if (wanted.length && !wanted.some((w) => path.includes(w))) continue;
-    const module = await import(pathToFileURL(file).href);
-    for (const lab of Object.values(module).filter(isLab)) {
+    const exports = await import(pathToFileURL(file).href);
+    for (const lab of Object.values(exports).filter(isLab)) {
       const problems = problemsOf(lab);
       console.log(`${problems.length ? "✗" : "✓"} ${lab.experiment.id}`);
       for (const p of problems) console.log(`    ${p}`);

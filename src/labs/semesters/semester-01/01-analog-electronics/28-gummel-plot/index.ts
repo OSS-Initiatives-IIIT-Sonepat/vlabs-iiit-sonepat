@@ -17,7 +17,13 @@ export const gummelPlotLab = benchLab({
   title: "Gummel Plot of a BJT",
   description:
     "Sweep VBE of a BC547B with VCB = 0 and read IC and IB over four decades. Their ratio shows the current gain fall off at both low and high current.",
-  tags: ["gummel plot", "bjt", "current gain", "ideality factor", "high injection"],
+  tags: [
+    "gummel plot",
+    "bjt",
+    "current gain",
+    "ideality factor",
+    "high injection",
+  ],
   aim: "To measure the collector and base currents of an NPN transistor against its base-emitter voltage at $V_{CB} = 0$, to draw the Gummel plot, and to find the ideality factor and the current gain from it.",
   theory: [
     "A Gummel plot shows $\\log I_C$ and $\\log I_B$ against $V_{BE}$ on the same axes. The collector is held at the base voltage ($V_{CB} = 0$), so the collector junction adds no current of its own.",

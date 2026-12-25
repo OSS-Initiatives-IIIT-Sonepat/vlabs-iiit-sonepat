@@ -1,5 +1,11 @@
 import { modelLab } from "@/labs/model/model-lab";
-import { bandBending, bandGap, mosConstants, regimeOf, surfacePotential } from "@/labs/model/semiconductor";
+import {
+  bandBending,
+  bandGap,
+  mosConstants,
+  regimeOf,
+  surfacePotential,
+} from "@/labs/model/semiconductor";
 import { type Point } from "@/labs/model/types";
 
 const UM = 1e4;
@@ -10,7 +16,14 @@ export const mosBandDiagramLab = modelLab({
   title: "Energy Bands of a PMOS Capacitor",
   description:
     "Move the gate voltage of a metal-oxide-silicon capacitor on n-type silicon and watch its bands bend from accumulation through depletion to inversion.",
-  tags: ["mos capacitor", "band diagram", "accumulation", "depletion", "inversion", "threshold voltage"],
+  tags: [
+    "mos capacitor",
+    "band diagram",
+    "accumulation",
+    "depletion",
+    "inversion",
+    "threshold voltage",
+  ],
   aim: "To see how the gate voltage bends the energy bands of a MOS capacitor on n-type silicon, and to find its threshold voltage.",
   theory: [
     "A MOS capacitor is a gate, a thin oxide and silicon. With n-type silicon under the gate it is the heart of a p-channel transistor, hence the name PMOS capacitor. No current flows, so the Fermi level in the silicon is level; the gate voltage can only bend the bands.",
@@ -22,12 +35,43 @@ export const mosBandDiagramLab = modelLab({
   tools: [
     ["MOS capacitor", "Ideal gate, oxide of 5 to 50 nm, n-type silicon"],
     ["Gate supply", "−4 V to +4 V"],
-    ["Displays", "Band edges against depth, and surface potential against gate voltage"],
+    [
+      "Displays",
+      "Band edges against depth, and surface potential against gate voltage",
+    ],
   ],
   controls: [
-    { kind: "range", id: "vg", label: "Gate voltage", min: -4, max: 4, step: 0.05, unit: "V", value: 0 },
-    { kind: "choice", id: "nd", label: "Donors (cm⁻³)", options: [["15", "10¹⁵"], ["16", "10¹⁶"], ["17", "10¹⁷"]], value: "16" },
-    { kind: "range", id: "tox", label: "Oxide thickness", min: 5, max: 50, step: 5, unit: "nm", value: 20 },
+    {
+      kind: "range",
+      id: "vg",
+      label: "Gate voltage",
+      min: -4,
+      max: 4,
+      step: 0.05,
+      unit: "V",
+      value: 0,
+    },
+    {
+      kind: "choice",
+      id: "nd",
+      label: "Donors (cm⁻³)",
+      options: [
+        ["15", "10¹⁵"],
+        ["16", "10¹⁶"],
+        ["17", "10¹⁷"],
+      ],
+      value: "16",
+    },
+    {
+      kind: "range",
+      id: "tox",
+      label: "Oxide thickness",
+      min: 5,
+      max: 50,
+      step: 5,
+      unit: "nm",
+      value: 20,
+    },
   ],
   compute: (v) => {
     const mos = { nd: 10 ** Number(v.nd), tox: Number(v.tox) * 1e-7 };
@@ -38,7 +82,8 @@ export const mosBandDiagramLab = modelLab({
     const s = bend[0][1];
     // energies from the Fermi level of the silicon
     const ei = -phiF;
-    const line = (offset: number) => bend.map(([x, p]): Point => [x * UM, offset - p]);
+    const line = (offset: number) =>
+      bend.map(([x, p]): Point => [x * UM, offset - p]);
     const sweep: Point[] = Array.from({ length: 81 }, (_, i) => {
       const g = -4 + i * 0.1;
       return [g, surfacePotential(mos, g)];
@@ -52,8 +97,19 @@ export const mosBandDiagramLab = modelLab({
           x: { label: "depth below the oxide (µm)", min: 0, max: depth * UM },
           y: { label: "energy (eV)", min: -1.4, max: 1.4 },
           series: [
-            { name: "conduction band edge", points: line(ei + GAP / 2), color: 1 },
-            { name: "Fermi level", points: [[0, 0], [depth * UM, 0]], color: 2 },
+            {
+              name: "conduction band edge",
+              points: line(ei + GAP / 2),
+              color: 1,
+            },
+            {
+              name: "Fermi level",
+              points: [
+                [0, 0],
+                [depth * UM, 0],
+              ],
+              color: 2,
+            },
             { name: "valence band edge", points: line(ei - GAP / 2), color: 3 },
             { name: "intrinsic level", points: line(ei), color: 4 },
           ],
@@ -73,10 +129,22 @@ export const mosBandDiagramLab = modelLab({
       ],
       readings: [
         { id: "regime", label: "Condition", value: regimeOf(mos, vg) },
-        { id: "psi", label: "Surface potential", value: s, unit: "V", digits: 3 },
+        {
+          id: "psi",
+          label: "Surface potential",
+          value: s,
+          unit: "V",
+          digits: 3,
+        },
         { id: "limit", label: "−2φF", value: -2 * phiF, unit: "V", digits: 3 },
         { id: "vt", label: "Threshold V_T", value: vt, unit: "V", digits: 2 },
-        { id: "oxide", label: "Voltage on the oxide", value: vg - s, unit: "V", digits: 2 },
+        {
+          id: "oxide",
+          label: "Voltage on the oxide",
+          value: vg - s,
+          unit: "V",
+          digits: 2,
+        },
       ],
     };
   },
@@ -91,7 +159,11 @@ export const mosBandDiagramLab = modelLab({
       label: "Accumulation",
       body: "Apply +2 V. The bands bend down by 0.18 V at the surface, where the conduction band comes close to the Fermi level. Electrons collect there. Most of the voltage, 1.82 V, is across the oxide.",
       set: { vg: 2 },
-      expect: { regime: "accumulation", psi: [0.182, 0.002], oxide: [1.82, 0.01] },
+      expect: {
+        regime: "accumulation",
+        psi: [0.182, 0.002],
+        oxide: [1.82, 0.01],
+      },
     },
     {
       label: "Depletion",
@@ -103,7 +175,11 @@ export const mosBandDiagramLab = modelLab({
       label: "Inversion",
       body: "Apply −2 V, beyond the threshold of −0.99 V. At the surface the intrinsic level is above the Fermi level by more than φF, so the surface has become p-type: a layer of holes.",
       set: { vg: -2 },
-      expect: { regime: "inversion", vt: [-0.992, 0.005], psi: [-0.867, 0.003] },
+      expect: {
+        regime: "inversion",
+        vt: [-0.992, 0.005],
+        psi: [-0.867, 0.003],
+      },
     },
     {
       label: "Beyond the threshold",

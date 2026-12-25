@@ -78,7 +78,7 @@ export default function DocsIndexPage() {
       catalog.ts               ← SEMESTER_SUBJECTS master registry
       semester-01/
         01-analog-electronics/
-          ohms-law/
+          pn-junction-diode/
             01-aim.ts
             02-theory.ts
             03-apparatus.ts

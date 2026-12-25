@@ -42,10 +42,20 @@ describe("signals", () => {
   });
 
   it("designs symmetrical FIR filters with the gains they should have", () => {
-    for (const band of ["lowpass", "highpass", "bandpass", "bandstop"] as const) {
+    for (const band of [
+      "lowpass",
+      "highpass",
+      "bandpass",
+      "bandstop",
+    ] as const) {
       const h = sig.firDesign(band, 101, "hamming", 0.1, 0.3);
       h.forEach((v, i) => expect(v).toBeCloseTo(h[100 - i], 12));
-      const passes = { lowpass: [1, 0, 0], highpass: [0, 1, 1], bandpass: [0, 1, 0], bandstop: [1, 0, 1] }[band];
+      const passes = {
+        lowpass: [1, 0, 0],
+        highpass: [0, 1, 1],
+        bandpass: [0, 1, 0],
+        bandstop: [1, 0, 1],
+      }[band];
       [0, 0.2, 0.5].forEach((f, i) =>
         expect(Math.abs(sig.firGain(h, f) - passes[i])).toBeLessThan(0.01),
       );
@@ -56,18 +66,16 @@ describe("signals", () => {
     const w = (f: number) => Math.tan(Math.PI * f) / Math.tan(Math.PI * 0.1);
     for (const n of [1, 2, 3, 4, 7])
       for (const f of [0.02, 0.1, 0.17, 0.3]) {
-        expect(sig.iirGain(sig.iirDesign("butterworth", n, 0.1), f)).toBeCloseTo(
-          1 / Math.sqrt(1 + w(f) ** (2 * n)),
-          9,
-        );
+        expect(
+          sig.iirGain(sig.iirDesign("butterworth", n, 0.1), f),
+        ).toBeCloseTo(1 / Math.sqrt(1 + w(f) ** (2 * n)), 9);
         const T =
           w(f) <= 1
             ? Math.cos(n * Math.acos(Math.min(1, w(f))))
             : Math.cosh(n * Math.acosh(w(f)));
-        expect(sig.iirGain(sig.iirDesign("chebyshev", n, 0.1, 1), f)).toBeCloseTo(
-          1 / Math.sqrt(1 + (10 ** 0.1 - 1) * T * T),
-          7,
-        );
+        expect(
+          sig.iirGain(sig.iirDesign("chebyshev", n, 0.1, 1), f),
+        ).toBeCloseTo(1 / Math.sqrt(1 + (10 ** 0.1 - 1) * T * T), 7);
       }
   });
 
@@ -150,7 +158,9 @@ describe("software measures", () => {
   });
 
   it("counts tokens as by hand", () => {
-    const h = halstead("int max(int a, int b) { if (a > b) return a; return b; }");
+    const h = halstead(
+      "int max(int a, int b) { if (a > b) return a; return b; }",
+    );
     expect([h.n1, h.n2, h.N1, h.N2]).toEqual([9, 2, 14, 6]);
   });
 });

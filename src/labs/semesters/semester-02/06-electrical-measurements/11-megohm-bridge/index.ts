@@ -16,7 +16,13 @@ export const megohmBridgeLab = benchLab({
   title: "High Resistance by Megohm Bridge",
   description:
     "Measure 10 MΩ with a DC bridge. Surface leakage makes it read 8 MΩ, and a guard wire puts it right again.",
-  tags: ["megohm bridge", "high resistance", "guard", "leakage current", "insulation resistance"],
+  tags: [
+    "megohm bridge",
+    "high resistance",
+    "guard",
+    "leakage current",
+    "insulation resistance",
+  ],
   aim: "To measure a resistance of several megohms with a megohm bridge, and to show how a guard terminal removes the error due to surface leakage.",
   theory: [
     "The megohm bridge is a Wheatstone bridge for resistances above 1 MΩ. The unknown $R_x$ and the resistor $R_C$ form one side, the ratio arms $R_A$ and $R_B$ the other. At balance $$R_x = R_C\\,\\frac{R_A}{R_B}$$ A large ratio $R_A/R_B$ lets an ordinary resistor $R_C$ balance a very high one.",

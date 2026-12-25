@@ -10,7 +10,16 @@ import {
   voltmeter,
   wire,
 } from "@/labs/experiments/bench-parts";
-import { box, flag, gnd, line, link, mark, probe, sym } from "@/labs/schematics/draw";
+import {
+  box,
+  flag,
+  gnd,
+  line,
+  link,
+  mark,
+  probe,
+  sym,
+} from "@/labs/schematics/draw";
 
 /*
  * T = 1.1·R·C: 100 kΩ, 0.1 µF 10.99 ms; 47 kΩ 5.16 ms. Trigger 40 Hz.
@@ -48,7 +57,15 @@ export const timer555MonostableLab = benchLab({
     height: 330,
     caption: "T = 1.1 · R · C, one pulse for each falling edge",
     elements: [
-      box("u1", 310, 170, 90, "NE555", ["TRIG", "DISCH", "THRES", "CTRL"], ["VCC", "RESET", "OUT", "GND"]),
+      box(
+        "u1",
+        310,
+        170,
+        90,
+        "NE555",
+        ["TRIG", "DISCH", "THRES", "CTRL"],
+        ["VCC", "RESET", "OUT", "GND"],
+      ),
       sym("acsource", "fg", 50, 200, 0, "", ""),
       line(50, 170, 50, 140, 70, 140),
       line(50, 230, 50, 290),
@@ -187,7 +204,13 @@ export const timer555MonostableLab = benchLab({
   observations: {
     paragraphs: ["Trigger period 25 ms, C = 0.1 µF, $V_{CC}$ = 9 V."],
     table: {
-      headers: ["R", "T = 1.1·RC", "T from scope", "Mean output", "T from mean"],
+      headers: [
+        "R",
+        "T = 1.1·RC",
+        "T from scope",
+        "Mean output",
+        "T from mean",
+      ],
       rows: [
         ["100 kΩ", "11.0 ms", "", "3.79 V", "11.0 ms"],
         ["47 kΩ", "5.2 ms", "", "1.84 V", "5.2 ms"],

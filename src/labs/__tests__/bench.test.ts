@@ -16,9 +16,7 @@ import { compare } from "./helpers/netlist";
 
 /** These carry their expectations with them; see bench-labs-*.test.ts. */
 const OWN_CHECKS = new Set(BENCH_LABS.map((l) => l.circuit.id));
-const LABS = SEMESTER_CIRCUITS.filter(
-  (c) => c.bench && !OWN_CHECKS.has(c.id),
-);
+const LABS = SEMESTER_CIRCUITS.filter((c) => c.bench && !OWN_CHECKS.has(c.id));
 /** Labs built from logic ICs; the others are drawn part by part. */
 const isDigital = (c: (typeof LABS)[number]) =>
   c.components.some((x) => x.type in CHIPS);

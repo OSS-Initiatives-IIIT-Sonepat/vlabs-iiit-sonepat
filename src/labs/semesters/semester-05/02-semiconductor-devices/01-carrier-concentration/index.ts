@@ -1,5 +1,9 @@
 import { modelLab } from "@/labs/model/model-lab";
-import { type Dopant, equilibrium, intrinsic } from "@/labs/model/semiconductor";
+import {
+  type Dopant,
+  equilibrium,
+  intrinsic,
+} from "@/labs/model/semiconductor";
 import { curve } from "@/labs/model/views";
 
 export const carrierConcentrationLab = modelLab({
@@ -7,7 +11,14 @@ export const carrierConcentrationLab = modelLab({
   title: "Fermi Level and Carrier Concentration against Temperature",
   description:
     "Dope silicon, change its temperature, and follow the Fermi level and the electrons and holes through freeze-out, extrinsic and intrinsic conduction.",
-  tags: ["fermi level", "carrier concentration", "doping", "silicon", "temperature", "freeze-out"],
+  tags: [
+    "fermi level",
+    "carrier concentration",
+    "doping",
+    "silicon",
+    "temperature",
+    "freeze-out",
+  ],
   aim: "To find how the Fermi level and the electron and hole concentrations of doped silicon change with doping and temperature.",
   theory: [
     "In a semiconductor in equilibrium the electron and hole concentrations follow from the distance of the **Fermi level** $E_F$ to the band edges: $$n = N_C\\,e^{-(E_C - E_F)/kT}, \\qquad p = N_V\\,e^{-(E_F - E_V)/kT}$$ $N_C$ and $N_V$ are the effective densities of states and grow as $T^{3/2}$.",
@@ -22,9 +33,39 @@ export const carrierConcentrationLab = modelLab({
     ["Displays", "Band edges with the Fermi level, and the concentrations"],
   ],
   controls: [
-    { kind: "choice", id: "dopant", label: "Dopant", options: [["phosphorus", "Phosphorus (donor, n-type)"], ["boron", "Boron (acceptor, p-type)"]], value: "phosphorus" },
-    { kind: "choice", id: "density", label: "Doping (cm⁻³)", options: [["14", "10¹⁴"], ["15", "10¹⁵"], ["16", "10¹⁶"], ["17", "10¹⁷"], ["18", "10¹⁸"]], value: "16" },
-    { kind: "range", id: "T", label: "Temperature", min: 50, max: 800, step: 10, unit: "K", value: 300 },
+    {
+      kind: "choice",
+      id: "dopant",
+      label: "Dopant",
+      options: [
+        ["phosphorus", "Phosphorus (donor, n-type)"],
+        ["boron", "Boron (acceptor, p-type)"],
+      ],
+      value: "phosphorus",
+    },
+    {
+      kind: "choice",
+      id: "density",
+      label: "Doping (cm⁻³)",
+      options: [
+        ["14", "10¹⁴"],
+        ["15", "10¹⁵"],
+        ["16", "10¹⁶"],
+        ["17", "10¹⁷"],
+        ["18", "10¹⁸"],
+      ],
+      value: "16",
+    },
+    {
+      kind: "range",
+      id: "T",
+      label: "Temperature",
+      min: 50,
+      max: 800,
+      step: 10,
+      unit: "K",
+      value: 300,
+    },
   ],
   compute: (v) => {
     const dopant = v.dopant as Dopant;
@@ -46,9 +87,18 @@ export const carrierConcentrationLab = modelLab({
           y: { label: "energy (eV)", min: -0.1, max: 1.3 },
           marks: [mark],
           series: [
-            { ...curve("Fermi level", (t) => at(t).ef, 50, 800, 160), color: 2 },
-            { ...curve("conduction band edge", (t) => at(t).gap, 50, 800, 60), color: 1 },
-            { ...curve("intrinsic level", (t) => at(t).ei, 50, 800, 60), color: 4 },
+            {
+              ...curve("Fermi level", (t) => at(t).ef, 50, 800, 160),
+              color: 2,
+            },
+            {
+              ...curve("conduction band edge", (t) => at(t).gap, 50, 800, 60),
+              color: 1,
+            },
+            {
+              ...curve("intrinsic level", (t) => at(t).ei, 50, 800, 60),
+              color: 4,
+            },
             { ...curve("valence band edge", () => 0, 50, 800, 2), color: 3 },
           ],
         },
@@ -59,9 +109,24 @@ export const carrierConcentrationLab = modelLab({
           y: { label: "per cm³", min: 1e2, max: 1e20, log: true },
           marks: [mark],
           series: [
-            { ...curve("electrons n", (t) => floor(at(t).n), 50, 800, 160), color: 1 },
-            { ...curve("holes p", (t) => floor(at(t).p), 50, 800, 160), color: 2 },
-            { ...curve("intrinsic nᵢ", (t) => floor(intrinsic(t)), 50, 800, 160), color: 4 },
+            {
+              ...curve("electrons n", (t) => floor(at(t).n), 50, 800, 160),
+              color: 1,
+            },
+            {
+              ...curve("holes p", (t) => floor(at(t).p), 50, 800, 160),
+              color: 2,
+            },
+            {
+              ...curve(
+                "intrinsic nᵢ",
+                (t) => floor(intrinsic(t)),
+                50,
+                800,
+                160,
+              ),
+              color: 4,
+            },
           ],
         },
       ],
@@ -69,12 +134,29 @@ export const carrierConcentrationLab = modelLab({
         { id: "n", label: "Electrons n", value: now.n, unit: "cm⁻³" },
         { id: "p", label: "Holes p", value: now.p, unit: "cm⁻³" },
         { id: "ni", label: "Intrinsic nᵢ", value: ni, unit: "cm⁻³" },
-        { id: "shift", label: "E_F − Eᵢ", value: now.ef - now.ei, unit: "eV", digits: 3 },
-        { id: "ionised", label: "Dopants ionised", value: 100 * now.ionised, unit: "%", digits: 1 },
+        {
+          id: "shift",
+          label: "E_F − Eᵢ",
+          value: now.ef - now.ei,
+          unit: "eV",
+          digits: 3,
+        },
+        {
+          id: "ionised",
+          label: "Dopants ionised",
+          value: 100 * now.ionised,
+          unit: "%",
+          digits: 1,
+        },
         {
           id: "range",
           label: "Range",
-          value: major < 0.9 * density ? "freeze-out" : major > 1.1 * density ? "intrinsic" : "extrinsic",
+          value:
+            major < 0.9 * density
+              ? "freeze-out"
+              : major > 1.1 * density
+                ? "intrinsic"
+                : "extrinsic",
         },
       ],
     };
@@ -84,7 +166,13 @@ export const carrierConcentrationLab = modelLab({
       label: "Room temperature, n-type",
       body: "Dope with 10¹⁶ cm⁻³ of phosphorus at 300 K. Nearly all donors are ionised, so n is 10¹⁶ cm⁻³. The holes fall to about 10⁴ cm⁻³, because n·p stays at nᵢ². The Fermi level is 0.355 eV above the intrinsic level.",
       set: { dopant: "phosphorus", density: "16", T: 300 },
-      expect: { n: 9.96e15, p: [1.14e4, 5e2], ni: 1.067e10, shift: [0.355, 0.001], range: "extrinsic" },
+      expect: {
+        n: 9.96e15,
+        p: [1.14e4, 5e2],
+        ni: 1.067e10,
+        shift: [0.355, 0.001],
+        range: "extrinsic",
+      },
     },
     {
       label: "Dope it more",
@@ -96,7 +184,11 @@ export const carrierConcentrationLab = modelLab({
       label: "Change to boron",
       body: "Boron makes the sample p-type. The Fermi level drops below the intrinsic level by nearly the same distance, and now the holes are the majority.",
       set: { dopant: "boron", density: "16" },
-      expect: { p: [9.9e15, 1.5e14], shift: [-0.355, 0.002], range: "extrinsic" },
+      expect: {
+        p: [9.9e15, 1.5e14],
+        shift: [-0.355, 0.002],
+        range: "extrinsic",
+      },
     },
     {
       label: "Cool it down",

@@ -193,8 +193,8 @@ export function bridgeLab(
   const [first] = states;
   for (const s of states)
     for (const n of names)
-      for (const of of [columnsOf, lengthOf])
-        if (total(s[n], of) !== total(first[n], of))
+      for (const measure of [columnsOf, lengthOf])
+        if (total(s[n], measure) !== total(first[n], measure))
           throw new Error(`${source.id}: arm ${n} changes its shape`);
   const b = FIRST + total(first.ab, columnsOf);
   const c = b + total(first.bc, columnsOf);

@@ -1,8 +1,20 @@
 import { modelLab } from "@/labs/model/model-lab";
 import { answers, question, score } from "@/labs/model/quiz";
-import { type Control, type DiagramEdge, type DiagramNode } from "@/labs/model/types";
+import {
+  type Control,
+  type DiagramEdge,
+  type DiagramNode,
+} from "@/labs/model/types";
 
-const PLACES: Record<string, { label: string; kind: "external" | "process" | "store"; x: number; y: number }> = {
+const PLACES: Record<
+  string,
+  {
+    label: string;
+    kind: "external" | "process" | "store";
+    x: number;
+    y: number;
+  }
+> = {
   member: { label: "Member", kind: "external", x: 70, y: 70 },
   librarian: { label: "Librarian", kind: "external", x: 70, y: 310 },
   p1: { label: "1\nSearch books", kind: "process", x: 270, y: 70 },
@@ -11,22 +23,83 @@ const PLACES: Record<string, { label: string; kind: "external" | "process" | "st
   books: { label: "D1  Books", kind: "store", x: 540, y: 70 },
   loans: { label: "D2  Loans", kind: "store", x: 540, y: 250 },
 };
-type Flow = { id: string; label: string; from: string; to: string; ask?: [end: "from" | "to", why: string] };
+type Flow = {
+  id: string;
+  label: string;
+  from: string;
+  to: string;
+  ask?: [end: "from" | "to", why: string];
+};
 const FLOWS: readonly Flow[] = [
   { id: "query", label: "search words", from: "member", to: "p1" },
-  { id: "result", label: "list of books", from: "p1", to: "member", ask: ["to", "The member asked, so the answer goes back to the member. It crosses the system border."] },
-  { id: "records", label: "book records", from: "books", to: "p1", ask: ["from", "Search reads what is stored about books, and that is in D1."] },
+  {
+    id: "result",
+    label: "list of books",
+    from: "p1",
+    to: "member",
+    ask: [
+      "to",
+      "The member asked, so the answer goes back to the member. It crosses the system border.",
+    ],
+  },
+  {
+    id: "records",
+    label: "book records",
+    from: "books",
+    to: "p1",
+    ask: [
+      "from",
+      "Search reads what is stored about books, and that is in D1.",
+    ],
+  },
   { id: "request", label: "issue request", from: "member", to: "p2" },
   { id: "state", label: "copy state", from: "books", to: "p2" },
-  { id: "newloan", label: "new loan", from: "p2", to: "loans", ask: ["to", "The loan must be kept until the book comes back, so it goes to a store."] },
+  {
+    id: "newloan",
+    label: "new loan",
+    from: "p2",
+    to: "loans",
+    ask: [
+      "to",
+      "The loan must be kept until the book comes back, so it goes to a store.",
+    ],
+  },
   { id: "slip", label: "due-date slip", from: "p2", to: "member" },
   { id: "returned", label: "returned copy", from: "librarian", to: "p3" },
-  { id: "open", label: "open loan", from: "loans", to: "p3", ask: ["from", "The process needs the due date to compute the fine. It is in D2."] },
-  { id: "fine", label: "fine notice", from: "p3", to: "librarian", ask: ["from", "The fine must be computed from the due date, and only a process can do that. A store cannot send data out by itself."] },
+  {
+    id: "open",
+    label: "open loan",
+    from: "loans",
+    to: "p3",
+    ask: [
+      "from",
+      "The process needs the due date to compute the fine. It is in D2.",
+    ],
+  },
+  {
+    id: "fine",
+    label: "fine notice",
+    from: "p3",
+    to: "librarian",
+    ask: [
+      "from",
+      "The fine must be computed from the due date, and only a process can do that. A store cannot send data out by itself.",
+    ],
+  },
 ];
-const ALL = Object.entries(PLACES).map(([k, p]) => [k, p.label.replace("\n", " ")] as const);
+const ALL = Object.entries(PLACES).map(
+  ([k, p]) => [k, p.label.replace("\n", " ")] as const,
+);
 const controls: Control[] = FLOWS.filter((f) => f.ask).map((f) =>
-  question(f.id, f.ask![0] === "to" ? `“${f.label}” leaves ${PLACES[f.from].label.replace("\n", " ")} and goes to` : `“${f.label}” enters ${PLACES[f.to].label.replace("\n", " ")} and comes from`, ALL, f[f.ask![0]], f.ask![1]),
+  question(
+    f.id,
+    f.ask![0] === "to"
+      ? `“${f.label}” leaves ${PLACES[f.from].label.replace("\n", " ")} and goes to`
+      : `“${f.label}” enters ${PLACES[f.to].label.replace("\n", " ")} and comes from`,
+    ALL,
+    f[f.ask![0]],
+    f.ask![1],
+  ),
 );
 /** The flows as the student has drawn them; open ones are left out. */
 function drawn(v: Readonly<Record<string, unknown>>): Flow[] {
@@ -41,23 +114,43 @@ export function dfdFaults(flows: readonly Flow[]): string[] {
   const name = (p: string) => PLACES[p].label.replace("\n", " ");
   const out: string[] = [];
   for (const f of flows) {
-    if (f.from === f.to) out.push(`“${f.label}” starts and ends at ${name(f.from)}.`);
+    if (f.from === f.to)
+      out.push(`“${f.label}” starts and ends at ${name(f.from)}.`);
     else if (kind(f.from) !== "process" && kind(f.to) !== "process")
-      out.push(`“${f.label}” goes from ${name(f.from)} to ${name(f.to)} without a process.`);
+      out.push(
+        `“${f.label}” goes from ${name(f.from)} to ${name(f.to)} without a process.`,
+      );
   }
   for (const [p, { kind: k }] of Object.entries(PLACES)) {
     const has = (end: "from" | "to") => flows.some((f) => f[end] === p);
     if (k === "process" && !has("from")) out.push(`${name(p)} has no output.`);
     if (k === "process" && !has("to")) out.push(`${name(p)} has no input.`);
-    if (k === "store" && !has("to") && p !== "books") out.push(`${name(p)} is read but never written.`);
-    if (k === "store" && !has("from")) out.push(`${name(p)} is written but never read.`);
+    if (k === "store" && !has("to") && p !== "books")
+      out.push(`${name(p)} is read but never written.`);
+    if (k === "store" && !has("from"))
+      out.push(`${name(p)} is written but never read.`);
   }
   // balance: flows across the border must be those of the context diagram
   const across = (list: readonly Flow[]) =>
-    new Set(list.filter((f) => kind(f.from) === "external" || kind(f.to) === "external").map((f) => `${f.label}|${kind(f.from) === "external" ? f.from : ""}|${kind(f.to) === "external" ? f.to : ""}`));
+    new Set(
+      list
+        .filter((f) => kind(f.from) === "external" || kind(f.to) === "external")
+        .map(
+          (f) =>
+            `${f.label}|${kind(f.from) === "external" ? f.from : ""}|${kind(f.to) === "external" ? f.to : ""}`,
+        ),
+    );
   const [context, level1] = [across(FLOWS), across(flows)];
-  for (const f of context) if (!level1.has(f)) out.push(`Not balanced: “${f.split("|")[0]}” of the context diagram is missing or leads elsewhere.`);
-  for (const f of level1) if (!context.has(f)) out.push(`Not balanced: “${f.split("|")[0]}” crosses the border here but not so in the context diagram.`);
+  for (const f of context)
+    if (!level1.has(f))
+      out.push(
+        `Not balanced: “${f.split("|")[0]}” of the context diagram is missing or leads elsewhere.`,
+      );
+  for (const f of level1)
+    if (!context.has(f))
+      out.push(
+        `Not balanced: “${f.split("|")[0]}” crosses the border here but not so in the context diagram.`,
+      );
   return out;
 }
 
@@ -66,7 +159,13 @@ export const dataFlowLab = modelLab({
   title: "Data Flow Diagrams",
   description:
     "Connect the flows of a level 1 data flow diagram and let the checker look for illegal flows, unused stores and a level that does not balance.",
-  tags: ["dfd", "context diagram", "data store", "balancing", "structured analysis"],
+  tags: [
+    "dfd",
+    "context diagram",
+    "data store",
+    "balancing",
+    "structured analysis",
+  ],
   aim: "To draw the context diagram and the level 1 data flow diagram of a library system, and to check them against the rules.",
   theory: [
     "A **data flow diagram** (DFD) shows how data move through a system: where they come from, what is done with them and where they are kept. It does not show order, decisions or loops.",
@@ -85,32 +184,87 @@ export const dataFlowLab = modelLab({
     const flows = drawn(v);
     const faults = dfdFaults(flows);
     const nodes: DiagramNode[] = Object.entries(PLACES).map(([id, p]) => ({
-      id, label: p.label, x: p.x, y: p.y,
-      w: p.kind === "process" ? 100 : 110, h: p.kind === "process" ? 80 : 40,
-      shape: p.kind === "process" ? "circle" : p.kind === "store" ? "store" : "box",
+      id,
+      label: p.label,
+      x: p.x,
+      y: p.y,
+      w: p.kind === "process" ? 100 : 110,
+      h: p.kind === "process" ? 80 : 40,
+      shape:
+        p.kind === "process" ? "circle" : p.kind === "store" ? "store" : "box",
     }));
     // flows between the same two places run side by side
     const edges: DiagramEdge[] = flows.map((f, i) => {
       const [a, b] = [PLACES[f.from], PLACES[f.to]];
-      const same = flows.filter((g) => [g.from, g.to].sort().join() === [f.from, f.to].sort().join());
-      const bend = same.length > 1 ? (same.indexOf(f) - (same.length - 1) / 2) * 34 : 0;
-      const legal = f.from !== f.to && (a.kind === "process" || b.kind === "process");
+      const same = flows.filter(
+        (g) => [g.from, g.to].sort().join() === [f.from, f.to].sort().join(),
+      );
+      const bend =
+        same.length > 1 ? (same.indexOf(f) - (same.length - 1) / 2) * 34 : 0;
+      const legal =
+        f.from !== f.to && (a.kind === "process" || b.kind === "process");
       const d = Math.hypot(b.x - a.x, b.y - a.y) || 1;
       const turn = f.from < f.to ? 1 : -1; // one side for both directions
-      const at = (k: number) => [a.x + (b.x - a.x) * k - ((b.y - a.y) / d) * bend * turn, a.y + (b.y - a.y) * k + ((b.x - a.x) / d) * bend * turn] as const;
+      const at = (k: number) =>
+        [
+          a.x + (b.x - a.x) * k - ((b.y - a.y) / d) * bend * turn,
+          a.y + (b.y - a.y) * k + ((b.x - a.x) / d) * bend * turn,
+        ] as const;
       return {
-        from: f.from, to: f.to, label: f.label, tone: legal ? undefined : "wrong",
-        via: f.from === f.to ? [[a.x + 70, a.y - 45 + (i % 2)], [a.x + 70, a.y + 45]] : bend ? [at(0.4), at(0.6)] : undefined,
+        from: f.from,
+        to: f.to,
+        label: f.label,
+        tone: legal ? undefined : "wrong",
+        via:
+          f.from === f.to
+            ? [
+                [a.x + 70, a.y - 45 + (i % 2)],
+                [a.x + 70, a.y + 45],
+              ]
+            : !legal && a.x !== b.x
+              ? // through the gap between two processes, not behind one
+                ([
+                  [200, Math.min(a.y, b.y) < 160 ? 130 : 252],
+                  [410, Math.min(a.y, b.y) < 160 ? 130 : 252],
+                ].sort((p, q) => (a.x < b.x ? p[0] - q[0] : q[0] - p[0])) as [
+                  number,
+                  number,
+                ][])
+              : bend
+                ? [at(0.4), at(0.6)]
+                : undefined,
       };
     });
-    const ctx = (id: string, x: number, label: string): DiagramNode => ({ id, x, y: 90, w: 100, h: 40, shape: "box", label });
+    const ctx = (id: string, x: number, label: string): DiagramNode => ({
+      id,
+      x,
+      y: 90,
+      w: 100,
+      h: 40,
+      shape: "box",
+      label,
+    });
     return {
       views: [
-        { kind: "diagram", title: "Level 1 diagram", width: 640, height: 370, nodes, edges },
+        {
+          kind: "diagram",
+          title: "Level 1 diagram",
+          width: 640,
+          height: 370,
+          nodes,
+          edges,
+        },
         {
           kind: "text",
           title: "Rule check",
-          lines: faults.length ? faults.map((text) => ({ text, tone: "wrong" as const })) : [{ text: "All rules are kept, and level 1 balances with the context diagram.", tone: "done" as const }],
+          lines: faults.length
+            ? faults.map((text) => ({ text, tone: "wrong" as const }))
+            : [
+                {
+                  text: "All rules are kept, and level 1 balances with the context diagram.",
+                  tone: "done" as const,
+                },
+              ],
         },
         {
           kind: "diagram",
@@ -118,16 +272,73 @@ export const dataFlowLab = modelLab({
           width: 640,
           height: 180,
           nodes: [
-            ctx("member", 70, "Member"), ctx("librarian", 570, "Librarian"),
-            { id: "system", x: 320, y: 90, w: 120, h: 90, shape: "circle", label: "0\nLibrary system" },
+            ctx("member", 70, "Member"),
+            ctx("librarian", 570, "Librarian"),
+            {
+              id: "system",
+              x: 320,
+              y: 90,
+              w: 120,
+              h: 90,
+              shape: "circle",
+              label: "0\nLibrary system",
+            },
           ],
           edges: [
-            { from: "member", to: "system", label: "search words", via: [[110, 28], [270, 28]] },
-            { from: "system", to: "member", label: "list of books", via: [[230, 62], [160, 62]] },
-            { from: "member", to: "system", label: "issue request", via: [[160, 100], [230, 100]] },
-            { from: "system", to: "member", label: "due-date slip", via: [[270, 150], [110, 150]] },
-            { from: "librarian", to: "system", label: "returned copy", via: [[530, 45], [370, 45]] },
-            { from: "system", to: "librarian", label: "fine notice", via: [[370, 135], [530, 135]] },
+            {
+              from: "member",
+              to: "system",
+              label: "search words",
+              via: [
+                [110, 28],
+                [270, 28],
+              ],
+            },
+            {
+              from: "system",
+              to: "member",
+              label: "list of books",
+              via: [
+                [230, 62],
+                [160, 62],
+              ],
+            },
+            {
+              from: "member",
+              to: "system",
+              label: "issue request",
+              via: [
+                [160, 100],
+                [230, 100],
+              ],
+            },
+            {
+              from: "system",
+              to: "member",
+              label: "due-date slip",
+              via: [
+                [270, 150],
+                [110, 150],
+              ],
+            },
+            {
+              from: "librarian",
+              to: "system",
+              label: "returned copy",
+              via: [
+                [530, 45],
+                [370, 45],
+              ],
+            },
+            {
+              from: "system",
+              to: "librarian",
+              label: "fine notice",
+              via: [
+                [370, 135],
+                [530, 135],
+              ],
+            },
           ],
         },
       ],
@@ -170,12 +381,18 @@ export const dataFlowLab = modelLab({
     },
   ],
   observations: {
-    paragraphs: ["The six flows across the border are the same at both levels."],
+    paragraphs: [
+      "The six flows across the border are the same at both levels.",
+    ],
     table: {
       headers: ["Process", "Inputs", "Outputs"],
       rows: [
         ["1 Search books", "search words, book records", "list of books"],
-        ["2 Issue book", "issue request, copy state", "new loan, due-date slip"],
+        [
+          "2 Issue book",
+          "issue request, copy state",
+          "new loan, due-date slip",
+        ],
         ["3 Return book", "returned copy, open loan", "fine notice"],
       ],
     },

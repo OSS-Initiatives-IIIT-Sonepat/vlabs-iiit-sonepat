@@ -26,8 +26,26 @@ export const samplingTheoremLab = modelLab({
     ["Displays", "Time from 0 to 5 ms, and spectrum up to 8 kHz"],
   ],
   controls: [
-    { kind: "range", id: "f", label: "Signal frequency f", min: 100, max: 3000, step: 100, unit: "Hz", value: 500 },
-    { kind: "range", id: "fs", label: "Sampling rate fs", min: 1000, max: 8000, step: 100, unit: "Hz", value: 8000 },
+    {
+      kind: "range",
+      id: "f",
+      label: "Signal frequency f",
+      min: 100,
+      max: 3000,
+      step: 100,
+      unit: "Hz",
+      value: 500,
+    },
+    {
+      kind: "range",
+      id: "fs",
+      label: "Sampling rate fs",
+      min: 1000,
+      max: 8000,
+      step: 100,
+      unit: "Hz",
+      value: 8000,
+    },
   ],
   compute: (v) => {
     const f = Number(v.f);
@@ -53,7 +71,13 @@ export const samplingTheoremLab = modelLab({
           y: { label: "volts", min: -1.2, max: 1.2 },
           series: [
             curve("signal", (t) => Math.sin((w * f * t) / 1000), 0, 5, 700),
-            curve("rebuilt", (t) => (lost ? 0 : Math.sin((w * (f - k * fs) * t) / 1000)), 0, 5, 700),
+            curve(
+              "rebuilt",
+              (t) => (lost ? 0 : Math.sin((w * (f - k * fs) * t) / 1000)),
+              0,
+              5,
+              700,
+            ),
             { name: "samples", style: "dots", points: samples },
           ],
         },
@@ -69,7 +93,9 @@ export const samplingTheoremLab = modelLab({
             {
               name: "copies made by sampling",
               style: "stem",
-              points: images.length ? images.map((x): Point => [x, 1]) : [[0, 0]],
+              points: images.length
+                ? images.map((x): Point => [x, 1])
+                : [[0, 0]],
             },
           ],
         },
@@ -77,11 +103,20 @@ export const samplingTheoremLab = modelLab({
       readings: [
         { id: "nyquist", label: "Nyquist rate 2f", value: 2 * f, unit: "Hz" },
         { id: "ratio", label: "Samples per cycle", value: fs / f },
-        { id: "out", label: "Rebuilt frequency", value: lost ? "none" : alias, unit: "Hz" },
+        {
+          id: "out",
+          label: "Rebuilt frequency",
+          value: lost ? "none" : alias,
+          unit: "Hz",
+        },
         {
           id: "verdict",
           label: "Result",
-          value: lost ? "every sample is 0" : fs > 2 * f ? "rebuilt correctly" : "aliased",
+          value: lost
+            ? "every sample is 0"
+            : fs > 2 * f
+              ? "rebuilt correctly"
+              : "aliased",
         },
       ],
     };
@@ -97,7 +132,12 @@ export const samplingTheoremLab = modelLab({
       label: "Come close to the limit",
       body: "Lower the rate to 1200 Hz. There are only 2.4 samples per cycle, and the samples alone look nothing like a sine. The ideal filter still gives back 500 Hz, because the nearest copy, at 700 Hz, is above fs/2 = 600 Hz.",
       set: { fs: 1200 },
-      expect: { nyquist: 1000, ratio: 2.4, out: 500, verdict: "rebuilt correctly" },
+      expect: {
+        nyquist: 1000,
+        ratio: 2.4,
+        out: 500,
+        verdict: "rebuilt correctly",
+      },
     },
     {
       label: "Sample exactly at 2f",

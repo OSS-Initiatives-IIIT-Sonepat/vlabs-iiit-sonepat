@@ -26,7 +26,10 @@ export const qMeterLab = benchLab({
     "Q can also be found from the width of the resonance. If the voltage falls to 0.707 of its peak at the capacitances $C_1$ and $C_2$ on either side, $$Q = \\frac{2C_0}{C_2 - C_1}$$ Commercial Q-meters work from 50 kHz to 50 MHz. At 1 kHz the same method is easy to follow and needs no special wiring.",
   ],
   apparatus: [
-    ["Oscillator", "1 kHz, 0.1 V peak, very low output resistance. Quantity: 1"],
+    [
+      "Oscillator",
+      "1 kHz, 0.1 V peak, very low output resistance. Quantity: 1",
+    ],
     ["Decade capacitor", "1 nF to 1 µF. Quantity: 1"],
     ["Electronic AC voltmeter", "10 MΩ input. Quantity: 1"],
     ["Coils under test", "About 0.1 H, with 20 Ω and 50 Ω resistance"],

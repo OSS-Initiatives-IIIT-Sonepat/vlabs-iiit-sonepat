@@ -1,5 +1,13 @@
 import { modelLab } from "@/labs/model/model-lab";
-import { abs, circularConvolve, type Complex, dft, mul, range, sum } from "@/labs/model/signals";
+import {
+  abs,
+  circularConvolve,
+  type Complex,
+  dft,
+  mul,
+  range,
+  sum,
+} from "@/labs/model/signals";
 import { stemPlot, stems } from "@/labs/model/views";
 
 const N = 8;
@@ -16,14 +24,22 @@ const F2 = dft(X2);
 /** The DFT of the changed sequence, and the spectrum the property predicts. */
 const PROPERTIES: Record<
   string,
-  { label: string; rule: string; run: (m: number) => { x: number[]; left: Complex[]; right: Complex[] } }
+  {
+    label: string;
+    rule: string;
+    run: (m: number) => { x: number[]; left: Complex[]; right: Complex[] };
+  }
 > = {
   linear: {
     label: "Linearity",
     rule: "m·x₁ + x₂  →  m·X₁[k] + X₂[k]",
     run: (m) => {
       const x = X1.map((v, n) => m * v + X2[n]);
-      return { x, left: dft(x), right: F1.map((v, k) => plus(mul(v, [m, 0]), F2[k])) };
+      return {
+        x,
+        left: dft(x),
+        right: F1.map((v, k) => plus(mul(v, [m, 0]), F2[k])),
+      };
     },
   },
   shift: {
@@ -31,7 +47,11 @@ const PROPERTIES: Record<
     rule: "x₁[(n − m) mod N]  →  X₁[k] · e^(−j2πkm/N)",
     run: (m) => {
       const x = range(N).map((n) => X1[(n - m + N) % N]);
-      return { x, left: dft(x), right: F1.map((v, k) => mul(v, turn((-k * m) / N))) };
+      return {
+        x,
+        left: dft(x),
+        right: F1.map((v, k) => mul(v, turn((-k * m) / N))),
+      };
     },
   },
   modulate: {
@@ -77,7 +97,13 @@ export const transformPropertiesLab = modelLab({
   title: "Transform-Domain Properties",
   description:
     "Change a sequence and compare its DFT with the one that the property predicts: linearity, time shift, frequency shift, time reversal and circular convolution.",
-  tags: ["dft", "time shift", "modulation", "circular convolution", "linearity"],
+  tags: [
+    "dft",
+    "time shift",
+    "modulation",
+    "circular convolution",
+    "linearity",
+  ],
   aim: "To verify the main properties of the DFT by computing both sides of each one.",
   theory: [
     "A property of the DFT says what happens to the spectrum when the sequence is changed. It saves computing the transform again. All indices are taken modulo N, because the DFT treats the N samples as one period.",
@@ -87,40 +113,80 @@ export const transformPropertiesLab = modelLab({
     "**Circular convolution** in time is multiplication in frequency: $$x_1 \\circledast x_2 \\;\\to\\; X_1[k]\\,X_2[k]$$ Fast filtering by the FFT is built on this property.",
   ],
   tools: [
-    ["Sequences", "x₁ = {1, 2, 3, 0, −1, 0, 0, 1} and x₂ = {1, 0.5, 0.25, 0, 0, 0, 0, 0}"],
+    [
+      "Sequences",
+      "x₁ = {1, 2, 3, 0, −1, 0, 0, 1} and x₂ = {1, 0.5, 0.25, 0, 0, 0, 0, 0}",
+    ],
     ["DFT", "N = 8, direct sum"],
     ["Comparator", "Largest difference between the two sides"],
   ],
   controls: [
-    { kind: "choice", id: "property", label: "Property", options: Object.entries(PROPERTIES).map(([k, p]) => [k, p.label] as const), value: "linear" },
-    { kind: "range", id: "m", label: "m (weight or shift)", min: 0, max: 7, step: 1, value: 2 },
+    {
+      kind: "choice",
+      id: "property",
+      label: "Property",
+      options: Object.entries(PROPERTIES).map(
+        ([k, p]) => [k, p.label] as const,
+      ),
+      value: "linear",
+    },
+    {
+      kind: "range",
+      id: "m",
+      label: "m (weight or shift)",
+      min: 0,
+      max: 7,
+      step: 1,
+      value: 2,
+    },
   ],
   compute: (v) => {
     const p = PROPERTIES[String(v.property)];
     const { x, left, right } = p.run(Number(v.m));
-    const diff = Math.max(...left.map((a, k) => abs([a[0] - right[k][0], a[1] - right[k][1]])));
+    const diff = Math.max(
+      ...left.map((a, k) => abs([a[0] - right[k][0], a[1] - right[k][1]])),
+    );
     return {
       views: [
-        stemPlot(`Changed sequence. ${p.rule}`, [stems("changed sequence", x)], "value"),
-        stemPlot("Magnitude of the DFT", [
-          { ...stems("original |X₁[k]|", F1.map(abs)), style: "line" },
-          stems("changed sequence", left.map(abs)),
-        ], "|X[k]|", "k"),
+        stemPlot(
+          `Changed sequence. ${p.rule}`,
+          [stems("changed sequence", x)],
+          "value",
+        ),
+        stemPlot(
+          "Magnitude of the DFT",
+          [
+            { ...stems("original |X₁[k]|", F1.map(abs)), style: "line" },
+            stems("changed sequence", left.map(abs)),
+          ],
+          "|X[k]|",
+          "k",
+        ),
         {
           kind: "table",
           title: "Both sides of the property",
-          headers: ["k", "DFT of the changed sequence", "Predicted by the property"],
+          headers: [
+            "k",
+            "DFT of the changed sequence",
+            "Predicted by the property",
+          ],
           rows: left.map((a, k) => [String(k), words(a), words(right[k])]),
         },
       ],
       readings: [
-        { id: "holds", label: "Two sides equal", value: diff < 1e-9 ? "yes" : "no" },
+        {
+          id: "holds",
+          label: "Two sides equal",
+          value: diff < 1e-9 ? "yes" : "no",
+        },
         { id: "x0", label: "Changed DFT at k = 0", value: tidy(left[0][0]) },
         { id: "sum", label: "Sum of the sequence", value: tidy(sum(x)) },
         {
           id: "same",
           label: "Magnitudes unchanged",
-          value: left.every((a, k) => Math.abs(abs(a) - abs(F1[k])) < 1e-9) ? "yes" : "no",
+          value: left.every((a, k) => Math.abs(abs(a) - abs(F1[k])) < 1e-9)
+            ? "yes"
+            : "no",
         },
       ],
     };
@@ -160,7 +226,11 @@ export const transformPropertiesLab = modelLab({
   observations: {
     paragraphs: ["Both sides agree for every property and every m."],
     table: {
-      headers: ["Property", "X[0] of the changed sequence", "Magnitudes unchanged"],
+      headers: [
+        "Property",
+        "X[0] of the changed sequence",
+        "Magnitudes unchanged",
+      ],
       rows: [
         ["Linearity, 2x₁ + x₂", "13.75", "no"],
         ["Time shift", "6", "yes"],

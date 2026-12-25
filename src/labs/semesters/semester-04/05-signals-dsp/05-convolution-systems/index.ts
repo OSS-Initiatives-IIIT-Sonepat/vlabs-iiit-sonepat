@@ -22,7 +22,13 @@ export const convolutionSystemsLab = modelLab({
   title: "Convolution: Series and Parallel Systems",
   description:
     "Convolve an input with two impulse responses joined in series or in parallel, and show that one equivalent impulse response gives the same output.",
-  tags: ["convolution", "impulse response", "cascade", "parallel systems", "lti"],
+  tags: [
+    "convolution",
+    "impulse response",
+    "cascade",
+    "parallel systems",
+    "lti",
+  ],
   aim: "To find the output of two LTI systems in series and in parallel by convolution, and to replace each pair by one equivalent system.",
   theory: [
     "The output of an LTI system is the convolution of the input with its impulse response: $$y[n] = x[n] * h[n] = \\sum_k x[k]\\,h[n-k]$$ Each input sample starts a scaled and shifted copy of $h$; the output is the sum of the copies. If $x$ has $L$ samples and $h$ has $M$, the output has $L + M - 1$.",
@@ -37,14 +43,35 @@ export const convolutionSystemsLab = modelLab({
     ["Comparator", "Largest difference between the two routes"],
   ],
   controls: [
-    { kind: "choice", id: "x", label: "Input x[n]", options: names(INPUTS), value: "pulse" },
-    { kind: "choice", id: "h1", label: "First system h₁[n]", options: names(SYSTEMS), value: "average" },
-    { kind: "choice", id: "h2", label: "Second system h₂[n]", options: names(SYSTEMS), value: "difference" },
+    {
+      kind: "choice",
+      id: "x",
+      label: "Input x[n]",
+      options: names(INPUTS),
+      value: "pulse",
+    },
+    {
+      kind: "choice",
+      id: "h1",
+      label: "First system h₁[n]",
+      options: names(SYSTEMS),
+      value: "average",
+    },
+    {
+      kind: "choice",
+      id: "h2",
+      label: "Second system h₂[n]",
+      options: names(SYSTEMS),
+      value: "difference",
+    },
     {
       kind: "choice",
       id: "join",
       label: "Connection",
-      options: [["series", "Series"], ["parallel", "Parallel"]],
+      options: [
+        ["series", "Series"],
+        ["parallel", "Parallel"],
+      ],
       value: "series",
     },
   ],
@@ -70,25 +97,62 @@ export const convolutionSystemsLab = modelLab({
           width: 640,
           height: 130,
           nodes: series
-            ? [dot("x", 40, "x[n]"), box("h1", 210, 65, "h₁[n]"), box("h2", 420, 65, "h₂[n]"), dot("y", 600, "y[n]")]
+            ? [
+                dot("x", 40, "x[n]"),
+                box("h1", 210, 65, "h₁[n]"),
+                box("h2", 420, 65, "h₂[n]"),
+                dot("y", 600, "y[n]"),
+              ]
             : [
                 dot("x", 40, "x[n]"),
                 box("h1", 290, 30, "h₁[n]"),
                 box("h2", 290, 100, "h₂[n]"),
-                { id: "add", x: 470, y: 65, w: 30, h: 30, shape: "circle", label: "+" },
+                {
+                  id: "add",
+                  x: 470,
+                  y: 65,
+                  w: 30,
+                  h: 30,
+                  shape: "circle",
+                  label: "+",
+                },
                 dot("y", 600, "y[n]"),
               ],
           edges: series
-            ? [{ from: "x", to: "h1" }, { from: "h1", to: "h2" }, { from: "h2", to: "y" }]
+            ? [
+                { from: "x", to: "h1" },
+                { from: "h1", to: "h2" },
+                { from: "h2", to: "y" },
+              ]
             : [
-                { from: "x", to: "h1", via: [[120, 65], [120, 30]] },
-                { from: "x", to: "h2", via: [[120, 65], [120, 100]] },
+                {
+                  from: "x",
+                  to: "h1",
+                  via: [
+                    [120, 65],
+                    [120, 30],
+                  ],
+                },
+                {
+                  from: "x",
+                  to: "h2",
+                  via: [
+                    [120, 65],
+                    [120, 100],
+                  ],
+                },
                 { from: "h1", to: "add", via: [[470, 30]] },
                 { from: "h2", to: "add", via: [[470, 100]] },
                 { from: "add", to: "y" },
               ],
         },
-        stemPlot("Input x[n]", [{ ...stems("x", x), color: 1 }], "x[n]", "n", 150),
+        stemPlot(
+          "Input x[n]",
+          [{ ...stems("x", x), color: 1 }],
+          "x[n]",
+          "n",
+          150,
+        ),
         stemPlot(
           series ? "Equivalent h[n] = h₁ * h₂" : "Equivalent h[n] = h₁ + h₂",
           [{ ...stems("h", h), color: 2 }],
@@ -96,20 +160,33 @@ export const convolutionSystemsLab = modelLab({
           "n",
           150,
         ),
-        stemPlot("Output y[n]", [{ ...stems("y", y), color: 3 }], "y[n]", "n", 160),
+        stemPlot(
+          "Output y[n]",
+          [{ ...stems("y", y), color: 3 }],
+          "y[n]",
+          "n",
+          160,
+        ),
         {
           kind: "table",
           title: "Output by the two routes",
           headers: ["n", ...y.map((_, n) => String(n))],
           rows: [
-            ["through both systems", ...range(y.length).map((n) => route[n] ?? 0)],
+            [
+              "through both systems",
+              ...range(y.length).map((n) => route[n] ?? 0),
+            ],
             ["through h[n]", ...y],
           ],
         },
       ],
       readings: [
         { id: "length", label: "Length of y", value: y.length },
-        { id: "diff", label: "Routes differ by", value: peak(range(y.length).map((n) => y[n] - (route[n] ?? 0))) },
+        {
+          id: "diff",
+          label: "Routes differ by",
+          value: peak(range(y.length).map((n) => y[n] - (route[n] ?? 0))),
+        },
         { id: "sums", label: "Σx · Σh", value: sum(x) * sum(h) },
         { id: "sumy", label: "Σy", value: sum(y) },
         { id: "y1", label: "y[1]", value: y[1] ?? 0 },
@@ -153,9 +230,21 @@ export const convolutionSystemsLab = modelLab({
     table: {
       headers: ["Connection", "Equivalent h[n]", "Output y[n]"],
       rows: [
-        ["Average, difference in series; pulse", "{0.5, 0, −0.5}", "{0.5, 0.5, 0, 0, −0.5, −0.5}"],
-        ["Difference, average in parallel; pulse", "{1.5, −0.5}", "{1.5, 1, 1, 1, −0.5}"],
-        ["Decay, delay in series; ramp", "{0, 0, 1, 0.5, 0.25}", "{0, 0, 1, 2.5, 4.25, 2, 0.75}"],
+        [
+          "Average, difference in series; pulse",
+          "{0.5, 0, −0.5}",
+          "{0.5, 0.5, 0, 0, −0.5, −0.5}",
+        ],
+        [
+          "Difference, average in parallel; pulse",
+          "{1.5, −0.5}",
+          "{1.5, 1, 1, 1, −0.5}",
+        ],
+        [
+          "Decay, delay in series; ramp",
+          "{0, 0, 1, 0.5, 0.25}",
+          "{0, 0, 1, 2.5, 4.25, 2, 0.75}",
+        ],
       ],
     },
   },

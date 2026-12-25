@@ -6,7 +6,13 @@ export const wienSeriesBridgeLab = bridgeLab({
   title: "Capacitance by Wien Series Bridge",
   description:
     "Standard capacitor and variable resistor in series against an unknown 47 nF capacitor with a 150 Ω loss. The balance holds from 1 to 3 kHz.",
-  tags: ["wien bridge", "capacitance", "series resistance", "ac bridge", "dissipation factor"],
+  tags: [
+    "wien bridge",
+    "capacitance",
+    "series resistance",
+    "ac bridge",
+    "dissipation factor",
+  ],
   aim: "To measure the capacitance and the equivalent series resistance of a capacitor with the Wien series bridge, and to find its dissipation factor at two frequencies.",
   theory: [
     "The Wien series bridge treats the unknown capacitor as $C_x$ in series with a resistance $r_x$, and compares it with a standard capacitor $C_s$ in series with a variable resistor $R_s$. The other two arms are the resistors $R_3$ and $R_4$.",

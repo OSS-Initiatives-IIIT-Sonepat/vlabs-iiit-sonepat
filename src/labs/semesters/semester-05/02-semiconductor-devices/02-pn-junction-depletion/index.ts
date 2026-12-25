@@ -3,7 +3,12 @@ import { junction } from "@/labs/model/semiconductor";
 import { type Point } from "@/labs/model/types";
 import { curve } from "@/labs/model/views";
 
-const DOPING = [["15", "10¹⁵"], ["16", "10¹⁶"], ["17", "10¹⁷"], ["18", "10¹⁸"]] as const;
+const DOPING = [
+  ["15", "10¹⁵"],
+  ["16", "10¹⁶"],
+  ["17", "10¹⁷"],
+  ["18", "10¹⁸"],
+] as const;
 const UM = 1e4; // cm to µm
 
 export const pnJunctionDepletionLab = modelLab({
@@ -11,7 +16,13 @@ export const pnJunctionDepletionLab = modelLab({
   title: "Depletion Region of a PN Junction",
   description:
     "Set the doping of both sides and the bias, and see the depletion region, its electric field, its potential and its capacitance change.",
-  tags: ["pn junction", "depletion region", "built-in potential", "electric field", "junction capacitance"],
+  tags: [
+    "pn junction",
+    "depletion region",
+    "built-in potential",
+    "electric field",
+    "junction capacitance",
+  ],
   aim: "To study how doping and bias change the width, the electric field and the capacitance of the depletion region of an abrupt silicon pn junction.",
   theory: [
     "Where p-type and n-type silicon meet, electrons and holes diffuse across and recombine. They leave a **depletion region** without free carriers: negative acceptor ions on the p side and positive donor ions on the n side. The field of these charges stops further diffusion.",
@@ -21,14 +32,38 @@ export const pnJunctionDepletionLab = modelLab({
     "The region behaves like a plate capacitor, $C = \\varepsilon_s/W$ per unit area. A reverse voltage lowers it; the varactor diode uses this.",
   ],
   tools: [
-    ["Abrupt silicon junction", "300 K, 10¹⁵ to 10¹⁸ atoms per cm³ on each side"],
+    [
+      "Abrupt silicon junction",
+      "300 K, 10¹⁵ to 10¹⁸ atoms per cm³ on each side",
+    ],
     ["Bias supply", "−20 V to +0.4 V"],
     ["Displays", "Charge, electric field and potential against position"],
   ],
   controls: [
-    { kind: "choice", id: "na", label: "Acceptors on the p side (cm⁻³)", options: DOPING, value: "16" },
-    { kind: "choice", id: "nd", label: "Donors on the n side (cm⁻³)", options: DOPING, value: "16" },
-    { kind: "range", id: "v", label: "Applied voltage V", min: -20, max: 0.4, step: 0.1, unit: "V", value: 0 },
+    {
+      kind: "choice",
+      id: "na",
+      label: "Acceptors on the p side (cm⁻³)",
+      options: DOPING,
+      value: "16",
+    },
+    {
+      kind: "choice",
+      id: "nd",
+      label: "Donors on the n side (cm⁻³)",
+      options: DOPING,
+      value: "16",
+    },
+    {
+      kind: "range",
+      id: "v",
+      label: "Applied voltage V",
+      min: -20,
+      max: 0.4,
+      step: 0.1,
+      unit: "V",
+      value: 0,
+    },
   ],
   compute: (v) => {
     const na = 10 ** Number(v.na);
@@ -40,8 +75,18 @@ export const pnJunctionDepletionLab = modelLab({
     const reach = +(1.25 * Math.max(xp, xn)).toPrecision(2);
     const onP = (drop * xp) / (xp + xn); // potential gained on the p side
     const potential = (x: number) =>
-      x <= -xp ? 0 : x >= xn ? drop : x < 0 ? onP * (1 + x / xp) ** 2 : drop - (drop - onP) * (1 - x / xn) ** 2;
-    const x = { label: "position (µm): p side left, n side right", min: -reach, max: reach };
+      x <= -xp
+        ? 0
+        : x >= xn
+          ? drop
+          : x < 0
+            ? onP * (1 + x / xp) ** 2
+            : drop - (drop - onP) * (1 - x / xn) ** 2;
+    const x = {
+      label: "position (µm): p side left, n side right",
+      min: -reach,
+      max: reach,
+    };
     const rho = Math.max(na, nd);
     return {
       views: [
@@ -52,7 +97,17 @@ export const pnJunctionDepletionLab = modelLab({
           x,
           y: { label: "relative", min: -1.2, max: 1.2 },
           series: [
-            { name: "charge", style: "steps", points: [[-reach, 0], [-xp, -na / rho], [0, nd / rho], [xn, 0], [reach, 0]] as Point[] },
+            {
+              name: "charge",
+              style: "steps",
+              points: [
+                [-reach, 0],
+                [-xp, -na / rho],
+                [0, nd / rho],
+                [xn, 0],
+                [reach, 0],
+              ] as Point[],
+            },
           ],
         },
         {
@@ -60,25 +115,78 @@ export const pnJunctionDepletionLab = modelLab({
           title: "Electric field (strength)",
           height: 180,
           x,
-          y: { label: "kV/cm", min: 0, max: Math.ceil((j.field / 1000) * 0.11) * 10 },
-          series: [{ name: "field", color: 2, points: [[-reach, 0], [-xp, 0], [0, j.field / 1000], [xn, 0], [reach, 0]] }],
+          y: {
+            label: "kV/cm",
+            min: 0,
+            max: Math.ceil((j.field / 1000) * 0.11) * 10,
+          },
+          series: [
+            {
+              name: "field",
+              color: 2,
+              points: [
+                [-reach, 0],
+                [-xp, 0],
+                [0, j.field / 1000],
+                [xn, 0],
+                [reach, 0],
+              ],
+            },
+          ],
         },
         {
           kind: "plot",
           title: "Potential",
           height: 180,
           x,
-          y: { label: "volts", min: 0, max: drop > 2 ? Math.ceil(drop * 1.1) : +(drop * 1.2).toFixed(1) + 0.1 },
-          series: [{ ...curve("potential", potential, -reach, reach, 300), color: 3 }],
+          y: {
+            label: "volts",
+            min: 0,
+            max:
+              drop > 2 ? Math.ceil(drop * 1.1) : +(drop * 1.2).toFixed(1) + 0.1,
+          },
+          series: [
+            { ...curve("potential", potential, -reach, reach, 300), color: 3 },
+          ],
         },
       ],
       readings: [
-        { id: "vbi", label: "Built-in potential", value: j.vbi, unit: "V", digits: 3 },
+        {
+          id: "vbi",
+          label: "Built-in potential",
+          value: j.vbi,
+          unit: "V",
+          digits: 3,
+        },
         { id: "w", label: "Width W", value: xp + xn, unit: "µm", digits: 3 },
-        { id: "xp", label: "Into the p side", value: xp, unit: "µm", digits: 3 },
-        { id: "xn", label: "Into the n side", value: xn, unit: "µm", digits: 3 },
-        { id: "field", label: "Largest field", value: j.field / 1000, unit: "kV/cm", digits: 1 },
-        { id: "c", label: "Capacitance", value: j.c * 1e9, unit: "nF/cm²", digits: 1 },
+        {
+          id: "xp",
+          label: "Into the p side",
+          value: xp,
+          unit: "µm",
+          digits: 3,
+        },
+        {
+          id: "xn",
+          label: "Into the n side",
+          value: xn,
+          unit: "µm",
+          digits: 3,
+        },
+        {
+          id: "field",
+          label: "Largest field",
+          value: j.field / 1000,
+          unit: "kV/cm",
+          digits: 1,
+        },
+        {
+          id: "c",
+          label: "Capacitance",
+          value: j.c * 1e9,
+          unit: "nF/cm²",
+          digits: 1,
+        },
       ],
     };
   },
@@ -87,13 +195,22 @@ export const pnJunctionDepletionLab = modelLab({
       label: "A symmetrical junction",
       body: "Dope both sides with 10¹⁶ cm⁻³ and apply no voltage. The built-in potential is 0.711 V. The region is 0.43 µm wide and reaches equally far into both sides.",
       set: { na: "16", nd: "16", v: 0 },
-      expect: { vbi: 0.711, w: [0.429, 0.003], xp: [0.2145, 0.002], xn: [0.2145, 0.002] },
+      expect: {
+        vbi: 0.711,
+        w: [0.429, 0.003],
+        xp: [0.2145, 0.002],
+        xn: [0.2145, 0.002],
+      },
     },
     {
       label: "Dope the p side heavily",
       body: "Set the acceptors to 10¹⁸ cm⁻³. The region now lies almost wholly in the n side: the ratio of the two widths is 100 to 1. Such a one-sided junction is called p⁺n.",
       set: { na: "18" },
-      expect: { vbi: [0.8295, 0.002], xn: [0.3276, 0.003], xp: [0.00328, 0.0001] },
+      expect: {
+        vbi: [0.8295, 0.002],
+        xn: [0.3276, 0.003],
+        xp: [0.00328, 0.0001],
+      },
     },
     {
       label: "Apply reverse bias",

@@ -75,12 +75,7 @@ export type Junction = {
   c: number;
 };
 /** Abrupt junction in the depletion approximation; `v` is negative in reverse. */
-export function junction(
-  na: number,
-  nd: number,
-  v: number,
-  T = 300,
-): Junction {
+export function junction(na: number, nd: number, v: number, T = 300): Junction {
   const vbi = KB * T * Math.log((na * nd) / intrinsic(T) ** 2);
   const w = Math.sqrt(((2 * EPS_SI * (vbi - v)) / Q) * (1 / na + 1 / nd));
   const xp = (w * nd) / (na + nd);

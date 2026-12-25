@@ -22,7 +22,13 @@ export const activeFiltersLab = benchLab({
   title: "Active Filters, First and Second Order",
   description:
     "Op-amp low-pass and high-pass filters with fc = 1.59 kHz. Measure the gain in the pass band, at the cut-off and a decade beyond: −20 dB for first order, −40 dB for second.",
-  tags: ["active filter", "sallen-key", "second order", "cut-off frequency", "op-amp"],
+  tags: [
+    "active filter",
+    "sallen-key",
+    "second order",
+    "cut-off frequency",
+    "op-amp",
+  ],
   aim: "To build first-order and second-order active filters with an op-amp, and to measure their pass-band gain, cut-off frequency and roll-off.",
   theory: [
     "A passive RC filter loses signal and changes when a load is connected. An active filter puts an op-amp behind the RC network: the op-amp draws no current from it, drives the load, and can add gain.",
@@ -208,7 +214,13 @@ export const activeFiltersLab = benchLab({
       "Input 2 V peak to peak. Gain in dB is $20\\log_{10}(v_o/v_i)$; the pass band is at +3.9 dB.",
     ],
     table: {
-      headers: ["Filter", "Frequency", "Expected output", "Measured output", "Relative to pass band"],
+      headers: [
+        "Filter",
+        "Frequency",
+        "Expected output",
+        "Measured output",
+        "Relative to pass band",
+      ],
       rows: [
         ["First-order low-pass", "100 Hz", "3.11 V", "", "0 dB"],
         ["First-order low-pass", "1.59 kHz", "2.21 V", "", "−3 dB"],

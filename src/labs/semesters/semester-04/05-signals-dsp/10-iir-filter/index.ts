@@ -1,5 +1,14 @@
 import { modelLab } from "@/labs/model/model-lab";
-import { abs, dB, firDesign, firGain, iirDesign, iirGain, type Prototype, range } from "@/labs/model/signals";
+import {
+  abs,
+  dB,
+  firDesign,
+  firGain,
+  iirDesign,
+  iirGain,
+  type Prototype,
+  range,
+} from "@/labs/model/signals";
 import { type Point } from "@/labs/model/types";
 import { curve } from "@/labs/model/views";
 
@@ -11,7 +20,14 @@ export const iirFilterLab = modelLab({
   title: "IIR Filters: Butterworth and Chebyshev",
   description:
     "Design low-pass filters with feedback by the bilinear transform, read their gain and poles, and compare the work with that of an FIR filter.",
-  tags: ["iir", "butterworth", "chebyshev", "bilinear transform", "poles", "digital filter"],
+  tags: [
+    "iir",
+    "butterworth",
+    "chebyshev",
+    "bilinear transform",
+    "poles",
+    "digital filter",
+  ],
   aim: "To design Butterworth and Chebyshev IIR low-pass filters, to measure their roll-off, and to relate it to the poles in the z-plane.",
   theory: [
     "An infinite impulse response (IIR) filter also uses its own past outputs: $$y[n] = \\sum_{k=0}^{N} b_k\\,x[n-k] - \\sum_{k=1}^{N} a_k\\,y[n-k]$$ The feedback makes it sharp with few coefficients. It is stable only if all its poles lie inside the unit circle of the z-plane.",
@@ -20,15 +36,44 @@ export const iirFilterLab = modelLab({
     "The **Chebyshev** filter lets the gain ripple in the pass band, here by 1 dB, and falls faster beyond it: $|H|^2 = 1/(1 + \\varepsilon^2 T_N^2(\\Omega))$. Its gain at $f_c$ is −1 dB.",
   ],
   tools: [
-    ["Filter designer", "Butterworth, or Chebyshev type I with 1 dB ripple; order 1 to 8"],
+    [
+      "Filter designer",
+      "Butterworth, or Chebyshev type I with 1 dB ripple; order 1 to 8",
+    ],
     ["Sampling rate", "8 kHz"],
     ["FIR filter for comparison", "Hamming window, 51 taps, same fc"],
     ["Displays", "Gain, and poles and zeros in the z-plane"],
   ],
   controls: [
-    { kind: "choice", id: "kind", label: "Type", options: [["butterworth", "Butterworth"], ["chebyshev", "Chebyshev, 1 dB ripple"]], value: "butterworth" },
-    { kind: "range", id: "order", label: "Order N", min: 1, max: 8, step: 1, value: 2 },
-    { kind: "range", id: "fc", label: "Cut-off fc", min: 200, max: 1800, step: 100, unit: "Hz", value: 800 },
+    {
+      kind: "choice",
+      id: "kind",
+      label: "Type",
+      options: [
+        ["butterworth", "Butterworth"],
+        ["chebyshev", "Chebyshev, 1 dB ripple"],
+      ],
+      value: "butterworth",
+    },
+    {
+      kind: "range",
+      id: "order",
+      label: "Order N",
+      min: 1,
+      max: 8,
+      step: 1,
+      value: 2,
+    },
+    {
+      kind: "range",
+      id: "fc",
+      label: "Cut-off fc",
+      min: 200,
+      max: 1800,
+      step: 100,
+      unit: "Hz",
+      value: 800,
+    },
   ],
   compute: (v) => {
     const order = Number(v.order);
@@ -48,7 +93,13 @@ export const iirFilterLab = modelLab({
           marks: [{ axis: "x", value: fc, label: `fc = ${fc} Hz` }],
           series: [
             curve("IIR", (f) => Math.max(-100, gain(f)), 0, FS / 2, 600),
-            curve("FIR, 51 taps", (f) => Math.max(-100, dB(firGain(fir, f / FS))), 0, FS / 2, 600),
+            curve(
+              "FIR, 51 taps",
+              (f) => Math.max(-100, dB(firGain(fir, f / FS))),
+              0,
+              FS / 2,
+              600,
+            ),
           ],
         },
         {
@@ -58,17 +109,52 @@ export const iirFilterLab = modelLab({
           x: { label: "real part", min: -2.2, max: 2.2 },
           y: { label: "imaginary part", min: -1.1, max: 1.1 },
           series: [
-            { name: "unit circle", color: 1, points: range(121).map((i): Point => [Math.cos((i * Math.PI) / 60), Math.sin((i * Math.PI) / 60)]) },
+            {
+              name: "unit circle",
+              color: 1,
+              points: range(121).map((i): Point => [
+                Math.cos((i * Math.PI) / 60),
+                Math.sin((i * Math.PI) / 60),
+              ]),
+            },
             { name: "poles", style: "dots", color: 2, points: filter.poles },
-            { name: `${order} zero${order > 1 ? "s" : ""} at z = −1`, style: "dots", color: 3, points: [[-1, 0]] },
+            {
+              name: `${order} zero${order > 1 ? "s" : ""} at z = −1`,
+              style: "dots",
+              color: 3,
+              points: [[-1, 0]],
+            },
           ],
         },
       ],
       readings: [
-        { id: "atfc", label: "Gain at fc", value: gain(fc), unit: "dB", digits: 2 },
-        { id: "at2", label: "Gain at 2fc", value: gain(2 * fc), unit: "dB", digits: 1 },
-        { id: "zero", label: "Gain at 0 Hz", value: gain(0), unit: "dB", digits: 2 },
-        { id: "radius", label: "Largest pole radius", value: radius, digits: 3 },
+        {
+          id: "atfc",
+          label: "Gain at fc",
+          value: gain(fc),
+          unit: "dB",
+          digits: 2,
+        },
+        {
+          id: "at2",
+          label: "Gain at 2fc",
+          value: gain(2 * fc),
+          unit: "dB",
+          digits: 1,
+        },
+        {
+          id: "zero",
+          label: "Gain at 0 Hz",
+          value: gain(0),
+          unit: "dB",
+          digits: 2,
+        },
+        {
+          id: "radius",
+          label: "Largest pole radius",
+          value: radius,
+          digits: 3,
+        },
         { id: "stable", label: "Stable", value: radius < 1 ? "yes" : "no" },
         { id: "mult", label: "Coefficients (FIR: 51)", value: 2 * order + 1 },
       ],
@@ -79,13 +165,25 @@ export const iirFilterLab = modelLab({
       label: "Second-order Butterworth",
       body: "Design N = 2 with fc = 800 Hz. The gain is 0 dB at 0 Hz and −3.01 dB at fc. One octave higher, at 1600 Hz, it is −14.1 dB. An analog filter would have −12.3 dB: the bent frequency scale makes the digital one a little steeper.",
       set: { kind: "butterworth", order: 2, fc: 800 },
-      expect: { atfc: [-3.01, 0.01], at2: [-14.15, 0.05], zero: [0, 0.001], stable: "yes", mult: 5 },
+      expect: {
+        atfc: [-3.01, 0.01],
+        at2: [-14.15, 0.05],
+        zero: [0, 0.001],
+        stable: "yes",
+        mult: 5,
+      },
     },
     {
       label: "Raise the order",
       body: "Set N = 5. The gain at fc is still −3 dB, but at 1600 Hz it is −35 dB. The poles have moved closer to the unit circle.",
       set: { order: 5 },
-      expect: { atfc: [-3.01, 0.01], at2: [-34.95, 0.05], radius: [0.832, 0.002], stable: "yes", mult: 11 },
+      expect: {
+        atfc: [-3.01, 0.01],
+        at2: [-34.95, 0.05],
+        radius: [0.832, 0.002],
+        stable: "yes",
+        mult: 11,
+      },
     },
     {
       label: "Change to Chebyshev",
@@ -107,7 +205,9 @@ export const iirFilterLab = modelLab({
     },
   ],
   observations: {
-    paragraphs: ["fc = 800 Hz, fs = 8 kHz. In the plot the FIR filter is steeper than all of these, but it needs 51 coefficients where a fifth-order IIR filter needs 11."],
+    paragraphs: [
+      "fc = 800 Hz, fs = 8 kHz. In the plot the FIR filter is steeper than all of these, but it needs 51 coefficients where a fifth-order IIR filter needs 11.",
+    ],
     table: {
       headers: ["Filter", "Gain at fc", "Gain at 2fc", "Largest pole radius"],
       rows: [

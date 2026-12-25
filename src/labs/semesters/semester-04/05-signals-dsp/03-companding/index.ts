@@ -16,7 +16,10 @@ function sweep(bits: number): Point[][] {
     cache.set(
       bits,
       LAWS.map(([law]) =>
-        range(21).map((i): Point => [i * 3 - 60, sqnr(level(i * 3 - 60), bits, law)]),
+        range(21).map((i): Point => [
+          i * 3 - 60,
+          sqnr(level(i * 3 - 60), bits, law),
+        ]),
       ),
     );
   return cache.get(bits)!;
@@ -42,9 +45,32 @@ export const compandingLab = modelLab({
     ["SQNR meter", "Averages over 8192 samples"],
   ],
   controls: [
-    { kind: "choice", id: "law", label: "Compressor", options: LAWS, value: "none" },
-    { kind: "range", id: "db", label: "Input level", min: -60, max: 0, step: 1, unit: "dB", value: 0 },
-    { kind: "range", id: "bits", label: "Bits", min: 4, max: 12, step: 1, value: 8 },
+    {
+      kind: "choice",
+      id: "law",
+      label: "Compressor",
+      options: LAWS,
+      value: "none",
+    },
+    {
+      kind: "range",
+      id: "db",
+      label: "Input level",
+      min: -60,
+      max: 0,
+      step: 1,
+      unit: "dB",
+      value: 0,
+    },
+    {
+      kind: "range",
+      id: "bits",
+      label: "Bits",
+      min: 4,
+      max: 12,
+      step: 1,
+      value: 8,
+    },
   ],
   compute: (v) => {
     const law = v.law as Law;
@@ -59,7 +85,9 @@ export const compandingLab = modelLab({
           title: "SQNR against input level",
           x: { label: "input level (dB)", min: -60, max: 0 },
           y: { label: "SQNR (dB)", min: -40, max: 80 },
-          marks: [{ axis: "x", value: db, label: `input ${db} dB`.replace("-", "−") }],
+          marks: [
+            { axis: "x", value: db, label: `input ${db} dB`.replace("-", "−") },
+          ],
           series: LAWS.map(([, name], i) => ({ name, points: all[i] })),
         },
         {
@@ -69,15 +97,45 @@ export const compandingLab = modelLab({
           x: { label: "input x", min: -1, max: 1 },
           y: { label: "output y", min: -1, max: 1 },
           series: [
-            { ...curve("compressor", (x) => compress(x, law), -1, 1, 401), color: LAWS.findIndex(([l]) => l === law) === 1 ? 2 : law === "a" ? 3 : 1 },
+            {
+              ...curve("compressor", (x) => compress(x, law), -1, 1, 401),
+              color:
+                LAWS.findIndex(([l]) => l === law) === 1
+                  ? 2
+                  : law === "a"
+                    ? 3
+                    : 1,
+            },
           ],
         },
       ],
       readings: [
-        { id: "volts", label: "Amplitude", value: level(db) * 1000, unit: "mV" },
-        { id: "out", label: "Compressed to", value: compress(level(db), law) * 1000, unit: "mV" },
-        { id: "sqnr", label: "SQNR, chosen law", value: at(law), unit: "dB", digits: 1 },
-        { id: "gain", label: "Better than uniform by", value: at(law) - at("none"), unit: "dB", digits: 1 },
+        {
+          id: "volts",
+          label: "Amplitude",
+          value: level(db) * 1000,
+          unit: "mV",
+        },
+        {
+          id: "out",
+          label: "Compressed to",
+          value: compress(level(db), law) * 1000,
+          unit: "mV",
+        },
+        {
+          id: "sqnr",
+          label: "SQNR, chosen law",
+          value: at(law),
+          unit: "dB",
+          digits: 1,
+        },
+        {
+          id: "gain",
+          label: "Better than uniform by",
+          value: at(law) - at("none"),
+          unit: "dB",
+          digits: 1,
+        },
       ],
     };
   },
@@ -114,7 +172,9 @@ export const compandingLab = modelLab({
     },
   ],
   observations: {
-    paragraphs: ["SQNR with 8 bits. Over 40 dB of input the uniform quantizer loses 40 dB and the µ-law about 3 dB."],
+    paragraphs: [
+      "SQNR with 8 bits. Over 40 dB of input the uniform quantizer loses 40 dB and the µ-law about 3 dB.",
+    ],
     table: {
       headers: ["Input level", "Uniform", "µ-law", "A-law"],
       rows: [

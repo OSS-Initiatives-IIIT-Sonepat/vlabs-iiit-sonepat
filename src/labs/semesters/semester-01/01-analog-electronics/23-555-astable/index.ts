@@ -8,7 +8,16 @@ import {
   supply,
   wire,
 } from "@/labs/experiments/bench-parts";
-import { box, flag, gnd, line, link, mark, probe, sym } from "@/labs/schematics/draw";
+import {
+  box,
+  flag,
+  gnd,
+  line,
+  link,
+  mark,
+  probe,
+  sym,
+} from "@/labs/schematics/draw";
 
 /*
  * RA = 10 kΩ, RB = 47 kΩ, 9 V: tH = 0.693·57k·C, tL = 0.693·47k·C
@@ -42,7 +51,15 @@ export const timer555AstableLab = benchLab({
     height: 330,
     caption: "f = 1.44 / ((RA + 2RB) · C)",
     elements: [
-      box("u1", 260, 170, 90, "NE555", ["DISCH", "THRES", "TRIG", "CTRL"], ["VCC", "RESET", "OUT", "GND"]),
+      box(
+        "u1",
+        260,
+        170,
+        90,
+        "NE555",
+        ["DISCH", "THRES", "TRIG", "CTRL"],
+        ["VCC", "RESET", "OUT", "GND"],
+      ),
       flag("vcc", 100, 50, "+9 V"),
       line(100, 50, 100, 60),
       sym("resistor", "ra", 100, 90, 90, "RA", "10 kΩ"),
@@ -169,9 +186,18 @@ export const timer555AstableLab = benchLab({
     },
   ],
   observations: {
-    paragraphs: ["$R_A$ = 10 kΩ, $R_B$ = 47 kΩ, $V_{CC}$ = 9 V. Calculated duty cycle 54.8% in every row."],
+    paragraphs: [
+      "$R_A$ = 10 kΩ, $R_B$ = 47 kΩ, $V_{CC}$ = 9 V. Calculated duty cycle 54.8% in every row.",
+    ],
     table: {
-      headers: ["C", "tH calc.", "tL calc.", "f calc.", "f measured", "Duty cycle"],
+      headers: [
+        "C",
+        "tH calc.",
+        "tL calc.",
+        "f calc.",
+        "f measured",
+        "Duty cycle",
+      ],
       rows: [
         ["0.1 µF", "3.95 ms", "3.26 ms", "138.7 Hz", "", ""],
         ["10 nF", "0.395 ms", "0.326 ms", "1.387 kHz", "", ""],

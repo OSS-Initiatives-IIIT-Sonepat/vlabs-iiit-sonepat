@@ -20,7 +20,13 @@ export const andersonBridgeLab = benchLab({
   title: "Self-Inductance by Anderson's Bridge",
   description:
     "Balance the coil's resistance with DC first, then its inductance with AC. Only one fixed capacitor is needed: r = 564 Ω gives L = 100 mH.",
-  tags: ["anderson bridge", "inductance", "ac bridge", "dc balance", "null method"],
+  tags: [
+    "anderson bridge",
+    "inductance",
+    "ac bridge",
+    "dc balance",
+    "null method",
+  ],
   aim: "To measure the self-inductance of a coil accurately with Anderson's bridge, using a fixed capacitor and a variable resistor.",
   theory: [
     "Anderson's bridge is a change of Maxwell's bridge. Instead of a variable standard capacitor it uses a FIXED one and a variable resistor r, which are cheaper and more exact. The price is a fifth point in the network and a longer formula.",

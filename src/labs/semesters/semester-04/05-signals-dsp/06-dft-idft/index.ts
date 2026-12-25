@@ -2,7 +2,10 @@ import { modelLab } from "@/labs/model/model-lab";
 import { abs, dft, idft, peak, range, sum } from "@/labs/model/signals";
 import { stemPlot, stems } from "@/labs/model/views";
 
-const SHAPES: Record<string, [string, (n: number, N: number, cycles: number) => number]> = {
+const SHAPES: Record<
+  string,
+  [string, (n: number, N: number, cycles: number) => number]
+> = {
   cosine: ["Cosine", (n, N, c) => Math.cos((2 * Math.PI * c * n) / N)],
   sine: ["Sine", (n, N, c) => Math.sin((2 * Math.PI * c * n) / N)],
   impulse: ["Impulse at n = 0", (n) => (n === 0 ? 1 : 0)],
@@ -30,42 +33,103 @@ export const dftIdftLab = modelLab({
     ["Displays", "Samples, magnitude and phase"],
   ],
   controls: [
-    { kind: "choice", id: "shape", label: "Sequence x[n]", options: Object.entries(SHAPES).map(([k, [l]]) => [k, l] as const), value: "cosine" },
-    { kind: "range", id: "cycles", label: "Cycles in N samples (sine, cosine)", min: 0.5, max: 4, step: 0.25, value: 2 },
-    { kind: "choice", id: "N", label: "Length N", options: [["8", "8"], ["16", "16"], ["32", "32"]], value: "16" },
+    {
+      kind: "choice",
+      id: "shape",
+      label: "Sequence x[n]",
+      options: Object.entries(SHAPES).map(([k, [l]]) => [k, l] as const),
+      value: "cosine",
+    },
+    {
+      kind: "range",
+      id: "cycles",
+      label: "Cycles in N samples (sine, cosine)",
+      min: 0.5,
+      max: 4,
+      step: 0.25,
+      value: 2,
+    },
+    {
+      kind: "choice",
+      id: "N",
+      label: "Length N",
+      options: [
+        ["8", "8"],
+        ["16", "16"],
+        ["32", "32"],
+      ],
+      value: "16",
+    },
   ],
   compute: (v) => {
     const N = Number(v.N);
-    const x = range(N).map((n) => SHAPES[String(v.shape)][1](n, N, Number(v.cycles)));
+    const x = range(N).map((n) =>
+      SHAPES[String(v.shape)][1](n, N, Number(v.cycles)),
+    );
     const X = dft(x);
     const mag = X.map(abs).map((m) => (m < 1e-9 ? 0 : m));
     // the phase of a zero means nothing
     const phase = X.map(([a, b], k) =>
-      mag[k] < 1e-6 ? 0 : (Math.atan2(Math.abs(b) < 1e-9 ? 0 : b, a) * 180) / Math.PI,
+      mag[k] < 1e-6
+        ? 0
+        : (Math.atan2(Math.abs(b) < 1e-9 ? 0 : b, a) * 180) / Math.PI,
     );
     const back = idft(X).map(([a]) => a);
     const top = Math.max(...mag);
     const bin = mag.findIndex((m) => m > top - 1e-6);
     return {
       views: [
-        stemPlot("Samples x[n], and the samples given back by the IDFT", [
-          stems("x[n]", x),
-          { name: "IDFT", style: "line", points: back.map((y, n) => [n, y] as const) },
-        ], "value"),
+        stemPlot(
+          "Samples x[n], and the samples given back by the IDFT",
+          [
+            stems("x[n]", x),
+            {
+              name: "IDFT",
+              style: "line",
+              points: back.map((y, n) => [n, y] as const),
+            },
+          ],
+          "value",
+        ),
         stemPlot("Magnitude |X[k]|", [stems("|X[k]|", mag)], "|X[k]|", "k"),
         {
-          ...stemPlot("Phase of X[k] (0 where X[k] = 0)", [stems("phase", phase)], "degrees", "k", 160),
-          y: { label: "degrees", min: -200, max: 200, ticks: [-180, -90, 0, 90, 180] },
+          ...stemPlot(
+            "Phase of X[k] (0 where X[k] = 0)",
+            [stems("phase", phase)],
+            "degrees",
+            "k",
+            160,
+          ),
+          y: {
+            label: "degrees",
+            min: -200,
+            max: 200,
+            ticks: [-180, -90, 0, 90, 180],
+          },
         },
       ],
       readings: [
         { id: "bin", label: "First highest bin k", value: bin },
         { id: "height", label: "Its height", value: top },
-        { id: "angle", label: "Its phase", value: phase[bin], unit: "°", digits: 0 },
-        { id: "lines", label: "Bins not zero", value: mag.filter((m) => m > 1e-6).length },
+        {
+          id: "angle",
+          label: "Its phase",
+          value: phase[bin],
+          unit: "°",
+          digits: 0,
+        },
+        {
+          id: "lines",
+          label: "Bins not zero",
+          value: mag.filter((m) => m > 1e-6).length,
+        },
         { id: "ex", label: "Σ|x|²", value: sum(x.map((s) => s * s)) },
         { id: "eX", label: "Σ|X|² / N", value: sum(mag.map((m) => m * m)) / N },
-        { id: "error", label: "IDFT error below 10⁻⁹", value: peak(back.map((y, n) => y - x[n])) < 1e-9 ? "yes" : "no" },
+        {
+          id: "error",
+          label: "IDFT error below 10⁻⁹",
+          value: peak(back.map((y, n) => y - x[n])) < 1e-9 ? "yes" : "no",
+        },
       ],
     };
   },

@@ -244,7 +244,6 @@ const TREE: TreeNode[] = [
             ],
           },
           { type: "folder", name: "full-wave-rectifier/", children: [] },
-          { type: "folder", name: "ohms-law/", children: [] },
           { type: "folder", name: "pn-junction-diode/", children: [] },
           { type: "folder", name: "...", children: [] },
         ],

@@ -18,7 +18,13 @@ export const schmittTriggerLab = benchLab({
   title: "Schmitt Trigger",
   description:
     "Positive feedback gives an LM741 two switching levels, +0.95 V and −0.95 V. A slow sine becomes a clean square wave and small noise is ignored.",
-  tags: ["schmitt trigger", "hysteresis", "comparator", "op-amp", "positive feedback"],
+  tags: [
+    "schmitt trigger",
+    "hysteresis",
+    "comparator",
+    "op-amp",
+    "positive feedback",
+  ],
   aim: "To build an inverting Schmitt trigger with an op-amp, to measure its upper and lower threshold voltages and its hysteresis, and to use it to square a sine wave.",
   theory: [
     "A comparator switches its output when the input passes a reference. With a slow or noisy input it may switch many times at one crossing. The Schmitt trigger cures this with two different levels, one for a rising input and one for a falling input.",
@@ -144,7 +150,14 @@ export const schmittTriggerLab = benchLab({
   observations: {
     paragraphs: ["Supply ±12 V, $V_{sat}$ = ±10.5 V, $R_2$ = 100 kΩ."],
     table: {
-      headers: ["R1", "VUT (V)", "VLT (V)", "Hysteresis (V)", "Measured VUT", "Measured VLT"],
+      headers: [
+        "R1",
+        "VUT (V)",
+        "VLT (V)",
+        "Hysteresis (V)",
+        "Measured VUT",
+        "Measured VLT",
+      ],
       rows: [
         ["10 kΩ", "+0.955", "−0.955", "1.91", "", ""],
         ["22 kΩ", "+1.893", "−1.893", "3.79", "", ""],

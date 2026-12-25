@@ -22,7 +22,14 @@ export const firLowpassHighpassLab = modelLab({
   title: "FIR Low-pass and High-pass Filters by the Window Method",
   description:
     "Cut the ideal impulse response with a window and read the gain. The window sets the stop-band attenuation, and the length sets how sharp the filter is.",
-  tags: ["fir", "window method", "low-pass", "high-pass", "hamming", "digital filter"],
+  tags: [
+    "fir",
+    "window method",
+    "low-pass",
+    "high-pass",
+    "hamming",
+    "digital filter",
+  ],
   aim: "To design FIR low-pass and high-pass filters with four windows, and to compare their stop-band attenuation and sharpness.",
   theory: [
     "A finite impulse response (FIR) filter computes each output from the last M inputs: $$y[n] = \\sum_{k=0}^{M-1} h[k]\\,x[n-k]$$ It has no feedback, so it is always stable.",
@@ -38,10 +45,42 @@ export const firLowpassHighpassLab = modelLab({
     ["Displays", "Impulse response, and gain from 0 to 4 kHz"],
   ],
   controls: [
-    { kind: "choice", id: "band", label: "Filter", options: [["lowpass", "Low-pass"], ["highpass", "High-pass"]], value: "lowpass" },
-    { kind: "choice", id: "window", label: "Window", options: WINDOWS, value: "rectangular" },
-    { kind: "range", id: "taps", label: "Length M", min: 21, max: 101, step: 2, value: 51 },
-    { kind: "range", id: "fc", label: "Cut-off fc", min: 1000, max: 3000, step: 100, unit: "Hz", value: 1600 },
+    {
+      kind: "choice",
+      id: "band",
+      label: "Filter",
+      options: [
+        ["lowpass", "Low-pass"],
+        ["highpass", "High-pass"],
+      ],
+      value: "lowpass",
+    },
+    {
+      kind: "choice",
+      id: "window",
+      label: "Window",
+      options: WINDOWS,
+      value: "rectangular",
+    },
+    {
+      kind: "range",
+      id: "taps",
+      label: "Length M",
+      min: 21,
+      max: 101,
+      step: 2,
+      value: 51,
+    },
+    {
+      kind: "range",
+      id: "fc",
+      label: "Cut-off fc",
+      min: 1000,
+      max: 3000,
+      step: 100,
+      unit: "Hz",
+      value: 1600,
+    },
   ],
   compute: (v) => {
     const taps = Number(v.taps);
@@ -60,19 +99,58 @@ export const firLowpassHighpassLab = modelLab({
           y: { label: "gain (dB)", min: -100, max: 10 },
           marks: [
             { axis: "x", value: fc, label: `fc = ${fc} Hz` },
-            { axis: "y", value: -stop.attenuation, label: `−${stop.attenuation.toFixed(0)} dB` },
+            {
+              axis: "y",
+              value: -stop.attenuation,
+              label: `−${stop.attenuation.toFixed(0)} dB`,
+            },
           ],
           series: [
-            curve("gain", (f) => Math.max(-100, dB(firGain(h, f / FS))), 0, FS / 2, 800),
+            curve(
+              "gain",
+              (f) => Math.max(-100, dB(firGain(h, f / FS))),
+              0,
+              FS / 2,
+              800,
+            ),
           ],
         },
       ],
       readings: [
-        { id: "atfc", label: "Gain at fc", value: dB(firGain(h, fc / FS)), unit: "dB", digits: 1 },
-        { id: "stop", label: "Stop-band attenuation", value: stop.attenuation, unit: "dB", digits: 1 },
-        { id: "edge", label: "Stop band starts", value: stop.edge * FS, unit: "Hz", digits: 0 },
-        { id: "width", label: "Beyond fc by", value: Math.abs(stop.edge * FS - fc), unit: "Hz", digits: 0 },
-        { id: "delay", label: "Delay", value: (((taps - 1) / 2) * 1000) / FS, unit: "ms" },
+        {
+          id: "atfc",
+          label: "Gain at fc",
+          value: dB(firGain(h, fc / FS)),
+          unit: "dB",
+          digits: 1,
+        },
+        {
+          id: "stop",
+          label: "Stop-band attenuation",
+          value: stop.attenuation,
+          unit: "dB",
+          digits: 1,
+        },
+        {
+          id: "edge",
+          label: "Stop band starts",
+          value: stop.edge * FS,
+          unit: "Hz",
+          digits: 0,
+        },
+        {
+          id: "width",
+          label: "Beyond fc by",
+          value: Math.abs(stop.edge * FS - fc),
+          unit: "Hz",
+          digits: 0,
+        },
+        {
+          id: "delay",
+          label: "Delay",
+          value: (((taps - 1) / 2) * 1000) / FS,
+          unit: "ms",
+        },
       ],
     };
   },

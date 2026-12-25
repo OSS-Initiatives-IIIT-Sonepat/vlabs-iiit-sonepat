@@ -23,8 +23,25 @@ export const quantizationLab = modelLab({
     ["SQNR meter", "Averages over 8192 samples"],
   ],
   controls: [
-    { kind: "range", id: "bits", label: "Bits N", min: 1, max: 12, step: 1, value: 2 },
-    { kind: "range", id: "a", label: "Amplitude A", min: 0.05, max: 1, step: 0.05, unit: "V", value: 1 },
+    {
+      kind: "range",
+      id: "bits",
+      label: "Bits N",
+      min: 1,
+      max: 12,
+      step: 1,
+      value: 2,
+    },
+    {
+      kind: "range",
+      id: "a",
+      label: "Amplitude A",
+      min: 0.05,
+      max: 1,
+      step: 0.05,
+      unit: "V",
+      value: 1,
+    },
   ],
   compute: (v) => {
     const bits = Number(v.bits);
@@ -40,7 +57,10 @@ export const quantizationLab = modelLab({
           title: "Signal and quantized signal",
           x: { label: "cycles", min: 0, max: SPAN },
           y: { label: "volts", min: -1.1, max: 1.1 },
-          series: [curve("signal", x, 0, SPAN, 900), curve("quantized", q, 0, SPAN, 900)],
+          series: [
+            curve("signal", x, 0, SPAN, 900),
+            curve("quantized", q, 0, SPAN, 900),
+          ],
         },
         {
           kind: "plot",
@@ -54,8 +74,19 @@ export const quantizationLab = modelLab({
       readings: [
         { id: "levels", label: "Levels", value: 2 ** bits },
         { id: "step", label: "Step Δ", value: step * 1000, unit: "mV" },
-        { id: "worst", label: "Largest error Δ/2", value: step * 500, unit: "mV" },
-        { id: "sqnr", label: "SQNR, measured", value: sqnr(a, bits), unit: "dB", digits: 1 },
+        {
+          id: "worst",
+          label: "Largest error Δ/2",
+          value: step * 500,
+          unit: "mV",
+        },
+        {
+          id: "sqnr",
+          label: "SQNR, measured",
+          value: sqnr(a, bits),
+          unit: "dB",
+          digits: 1,
+        },
         {
           id: "rule",
           label: "SQNR, formula",
@@ -83,7 +114,13 @@ export const quantizationLab = modelLab({
       label: "Use 8 bits",
       body: "With 256 levels the staircase can no longer be seen, and the error looks like noise of at most 3.9 mV. The measured SQNR agrees with the formula, 49.9 dB, within 0.2 dB.",
       set: { bits: 8 },
-      expect: { levels: 256, step: 7.8125, worst: 3.906, sqnr: [49.9, 0.2], rule: 49.92 },
+      expect: {
+        levels: 256,
+        step: 7.8125,
+        worst: 3.906,
+        sqnr: [49.9, 0.2],
+        rule: 49.92,
+      },
     },
     {
       label: "Turn the signal down",
@@ -99,7 +136,9 @@ export const quantizationLab = modelLab({
     },
   ],
   observations: {
-    paragraphs: ["SQNR for a full-range sine, A = 1 V, by the formula. Compare each row with the measured value."],
+    paragraphs: [
+      "SQNR for a full-range sine, A = 1 V, by the formula. Compare each row with the measured value.",
+    ],
     table: {
       headers: ["Bits", "Levels", "Step (mV)", "SQNR (dB)"],
       rows: [

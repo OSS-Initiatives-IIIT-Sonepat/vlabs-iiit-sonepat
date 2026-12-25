@@ -1,6 +1,10 @@
 import { modelLab } from "@/labs/model/model-lab";
 import { answers, question, score } from "@/labs/model/quiz";
-import { type Control, type DiagramEdge, type DiagramNode } from "@/labs/model/types";
+import {
+  type Control,
+  type DiagramEdge,
+  type DiagramNode,
+} from "@/labs/model/types";
 
 const KINDS = [
   ["association", "Association: they know each other"],
@@ -8,14 +12,62 @@ const KINDS = [
   ["composition", "Composition: is a part, dies with the whole"],
   ["aggregation", "Aggregation: belongs to, but lives on alone"],
 ] as const;
-const PAIRS: readonly [id: string, whole: string, part: string, text: string, kind: string, why: string][] = [
-  ["student", "member", "student", "Student and Member", "generalisation", "A student is a member with a limit of its own."],
-  ["teacher", "member", "teacher", "Teacher and Member", "generalisation", "A teacher is a member too, with another limit."],
-  ["copies", "book", "copy", "Copy and Book", "composition", "A copy record has no meaning when its book is deleted."],
-  ["shelf", "shelf", "book", "Book and Shelf", "aggregation", "A book stands on a shelf, but it remains when the shelf is removed."],
-  ["loan", "member", "copy", "Member and Copy", "association", "They are joined by a loan. Neither is a part or a kind of the other."],
+const PAIRS: readonly [
+  id: string,
+  whole: string,
+  part: string,
+  text: string,
+  kind: string,
+  why: string,
+][] = [
+  [
+    "student",
+    "member",
+    "student",
+    "Student and Member",
+    "generalisation",
+    "A student is a member with a limit of its own.",
+  ],
+  [
+    "teacher",
+    "member",
+    "teacher",
+    "Teacher and Member",
+    "generalisation",
+    "A teacher is a member too, with another limit.",
+  ],
+  [
+    "copies",
+    "book",
+    "copy",
+    "Copy and Book",
+    "composition",
+    "A copy record has no meaning when its book is deleted.",
+  ],
+  [
+    "shelf",
+    "shelf",
+    "book",
+    "Book and Shelf",
+    "aggregation",
+    "A book stands on a shelf, but it remains when the shelf is removed.",
+  ],
+  [
+    "loan",
+    "member",
+    "copy",
+    "Member and Copy",
+    "association",
+    "They are joined by a loan. Neither is a part or a kind of the other.",
+  ],
 ];
-const MESSAGES: readonly [id: string, from: string, to: string, text: string, back?: boolean][] = [
+const MESSAGES: readonly [
+  id: string,
+  from: string,
+  to: string,
+  text: string,
+  back?: boolean,
+][] = [
   ["m1", "desk", "control", "issue(memberNo, copyId)"],
   ["m2", "control", "member", "canBorrow()"],
   ["m3", "member", "control", "true", true],
@@ -25,10 +77,26 @@ const MESSAGES: readonly [id: string, from: string, to: string, text: string, ba
   ["m7", "control", "desk", "show due date", true],
 ];
 const ORDER = MESSAGES.map(([id]) => id);
-const LIFE = { desk: ["Librarian screen", 70], control: ["Issue controller", 220], member: ["m : Member", 370], copy: ["c : Copy", 490], loan: ["l : Loan", 600] } as const;
+const LIFE = {
+  desk: ["Librarian screen", 70],
+  control: ["Issue controller", 220],
+  member: ["m : Member", 370],
+  copy: ["c : Copy", 490],
+  loan: ["l : Loan", 600],
+} as const;
 const controls: Control[] = [
-  ...PAIRS.map(([id, , , text, kind, why]) => question(id, text, KINDS, kind, why)),
-  { kind: "events", id: "messages", label: "Sequence for “Issue book”: press the messages in order", options: [...MESSAGES].sort((a, b) => a[3].localeCompare(b[3])).map(([id, , , text]) => [id, text] as const), value: "" },
+  ...PAIRS.map(([id, , , text, kind, why]) =>
+    question(id, text, KINDS, kind, why),
+  ),
+  {
+    kind: "events",
+    id: "messages",
+    label: "Sequence for “Issue book”: press the messages in order",
+    options: [...MESSAGES]
+      .sort((a, b) => a[3].localeCompare(b[3]))
+      .map(([id, , , text]) => [id, text] as const),
+    value: "",
+  },
 ];
 
 export const classSequenceLab = modelLab({
@@ -36,7 +104,14 @@ export const classSequenceLab = modelLab({
   title: "UML Class Diagram and Sequence Diagram",
   description:
     "Choose the relations between library classes, then put the messages of “Issue book” in order and see which orders cannot work.",
-  tags: ["uml", "class diagram", "sequence diagram", "composition", "aggregation", "generalisation"],
+  tags: [
+    "uml",
+    "class diagram",
+    "sequence diagram",
+    "composition",
+    "aggregation",
+    "generalisation",
+  ],
   aim: "To draw a class diagram with the right relations, and to model one use case as a sequence of messages between objects.",
   theory: [
     "A **class diagram** shows the classes of a program with their attributes and operations, and the relations between them. It does not change while the program runs.",
@@ -52,15 +127,58 @@ export const classSequenceLab = modelLab({
   ],
   controls,
   compute: (v) => {
-    const cls = (id: string, label: string, x: number, y: number, a: string[], o: string[]): DiagramNode => ({
-      id, label, x, y, w: 130, h: 23 + a.length * 13 + 7 + o.length * 13 + 7, shape: "box", rows: [a, o],
+    const cls = (
+      id: string,
+      label: string,
+      x: number,
+      y: number,
+      a: string[],
+      o: string[],
+    ): DiagramNode => ({
+      id,
+      label,
+      x,
+      y,
+      w: 130,
+      h: 23 + a.length * 13 + 7 + o.length * 13 + 7,
+      shape: "box",
+      rows: [a, o],
     });
     const edges = PAIRS.flatMap(([id, whole, part]): DiagramEdge[] => {
       const kind = v[id];
-      if (kind === "generalisation") return [{ from: part, to: whole, head: "triangle" }];
-      if (kind === "composition") return [{ from: whole, to: part, head: "none", tail: "diamond", toLabel: "1..*" }];
-      if (kind === "aggregation") return [{ from: whole, to: part, head: "none", tail: "open-diamond", toLabel: "*" }];
-      if (kind === "association") return [{ from: whole, to: part, head: "none", fromLabel: "1", toLabel: "*", label: id === "loan" ? "loan" : undefined }];
+      if (kind === "generalisation")
+        return [{ from: part, to: whole, head: "triangle" }];
+      if (kind === "composition")
+        return [
+          {
+            from: whole,
+            to: part,
+            head: "none",
+            tail: "diamond",
+            toLabel: "1..*",
+          },
+        ];
+      if (kind === "aggregation")
+        return [
+          {
+            from: whole,
+            to: part,
+            head: "none",
+            tail: "open-diamond",
+            toLabel: "*",
+          },
+        ];
+      if (kind === "association")
+        return [
+          {
+            from: whole,
+            to: part,
+            head: "none",
+            fromLabel: "1",
+            toLabel: "*",
+            label: id === "loan" ? "loan" : undefined,
+          },
+        ];
       return [];
     });
     const sent = String(v.messages).split(",").filter(Boolean);
@@ -77,9 +195,23 @@ export const classSequenceLab = modelLab({
           width: 660,
           height: 280,
           nodes: [
-            cls("member", "Member", 110, 60, ["memberNo", "name"], ["canBorrow()"]),
+            cls(
+              "member",
+              "Member",
+              110,
+              60,
+              ["memberNo", "name"],
+              ["canBorrow()"],
+            ),
             cls("student", "Student", 80, 220, ["programme"], ["limit() = 4"]),
-            cls("teacher", "Teacher", 230, 220, ["department"], ["limit() = 10"]),
+            cls(
+              "teacher",
+              "Teacher",
+              230,
+              220,
+              ["department"],
+              ["limit() = 10"],
+            ),
             cls("copy", "Copy", 380, 60, ["copyId", "state"], ["setState()"]),
             cls("book", "Book", 580, 60, ["isbn", "title"], ["addCopy()"]),
             cls("shelf", "Shelf", 580, 220, ["shelfNo"], ["books()"]),
@@ -98,22 +230,54 @@ export const classSequenceLab = modelLab({
             ]),
             ...shown.flatMap((m, i): DiagramNode[] => {
               const [, from, to] = MESSAGES.find(([id]) => id === m)!;
-              return [from, to].map((who, k) => ({ id: `${i}-${k}`, x: LIFE[who as "desk"][1], y: y(i), w: 2, h: 2, shape: "text" }));
+              return [from, to].map((who, k) => ({
+                id: `${i}-${k}`,
+                x: LIFE[who as "desk"][1],
+                y: y(i),
+                w: 2,
+                h: 2,
+                shape: "text",
+              }));
             }),
           ],
           edges: [
-            ...lifelines.map(([id]): DiagramEdge => ({ from: id, to: `${id}-end`, dashed: true, head: "none", tone: "faint" })),
+            ...lifelines.map(([id]): DiagramEdge => ({
+              from: id,
+              to: `${id}-end`,
+              dashed: true,
+              head: "none",
+              tone: "faint",
+            })),
             ...shown.map((m, i): DiagramEdge => {
               const [, , , label, back] = MESSAGES.find(([id]) => id === m)!;
-              return { from: `${i}-0`, to: `${i}-1`, label: `${i + 1}: ${label}`, dashed: back, tone: wrongAt < 0 || i < wrongAt ? undefined : "wrong" };
+              return {
+                from: `${i}-0`,
+                to: `${i}-1`,
+                label: `${i + 1}: ${label}`,
+                dashed: back,
+                tone: wrongAt < 0 || i < wrongAt ? undefined : "wrong",
+              };
             }),
           ],
         },
       ],
       readings: [
         ...score(controls, v),
-        { id: "order", label: "Messages in order", value: `${wrongAt < 0 ? sent.length : wrongAt} of ${ORDER.length}` },
-        { id: "check", label: "Sequence", value: wrongAt >= 0 ? `message ${wrongAt + 1} comes too early` : sent.length === ORDER.length ? "complete" : "not complete" },
+        {
+          id: "order",
+          label: "Messages in order",
+          value: `${wrongAt < 0 ? sent.length : wrongAt} of ${ORDER.length}`,
+        },
+        {
+          id: "check",
+          label: "Sequence",
+          value:
+            wrongAt >= 0
+              ? `message ${wrongAt + 1} comes too early`
+              : sent.length === ORDER.length
+                ? "complete"
+                : "not complete",
+        },
       ],
     };
   },
@@ -159,7 +323,11 @@ export const classSequenceLab = modelLab({
     table: {
       headers: ["Classes", "Relation", "Test sentence"],
       rows: [
-        ["Student, Teacher – Member", "generalisation", "A student is a member."],
+        [
+          "Student, Teacher – Member",
+          "generalisation",
+          "A student is a member.",
+        ],
         ["Book – Copy", "composition", "No book, no copy record."],
         ["Shelf – Book", "aggregation", "The book stays when the shelf goes."],
         ["Member – Copy", "association", "A member borrows copies."],

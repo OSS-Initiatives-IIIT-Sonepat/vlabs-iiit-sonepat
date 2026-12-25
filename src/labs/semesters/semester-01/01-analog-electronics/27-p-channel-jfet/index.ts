@@ -17,7 +17,13 @@ export const pChannelJfetLab = benchLab({
   title: "P-Channel JFET Characteristics",
   description:
     "Measure the output and transfer characteristics of a 2N5460: IDSS = 2.5 mA, pinch-off at 3 V, and the transconductance from the slope.",
-  tags: ["jfet", "p-channel", "output characteristics", "transfer characteristics", "pinch-off"],
+  tags: [
+    "jfet",
+    "p-channel",
+    "output characteristics",
+    "transfer characteristics",
+    "pinch-off",
+  ],
   aim: "To measure the output (drain) and transfer characteristics of a P-channel junction field-effect transistor, and to find its $I_{DSS}$, pinch-off voltage $V_P$ and transconductance $g_m$.",
   theory: [
     "A JFET is a bar of P-type silicon, the channel, between two contacts called drain and source. The gate is a N-type region along the channel. The gate junction is kept reverse biased, so almost no gate current flows; its depletion layer grows into the channel and makes it narrower. The gate VOLTAGE controls the drain current.",
@@ -143,7 +149,13 @@ export const pChannelJfetLab = benchLab({
       "Repeat the sweep of VDD for each gate voltage and plot $I_D$ against $V_{DS}$ (output characteristics) and against $V_{GS}$ at $V_{DS}$ = −10 V (transfer characteristic).",
     ],
     table: {
-      headers: ["VGS (V)", "VDS (V)", "Region", "ID expected (mA)", "ID measured (mA)"],
+      headers: [
+        "VGS (V)",
+        "VDS (V)",
+        "Region",
+        "ID expected (mA)",
+        "ID measured (mA)",
+      ],
       rows: [
         ["0", "−1", "Ohmic", "1.40", ""],
         ["0", "−3", "Pinch-off", "2.58", ""],

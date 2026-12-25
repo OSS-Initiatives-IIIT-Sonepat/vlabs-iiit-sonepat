@@ -18,7 +18,13 @@ export const rcDifferentiatorIntegratorLab = benchLab({
   title: "RC Differentiator and Integrator",
   description:
     "A square wave through an RC pair becomes spikes or a triangle. Change the capacitor and see when the circuit really differentiates or integrates.",
-  tags: ["rc circuit", "differentiator", "integrator", "time constant", "wave shaping"],
+  tags: [
+    "rc circuit",
+    "differentiator",
+    "integrator",
+    "time constant",
+    "wave shaping",
+  ],
   aim: "To study the response of RC circuits to a square wave, and to find how the time constant decides whether the circuit differentiates, integrates or just passes the wave.",
   theory: [
     "In a series RC circuit the output is taken either across R or across C. The product $\\tau = RC$ is the time constant: a sudden change dies out to 37% after one τ and is over after about five.",
@@ -142,9 +148,21 @@ export const rcDifferentiatorIntegratorLab = benchLab({
       headers: ["Circuit", "C", "τ", "Output (Vpp)", "Shape"],
       rows: [
         ["Output across R", "10 nF", "0.1 ms", "3.9", "Spikes: differentiates"],
-        ["Output across R", "0.1 µF", "1 ms", "2.49", "Square with drooping tops"],
+        [
+          "Output across R",
+          "0.1 µF",
+          "1 ms",
+          "2.49",
+          "Square with drooping tops",
+        ],
         ["Output across C", "0.1 µF", "1 ms", "0.49", "Triangle: integrates"],
-        ["Output across C", "10 nF", "0.1 ms", "1.97", "Square with round corners"],
+        [
+          "Output across C",
+          "10 nF",
+          "0.1 ms",
+          "1.97",
+          "Square with round corners",
+        ],
       ],
     },
   },

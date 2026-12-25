@@ -15,7 +15,13 @@ export const rectifiersCapacitorFiltersLab = benchLab({
   title: "Rectifiers with Capacitor Filters",
   description:
     "A bridge rectifier on 9 V AC with 10 µF to 1000 µF across the load. Measure the DC output and the ripple, and watch the ripple shrink as C grows.",
-  tags: ["rectifier", "capacitor filter", "ripple factor", "bridge rectifier", "smoothing"],
+  tags: [
+    "rectifier",
+    "capacitor filter",
+    "ripple factor",
+    "bridge rectifier",
+    "smoothing",
+  ],
   aim: "To study how a capacitor smooths the output of a full-wave bridge rectifier, and to measure the DC voltage, the ripple voltage and the ripple factor for several capacitors.",
   theory: [
     "A bridge rectifier turns both halves of the AC wave the same way up. Without a filter the output rises and falls between zero and the peak 100 times in a second on a 50 Hz supply. Its ripple factor, the ratio of the AC part to the DC part, is about 0.5.",
@@ -108,10 +114,7 @@ export const rectifiersCapacitorFiltersLab = benchLab({
     {
       label: "Add 10 µF.",
       body: "Insert 10 µF between columns 11 and 12 with the + lead in column 11, and take column 12 to ground. The output no longer falls to zero: the ripple is 5.3 V peak to peak and the mean rises to 8.9 V.",
-      add: [
-        capacitor("c10", 10, "b11"),
-        wire("w_c", "a12", "-12", "black"),
-      ],
+      add: [capacitor("c10", 10, "b11"), wire("w_c", "a12", "-12", "black")],
       highlight: "c10",
       title: "C = 10 µF",
       caption: "Ripple 5.3 V, mean 8.9 V",

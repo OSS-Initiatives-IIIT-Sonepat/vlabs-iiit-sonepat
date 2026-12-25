@@ -6,7 +6,13 @@ export const scheringBridgeLab = bridgeLab({
   title: "Capacitance and Dissipation Factor by Schering Bridge",
   description:
     "Measure a lossy capacitor: C4 balances its loss and R3 its capacitance. Result: 0.1 µF with a series loss of 100 Ω, tan δ = 0.063.",
-  tags: ["schering bridge", "capacitance", "dissipation factor", "loss angle", "ac bridge"],
+  tags: [
+    "schering bridge",
+    "capacitance",
+    "dissipation factor",
+    "loss angle",
+    "ac bridge",
+  ],
   aim: "To measure the capacitance, the series loss resistance and the dissipation factor of a capacitor with the Schering bridge.",
   theory: [
     "A real capacitor loses a little power. It is described as an ideal capacitance $C_x$ in series with a small resistance $r_x$. The current leads the voltage by slightly less than 90°; the missing angle is the loss angle δ, and $D = \\tan\\delta = \\omega C_xr_x$ is the dissipation factor.",
@@ -17,7 +23,10 @@ export const scheringBridgeLab = bridgeLab({
   apparatus: [
     ["Audio oscillator", "1 kHz, 5 V peak. Quantity: 1"],
     ["Detector", "AC millivoltmeter. Quantity: 1"],
-    ["Standard capacitor", "0.1 µF, loss-free (polystyrene or mica). Quantity: 1"],
+    [
+      "Standard capacitor",
+      "0.1 µF, loss-free (polystyrene or mica). Quantity: 1",
+    ],
     ["Decade capacitor box", "1 nF to 0.1 µF. Quantity: 1"],
     ["Standard resistors", "1 kΩ fixed and a decade box to 10 kΩ"],
     ["Capacitor under test", "About 0.1 µF, lossy. Quantity: 1"],
