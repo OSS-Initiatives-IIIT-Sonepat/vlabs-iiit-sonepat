@@ -24,6 +24,7 @@ import peripheralInterfacing from "./peripheral-interfacing";
 import processorDesign from "./processor-design";
 import programmingFundamentals from "./programming-fundamentals";
 import semiconductorDevices from "./semiconductor-devices";
+import studyBasicComponents from "./study-basic-components";
 import sequentialLogic from "./sequential-logic";
 import signalsDsp from "./signals-dsp";
 import softwareEngineering from "./software-engineering";
@@ -32,6 +33,8 @@ import softwareEngineering from "./software-engineering";
 const BUILDERS: Record<string, () => FigureDef<any>> = {
   // Semester 1
   "01-analog-electronics": analogElectronics,
+  // Featured experiment on the explore hero (ids are experiment ids too)
+  "study-basic-components": studyBasicComponents,
   "02-computer-application": computerApplication,
   "03-FEE": fee,
   // Semester 2
